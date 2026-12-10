@@ -1,57 +1,56 @@
-// Infaq pengembang: tombol INFAQ → popup resmi Trakteer (sematan "overlay") ditampilkan DI ATAS halaman ini.
-// Tidak ada tab baru, tidak ada window.open, halaman tidak berpindah. Nominal, nama, dan pesan diisi di formulir Trakteer.
-// Aplikasi tidak pernah menyimpulkan "sudah bayar" dari tertutupnya popup: Papan Kebaikan hanya berisi doa/ucapan
-// yang dikirim Trakteer ke server lewat webhook (/api/trakteer-webhook). Nama & nominal tidak ditampilkan ke publik.
+// Infaq pengembang: formulir nominal + pesan di halaman ini, lalu pembayaran QRIS lewat CGS Pay.
+//
+// Alur: server aplikasi membuat pembayaran di CGS (/api/cgs/infaq/create) → browser/app membuka
+// `checkout_url` sebagai HALAMAN PENUH (bukan iframe; CGS menolak dibingkai) → status PAID hanya
+// ditetapkan callback bertanda tangan CGS ke /api/cgs/webhook → halaman ini menanyakan status ke
+// server sendiri (/api/cgs/infaq/status). Tidak ada kunci pembayaran di sisi peramban, dan
+// aplikasi tidak pernah menyimpulkan "sudah bayar" dari halaman penyedia yang ditutup pengguna.
 import { pageHeader, skeleton } from '../components/page-layout.js'
 import { icon } from '../components/icons.js'
 import { getDonors } from '../api/donors-api.js'
-import { openSheet } from '../components/modal.js'
-import { $, esc, toast } from '../utils/helpers.js'
+import { cgsAttemptFromUrl, clearCgsAttemptFromUrl, createCgsInfaq, getCgsInfaqStatus } from '../api/cgs-infaq-api.js'
+import { confirmDialog, openSheet } from '../components/modal.js'
+import { $, esc, openExternal, sleep, toast } from '../utils/helpers.js'
 import { formatDateTime } from '../utils/format.js'
 import { Capacitor } from '@capacitor/core'
-import { APP } from '../config.js'
 
-// Identitas tombol sesuai kode sematan Trakteer milik pengelola; warna mengikuti tema QuranKu.
-export const TRBTN = {
-  text: 'INFAQ',
-  url: 'https://trakteer.id/lanteraku/tip',
-  img: 'https://mirror-uploads.trakteer.id/images/units/uic-WAJ1GG3F86NzLSXQAwcEDJTa83KnmEMF1794742909.png',
-  size: 30
+export const MIN_AMOUNT = 1000
+export const MAX_AMOUNT = 10000000
+export const INFAQ_PRESETS = [10000, 25000, 50000, 100000]
+/** Upaya yang masih mungkin dibayar; di luar ini bentuk lama diabaikan. */
+const PENDING_TTL = 30 * 60 * 1000
+const PENDING_KEY = 'quranku:cgs-pending'
+
+export const rupiah = (n) => `Rp${Number(n || 0).toLocaleString('id-ID')}`
+
+/** Pesan masalah nominal ('' bila sah). Murni supaya bisa diuji tanpa DOM. */
+export function amountProblem(value) {
+  const n = Math.round(Number(value))
+  if (String(value).trim() === '' || !Number.isFinite(n)) return 'Nominal infaq belum diisi.'
+  if (n < MIN_AMOUNT) return `Nominal minimal ${rupiah(MIN_AMOUNT)}.`
+  if (n > MAX_AMOUNT) return `Nominal maksimal ${rupiah(MAX_AMOUNT)}.`
+  return ''
 }
 
-/**
- * Alamat popup sematan Trakteer untuk sebuah halaman tip.
- * `https://trakteer.id/<akun>/tip` → `https://trakteer.id/v1/<akun>/tip/embed/modal?embedId=0&ref=<halaman ini>`
- * (jalur lama tanpa `/v1` kini menampilkan 404; halaman tip biasa menolak dibingkai).
- */
-export function embedUrl(tipUrl, ref = '') {
-  const u = new URL(tipUrl)
-  const path = u.pathname.replace(/^\/v1(?=\/)/, '').replace(/\/+$/, '')
-  return `${u.origin}/v1${path}/embed/modal?embedId=0&ref=${ref}`
-}
+const newRequestKey = () =>
+  typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID().replace(/-/g, '')
+    : Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('')
 
-/** Use the registered public site as Trakteer's embed ref inside the Capacitor WebView. */
-export function embedRef(isNative, origin, pathname = '/') {
-  return new URL(pathname || '/', isNative ? APP.origin : origin).href
-}
-
-const TICKER = 'Jika pembayaran blank atau tidak muncul: kembali lalu pilih QRIS atau transfer bank/virtual account. GoPay & ShopeePay tidak dapat berjalan di jendela ini — ketuk tulisan ini untuk membuka halaman pembayaran.'
-const TRAKTEER_ORIGIN = new URL(TRBTN.url).origin
-
-// Isi popup akad: ditampilkan sebelum formulir pembayaran dibuka.
+// Isi akad: ditampilkan sebelum formulir pembayaran dibuka.
 // Disusun mengikuti kaidah hibah/tabarru': penerima jelas, qabul dinyatakan, dana menjadi milik
 // penerima, tanpa imbalan (menutup riba), bukan zakat/fidyah/kafarah/nazar, dan nafkah wajib lebih utama.
 const akadHtml = ({ lanjut = true } = {}) => `<div class="akad" data-akad>
       <p>QuranKu tidak mewajibkan apa pun. Aplikasi tetap gratis, lengkap, dan tanpa iklan, baik Anda berinfaq maupun tidak.</p>
       <p class="akad-jenis"><b>Ini hibah, bukan jual beli.</b> Anda memberikan uang secara sukarela kepada penerima di bawah ini, dan Anda niatkan sebagai infaq atau sedekah. Bukan pinjaman, bukan titipan, bukan investasi, dan bukan wakaf.</p>
-      <p class="akad-pihak"><b>Penerima:</b> Aep (WNR Code), pengembang dan pengelola resmi aplikasi QuranKu. <b>Kanal pembayaran:</b> Lanteraku, akun Trakteer milik pengelola; Trakteer dan mitranya hanya memproses pembayaran dan tidak menjadi penerima dana. <b>Penerimaan (qabul):</b> dinyatakan dengan tersedianya kanal pembayaran ini. <b>Identitas penerima</b> dapat diverifikasi lewat kontak pengelola di halaman Tentang dan data pengembang pada listing aplikasi ini.</p>
+      <p class="akad-pihak"><b>Penerima:</b> Aep (WNR Code), pengembang dan pengelola resmi aplikasi QuranKu. <b>Kanal pembayaran:</b> CGS Pay, layanan pembayaran pihak ketiga, dengan QRIS; CGS Pay dan mitra pembayarannya hanya memproses pembayaran dan tidak menjadi penerima dana. <b>Penerimaan (qabul):</b> dinyatakan dengan tersedianya kanal pembayaran ini. <b>Identitas penerima</b> dapat diverifikasi lewat kontak pengelola di halaman Tentang dan data pengembang pada listing aplikasi ini.</p>
       <ul class="akad-list">
         <li>${icon('check')}<span><b>Menjadi milik penerima setelah diterima.</b> Dana digunakan untuk keperluan yang halal: biaya server dan domain, pengembangan, pemeliharaan, operasional aplikasi, serta penghidupan pengelola.</span></li>
         <li>${icon('check')}<span><b>Tanpa imbalan apa pun.</b> Tidak ada barang, ayat, fitur, konten, layanan, hak istimewa, maupun pengaruh atas isi dan keputusan aplikasi yang diberikan sebagai balasan. Al-Qur'an dan seluruh isi aplikasi tidak diperjualbelikan.</span></li>
         <li>${icon('check')}<span><b>Bukan zakat, fidyah, kafarah, atau nazar.</b> Mohon tidak meniatkannya sebagai salah satunya; salurkan zakat Anda kepada amil yang berwenang.</span></li>
         <li>${icon('check')}<span><b>Nafkah keluarga lebih utama.</b> Infaq ini sunnah; nafkah keluarga hukumnya wajib. Mohon jangan berinfaq dengan berutang atau dengan mengurangi nafkah yang wajib.</span></li>
         <li>${icon('check')}<span><b>Tanpa paksaan dan tanpa batas nominal.</b> Berilah dari harta yang halal dan sesuai kemampuan. Jika ragu atau keberatan, tidak perlu berinfaq — tidak ada konsekuensi apa pun pada aplikasi.</span></li>
-        <li>${icon('check')}<span><b>Transparan soal potongan.</b> Trakteer dan mitra pembayarannya dapat mengenakan biaya layanan; jumlah yang sampai ke penerima adalah setelah potongan itu. Sebutan unit di formulir (misalnya “Kopi”) hanyalah satuan nominal, bukan barang yang dibeli.</span></li>
+        <li>${icon('check')}<span><b>Transparan soal potongan.</b> CGS Pay dan mitra pembayarannya dapat mengenakan biaya layanan; jumlah yang sampai ke penerima adalah setelah potongan itu. Bila nominal perlu dibulatkan ke atas mengikuti satuan QRIS penyedia, nominal akhir ditampilkan dan Anda setujui lebih dulu sebelum membayar.</span></li>
         <li>${icon('check')}<span><b>Papan Kebaikan hanya menampilkan doa & ucapan.</b> Bukan imbalan dan bukan perlombaan. Nama dan nominal tidak ditampilkan demi menjaga keikhlasan; hanya pesan/doa yang Anda tulis yang dibagikan.</span></li>
       </ul>
       <p class="akad-ijab"><b>Pernyataan akad.</b> Dengan menekan “Bismillah, saya setuju &amp; lanjut” lalu menyelesaikan pembayaran, saya menyatakan memberikan dana tersebut secara sukarela, sadar, tanpa paksaan, dari harta yang halal, sebagai hibah kepada Aep (WNR Code) selaku pengembang dan pengelola QuranKu, untuk keperluan yang disebut di atas, tanpa mengharapkan imbalan apa pun; dan penerima menerimanya.</p>
@@ -96,118 +95,83 @@ export function setAkadConsent(ok = true) {
   return akadConsent()
 }
 
+// Upaya bayar yang belum selesai disimpan lokal supaya statusnya bisa dilanjutkan setelah
+// pengguna kembali dari halaman CGS (terutama di aplikasi, saat tautan kembali tidak terbuka).
+const readPending = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null')
+    return v && /^[a-f0-9]{32}$/.test(String(v.id)) ? v : null
+  } catch {
+    return null
+  }
+}
+const writePending = (v) => {
+  try {
+    if (v) localStorage.setItem(PENDING_KEY, JSON.stringify(v))
+    else localStorage.removeItem(PENDING_KEY)
+  } catch {}
+}
+
 export default function infaq(root) {
   root.innerHTML = `<div class="page infaq-page">${pageHeader('Infaq Pengembang')}
     <section class="card infaq-hero ornament">${icon('heart', 'infaq-ic')}
       <h2>Dukung Pengembangan QuranKu</h2>
-      <p class="np-sub">QuranKu tetap gratis dan tanpa iklan, memberi ataupun tidak. Aplikasi tidak memakai pelacak iklan atau analitik. Formulir pembayaran dimuat dari Trakteer setelah Anda menekan tombol.</p>
-      <button type="button" class="trbtn-infaq" data-infaq-open><img src="${TRBTN.img}" alt="" width="22" height="22" decoding="async" data-trbtn-img /><span>${TRBTN.text}</span></button>
+      <p class="np-sub">QuranKu tetap gratis, lengkap, dan tanpa iklan, baik Anda berinfaq maupun tidak. Tidak ada pelacak iklan atau analitik. Tentukan nominal dan pesan Anda di bawah; pembayaran QRIS diproses CGS Pay di halaman aman penyedia.</p>
+      <form class="infaq-form" data-infaq-form novalidate>
+        <div class="infaq-amounts" role="group" aria-label="Pilih nominal infaq">
+          ${INFAQ_PRESETS.map((n) => `<button type="button" class="infaq-amount" data-amount="${n}" aria-pressed="false">${rupiah(n)}</button>`).join('')}
+        </div>
+        <label class="infaq-field">Nominal lain (Rp)
+          <input type="number" inputmode="numeric" step="1000" min="${MIN_AMOUNT}" max="${MAX_AMOUNT}" placeholder="10000" data-amount-input autocomplete="off" />
+        </label>
+        <label class="infaq-field">Doa atau ucapan (boleh dikosongkan)
+          <textarea rows="2" maxlength="280" data-message-input placeholder="Semoga menjadi amal jariyah…"></textarea>
+          <small>Tampil di Papan Kebaikan tanpa nama &amp; nominal. Mohon tidak menulis data pribadi.</small>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block infaq-pay" data-infaq-pay>${icon('heart')}Infaq via QRIS</button>
+      </form>
       <button type="button" class="akad-link" data-akad-open>${icon('info')}Baca akad & tujuan infaq</button>
       <p class="akad-status" data-akad-status hidden></p>
     </section>
-    <p class="hint pad infaq-note">Di dalam aplikasi, gunakan <b>QRIS</b> atau <b>transfer bank/virtual account</b>. Dompet digital seperti GoPay dan ShopeePay perlu membuka aplikasinya sehingga tidak dapat berjalan di jendela ini — untuk itu <a href="${TRBTN.url}" target="_blank" rel="noopener noreferrer" data-trk-direct>buka halaman pembayaran</a>.</p>
+    <div data-cgs-status></div>
     <div class="infaq-stats" data-stats hidden></div>
     <section class="card"><p class="eyebrow">${icon('heart')} Mutiara Doa & Ucapan</p>
       <p class="doa-ayat">“Perumpamaan orang yang menginfakkan hartanya di jalan Allah seperti sebutir biji yang menumbuhkan tujuh tangkai, pada setiap tangkai seratus biji.” <small>QS. Al-Baqarah: 261</small></p>
       <div data-doa>${skeleton(4)}</div></section>
-    <p class="hint pad">Nama & nominal tidak ditampilkan demi menjaga keikhlasan. Hanya doa/ucapan yang Anda tulis di formulir infaq yang dibagikan di sini (boleh dikosongkan) — mohon tidak menulis data pribadi di dalamnya. Papan diperbarui otomatis setelah pembayaran dikonfirmasi penyedia.</p>
+    <p class="hint pad">Nama & nominal tidak ditampilkan demi menjaga keikhlasan. Hanya doa/ucapan yang Anda tulis di formulir infaq yang dibagikan di sini (boleh dikosongkan). Papan diperbarui otomatis setelah pembayaran dikonfirmasi penyedia.</p>
   </div>`
   const page = root.firstElementChild
   const doaEl = $('[data-doa]', root)
   const statsEl = $('[data-stats]', root)
-  const trImg = $('[data-trbtn-img]', root)
   const akadStatus = $('[data-akad-status]', root)
-  trImg.addEventListener('error', () => (trImg.hidden = true)) // offline / gambar tidak termuat: tombol tetap tampil
+  const statusEl = $('[data-cgs-status]', root)
+  const form = $('[data-infaq-form]', root)
+  const amountInput = $('[data-amount-input]', root)
+  const messageInput = $('[data-message-input]', root)
+  const payBtn = $('[data-infaq-pay]', root)
   let alive = true
-  let data = null
-  let overlay = null
-  let refreshTimers = []
+  let busy = false
+  let sheet = null
+  /** @type {{id:string, amount:number|null}|null} upaya bayar yang sedang dipantau */
+  let pending = null
+  let pollToken = 0
   // Waktu doa terbaru yang sudah pernah tampil. Dipakai sekali untuk menyorot doa baru;
   // bukan penanda "sudah bayar", hanya hiasan tampilan.
   let seenLatest = 0
+  let intent = null
 
-  // ---------- Popup Trakteer ----------
-  function openOverlay() {
-    if (overlay) return
-    if (!navigator.onLine) {
-      toast('Infaq memerlukan koneksi internet.')
-      return
-    }
-    const el = document.createElement('div')
-    el.className = 'trk-overlay'
-    el.setAttribute('role', 'dialog')
-    el.setAttribute('aria-modal', 'true')
-    el.setAttribute('aria-label', 'Infaq QuranKu')
-    el.innerHTML = `<div class="trk-wait" data-wait><span class="spinner" aria-hidden="true"></span><h3>INFAQ QURANKU</h3><p class="muted">Membuka formulir infaq…</p></div>
-      <a class="trk-ticker" href="${TRBTN.url}" target="_blank" rel="noopener noreferrer" data-trk-ticker aria-label="${TICKER}"><span class="trk-ticker-run" aria-hidden="true"><span>${TICKER}</span><span>${TICKER}</span></span></a>
-      <iframe title="Formulir infaq" allow="payment *; clipboard-write *" allowtransparency="true" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <button type="button" class="trk-x" data-trk-close aria-label="Tutup">${icon('close')}</button>`
-    const frame = el.querySelector('iframe')
-    const say = () => {
-      try {
-        frame.contentWindow.postMessage({ type: 'embed.openModal' }, TRAKTEER_ORIGIN)
-      } catch {}
-    }
-    frame.addEventListener('load', () => {
-      el.querySelector('[data-wait]')?.remove()
-      // Formulir penyedia punya tombol tutupnya sendiri: tombol X milik aplikasi hanya tampil selama memuat.
-      el.querySelector('[data-trk-close]')?.remove()
-      say()
-      setTimeout(say, 400) // halaman sematan baru memasang pendengar pesan setelah skripnya berjalan
-      setTimeout(say, 1200)
-    })
-    const ref = embedRef(Capacitor.isNativePlatform(), location.origin, location.pathname)
-    frame.src = embedUrl(TRBTN.url, ref)
-    document.body.appendChild(el)
-    document.body.classList.add('sheet-open')
-    requestAnimationFrame(() => el.classList.add('open'))
-
-    // Tombol kembali Android menutup popup lebih dulu (satu entri riwayat, alamat tidak berubah).
-    const marker = Date.now() + Math.random()
-    let pushed = false
-    try {
-      history.pushState({ trk: marker }, '')
-      pushed = true
-    } catch {}
-    let closed = false
-    const finish = () => {
-      if (closed) return
-      closed = true
-      overlay = null
-      removeEventListener('message', onMsg)
-      removeEventListener('popstate', finish)
-      document.removeEventListener('keydown', onKey)
-      el.classList.remove('open')
-      document.body.classList.remove('sheet-open')
-      setTimeout(() => el.remove(), 220)
-      // Menutup popup bukan bukti bayar. Papan cukup dimuat ulang beberapa kali; infaq baru muncul
-      // hanya bila penyedia benar-benar mengonfirmasinya ke server.
-      if (alive) refreshTimers = [1500, 8000, 25000, 60000].map((ms) => setTimeout(() => alive && load(true), ms))
-    }
-    const close = () => {
-      if (closed) return
-      const mine = pushed && history.state && history.state.trk === marker
-      finish()
-      if (mine) history.back()
-    }
-    const onMsg = (e) => {
-      if (e.origin !== TRAKTEER_ORIGIN || e.source !== frame.contentWindow) return
-      if (e.data && e.data.type === 'embed.modalClosed') setTimeout(close, 200)
-    }
-    const onKey = (e) => e.key === 'Escape' && close()
-    addEventListener('message', onMsg)
-    addEventListener('popstate', finish)
-    document.addEventListener('keydown', onKey)
-    el.addEventListener('click', (e) => {
-      if (e.target === el || e.target.closest('[data-trk-close]')) close()
-    })
-    overlay = { close }
+  // ---------- Nominal ----------
+  const markPreset = (value) => {
+    for (const b of page.querySelectorAll('[data-amount]')) b.setAttribute('aria-pressed', String(Number(b.dataset.amount) === Number(value)))
   }
+  const currentAmount = () => {
+    const typed = String(amountInput.value).trim()
+    const picked = page.querySelector('[data-amount][aria-pressed="true"]')
+    return Math.round(Number(typed !== '' ? typed : picked ? picked.dataset.amount : 0))
+  }
+  amountInput.addEventListener('input', () => markPreset(amountInput.value))
 
   // ---------- Akad & persetujuan ----------
-  let sheet = null
-
-  /** Tampilkan "sudah menyetujui akad" + jalan untuk membatalkannya. */
   function renderAkadStatus() {
     const consent = akadConsent()
     akadStatus.hidden = !consent
@@ -217,41 +181,198 @@ export default function infaq(root) {
     akadStatus.innerHTML = `Anda sudah menyetujui akad ini${label ? ` pada ${esc(label)}` : ''}. <button type="button" class="akad-reset" data-akad-reset>Batalkan persetujuan</button>`
   }
 
-  /**
-   * Alur tombol INFAQ.
-   * - Belum menyetujui akad versi ini → tampilkan akad dulu (ijab-qabul).
-   * - Sudah menyetujui → langsung ke formulir pembayaran; akad tetap bisa dibaca lewat tautan.
-   */
   function mulaiInfaq() {
-    if (akadConsent()) return openOverlay()
-    openAkad({ lanjut: true })
+    const amount = currentAmount()
+    const bad = amountProblem(amount)
+    if (bad) {
+      toast(bad)
+      amountInput.focus()
+      return
+    }
+    const message = String(messageInput.value || '').trim().slice(0, 280)
+    if (!akadConsent()) {
+      intent = { amount, message }
+      return openAkad({ lanjut: true })
+    }
+    void startPayment({ amount, message })
   }
 
-  /** @param {{lanjut?: boolean}} [opts] lanjut: setelah setuju, buka formulir pembayaran. */
+  /** @param {{lanjut?: boolean}} [opts] lanjut: setelah setuju, lanjut ke pembayaran. */
   function openAkad({ lanjut = false } = {}) {
-    if (sheet || overlay) return
+    if (sheet) return
     sheet = openSheet({
       title: 'Akad & Tujuan Infaq',
       content: akadHtml({ lanjut }),
       onOpen(body, close) {
         body.querySelector('[data-akad-ok]').onclick = () => {
+          // Niat dibaca SEBELUM close(): onClose mengosongkan `intent`.
+          const next = lanjut ? intent : null
+          intent = null
           setAkadConsent(true)
           renderAkadStatus()
           close()
-          if (lanjut) openOverlay()
-          else toast('Persetujuan akad disimpan. Infaq berikutnya tidak menampilkan akad lagi.')
+          if (next) void startPayment(next)
+          else toast('Persetujuan akad disimpan.')
         }
       },
       onClose() {
         sheet = null
+        intent = null
       }
     })
+  }
+
+  // ---------- Status pembayaran ----------
+  const statusCard = (html, { paid = false } = {}) => {
+    statusEl.innerHTML = `<section class="card infaq-status${paid ? ' is-paid' : ''}" role="status" aria-live="polite">${html}</section>`
+  }
+  const clearStatus = () => {
+    statusEl.innerHTML = ''
+  }
+  const cardWaiting = (id) =>
+    statusCard(`<p class="eyebrow">${icon('gift')}Menunggu pembayaran</p>
+      <h3>${pending?.amount ? rupiah(pending.amount) : 'Pembayaran QRIS'}</h3>
+      <p>Selesaikan pembayaran di halaman CGS Pay. Status di sini diperbarui otomatis setelah penyedia mengonfirmasi — jangan menutup aplikasi bank sebelum pembayaran selesai.</p>
+      <div class="btn-row"><button type="button" class="btn sm" data-cgs-check="${id}">${icon('refresh')}Periksa status</button><button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Tutup</button></div>`)
+  const cardPreparing = () =>
+    statusCard(`<p class="eyebrow"><span class="spinner sm" aria-hidden="true"></span>Menyiapkan pembayaran</p>
+      <p>Kode QRIS dibuat di sisi penyedia. Mohon tunggu sebentar…</p>
+      <div class="btn-row"><button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Batal</button></div>`)
+  const cardPaid = (amount) =>
+    statusCard(`<p class="eyebrow">${icon('check')}Terima kasih</p>
+      <h3>Infaq Anda tercatat${amount ? ` — ${rupiah(amount)}` : ''}.</h3>
+      <p>Semoga Allah menerimanya dan menjadikannya amal jariyah. Doa yang Anda tulis tampil di Papan Kebaikan tanpa nama &amp; nominal.</p>
+      <div class="btn-row"><button type="button" class="btn sm" data-cgs-dismiss>Tutup</button></div>`, { paid: true })
+  const cardEnded = (text) =>
+    statusCard(`<p class="eyebrow">${icon('info')}Belum terbayar</p>
+      <p>${text}</p>
+      <p>Belum ada dana yang tercatat. Anda dapat mencoba lagi kapan saja.</p>
+      <div class="btn-row"><button type="button" class="btn sm" data-cgs-dismiss>Tutup</button></div>`)
+
+  function setBusy(on) {
+    busy = on
+    payBtn.disabled = on
+  }
+
+  /**
+   * Buat pembayaran lalu buka halaman CGS.
+   * `rounding` hanya dikirim setelah pengguna menyetujui pembulatan (kunci/upaya baru).
+   */
+  async function startPayment({ amount, message, rounding = null }) {
+    if (busy) return
+    if (!navigator.onLine) {
+      toast('Infaq memerlukan koneksi internet.')
+      return
+    }
+    setBusy(true)
+    let res
+    try {
+      res = await createCgsInfaq({ amount, message, clientRequestKey: newRequestKey(), rounding: rounding || undefined, roundingConsent: rounding ? true : undefined })
+    } catch (e) {
+      setBusy(false)
+      if (e.code === 'amount_requires_rounding' && !rounding) {
+        const lanjut = await confirmDialog(
+          `Nominal ${rupiah(amount)} perlu dibulatkan ke atas mengikuti satuan QRIS penyedia. Lanjutkan? Nominal akhir ditampilkan di halaman pembayaran sebelum Anda membayar.`,
+          { ok: 'Ya, bulatkan' }
+        )
+        if (lanjut) return startPayment({ amount, message, rounding: 'up' })
+        return
+      }
+      if (e.code === 'attempt_terminal') return cardEnded('Upaya pembayaran sebelumnya sudah ditutup penyedia.')
+      if (e.code === 'not_configured') return toast('Infaq belum tersedia saat ini. Coba lagi nanti.')
+      if (e.code === 'invalid_amount') return toast('Nominal tidak diterima penyedia. Periksa kembali nominal Anda.')
+      toast(e.code === 'timeout' || e.code === 'offline' ? 'Jaringan bermasalah. Coba lagi.' : 'Pembayaran belum dapat dibuat. Coba lagi.')
+      return
+    }
+    setBusy(false)
+    pending = { id: res.attempt_id, amount: Number(res.amount || amount) }
+    writePending({ ...pending, at: Date.now() })
+
+    if (res.status === 'PAID') {
+      clearPending()
+      cardPaid(pending.amount)
+      load(true)
+      return
+    }
+    // Pembulatan hanya boleh setelah nominal akhirnya jelas.
+    if (res.amount && Number(res.amount) !== Number(amount)) {
+      const lanjut = await confirmDialog(`Nominal akhir dari penyedia: ${rupiah(res.amount)}. Lanjutkan ke pembayaran?`, { ok: 'Lanjut bayar' })
+      if (!lanjut) {
+        clearPending()
+        clearStatus()
+        return
+      }
+    }
+    if (res.checkout_url) return openCheckout(res.checkout_url)
+    cardPreparing()
+    await pollAttempt(res.attempt_id, { autoOpen: true, interval: 2500, total: 60_000 })
+  }
+
+  function clearPending() {
+    pending = null
+    pollToken++
+    writePending(null)
+  }
+
+  /** Halaman penuh — CGS menolak iframe; di aplikasi dipakai Custom Tab (bukan WebView sematan). */
+  async function openCheckout(url) {
+    if (!Capacitor.isNativePlatform()) {
+      cardWaiting(pending.id)
+      location.assign(url)
+      return
+    }
+    if (await openExternal(url)) return cardWaiting(pending.id)
+    // Custom Tab gagal dibuka: jangan memindahkan WebView aplikasi, beri tautan yang bisa diketuk.
+    statusCard(`<p class="eyebrow">${icon('info')}Halaman pembayaran</p>
+      <p>Halaman pembayaran tidak dapat dibuka otomatis. Ketuk tautan di bawah untuk melanjutkan.</p>
+      <p><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Buka halaman pembayaran</a></p>
+      <div class="btn-row"><button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Tutup</button></div>`)
+  }
+
+  /**
+   * Tanyakan status ke server aplikasi sampai lunas/berakhir. PAID hanya berasal dari callback
+   * bertanda tangan CGS, bukan dari halaman penyedia.
+   */
+  async function pollAttempt(id, { autoOpen = false, interval = 4000, total = 10 * 60 * 1000 } = {}) {
+    const token = ++pollToken
+    const deadline = Date.now() + total
+    let opened = !autoOpen
+    while (alive && pending?.id === id && token === pollToken) {
+      await sleep(interval)
+      if (!alive || pending?.id !== id || token !== pollToken) return
+      let s = null
+      try {
+        s = await getCgsInfaqStatus(id)
+      } catch {}
+      if (!alive || pending?.id !== id || token !== pollToken) return
+      if (s) {
+        if (s.status === 'PAID') {
+          const amount = Number(s.amount || pending.amount)
+          clearPending()
+          cardPaid(amount)
+          return load(true)
+        }
+        if (s.status === 'EXPIRED' || s.status === 'FAILED') {
+          clearPending()
+          cardEnded('Pembayaran kedaluwarsa atau dibatalkan penyedia.')
+          return load(true)
+        }
+        if (!opened && s.checkout_url) {
+          opened = true
+          return openCheckout(s.checkout_url)
+        }
+      }
+      if (Date.now() > deadline) {
+        cardWaiting(id)
+        return
+      }
+    }
   }
 
   // ---------- Papan Kebaikan (anonim: hanya doa/ucapan + hitungan) ----------
   async function load(fresh = false) {
     try {
-      data = await getDonors(fresh)
+      const data = await getDonors(fresh)
       if (!alive) return
       statsEl.hidden = !data.totals.count
       statsEl.innerHTML = `<div class="infaq-stat"><small>Kebaikan tercatat</small><b>${data.totals.count}×</b></div><div class="infaq-stat"><small>Doa & ucapan</small><b>${data.totals.doaCount} doa</b></div>`
@@ -274,9 +395,18 @@ export default function infaq(root) {
     }
   }
 
+  form.addEventListener('submit', (e) => {
+    e.preventDefault()
+    mulaiInfaq()
+  })
   page.addEventListener('click', (e) => {
     const t = e.target
-    if (t.closest('[data-infaq-open]')) return mulaiInfaq()
+    const preset = t.closest('[data-amount]')
+    if (preset) {
+      amountInput.value = preset.dataset.amount
+      markPreset(preset.dataset.amount)
+      return
+    }
     if (t.closest('[data-akad-open]')) return openAkad()
     if (t.closest('[data-akad-reset]')) {
       setAkadConsent(false)
@@ -284,21 +414,54 @@ export default function infaq(root) {
       toast('Persetujuan dibatalkan. Akad akan tampil lagi saat Anda berinfaq.')
       return
     }
+    if (t.closest('[data-cgs-dismiss]')) {
+      // Menutup kartu bukan bukti bayar: hentikan pemantauan, status tetap di server.
+      clearPending()
+      clearStatus()
+      return
+    }
+    const check = t.closest('[data-cgs-check]')
+    if (check) {
+      pending = pending || { id: check.dataset.cgsCheck, amount: null }
+      writePending({ ...pending, at: Date.now() })
+      cardWaiting(pending.id)
+      return pollAttempt(pending.id, { interval: 1200, total: 45_000 })
+    }
     if (t.closest('[data-reload]')) {
       doaEl.innerHTML = skeleton(3)
       return load(true)
     }
   })
-  const onVisible = () => document.visibilityState === 'visible' && alive && load(true)
+
+  // Kembali dari halaman CGS: aplikasi dibuka lewat App Link (/infaq?cgs_attempt=…), atau
+  // peramban web memuat ulang halaman ini dengan parameter yang sama.
+  const fromUrl = cgsAttemptFromUrl()
+  if (fromUrl) clearCgsAttemptFromUrl()
+  const saved = readPending()
+  const resume = fromUrl || (saved && Date.now() - Number(saved.at) < PENDING_TTL ? saved.id : '')
+  if (saved && !resume) writePending(null)
+
+  const onVisible = () => {
+    if (document.visibilityState !== 'visible' || !alive) return
+    load(true)
+    if (pending) {
+      cardWaiting(pending.id)
+      void pollAttempt(pending.id, { interval: 1500, total: 60_000 })
+    }
+  }
   document.addEventListener('visibilitychange', onVisible)
 
   renderAkadStatus()
   load()
+  if (resume) {
+    pending = { id: resume, amount: saved && saved.id === resume ? Number(saved.amount) || null : null }
+    cardWaiting(resume)
+    void pollAttempt(resume, { interval: 2500, total: 10 * 60 * 1000 })
+  }
 
   return () => {
     alive = false
-    refreshTimers.forEach(clearTimeout)
-    overlay && overlay.close()
+    clearStatus()
     sheet && sheet.close()
     document.removeEventListener('visibilitychange', onVisible)
   }

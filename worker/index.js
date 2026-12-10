@@ -9,6 +9,9 @@ import { onKey, onSubscribe, onUnsubscribe } from '../functions/api/push.js'
 import { pushDue } from '../functions/lib/adzan.js'
 import { onRequestPost as webhookPost, onRequestGet as webhookGet } from '../functions/api/trakteer-webhook.js'
 import { onRequestGet as playVersionGet } from '../functions/api/play-version.js'
+import { onRequestPost as cgsCreatePost } from '../functions/api/cgs-infaq-create.js'
+import { onRequestGet as cgsStatusGet } from '../functions/api/cgs-infaq-status.js'
+import { onRequestPost as cgsWebhookPost } from '../functions/api/cgs-webhook.js'
 
 const json = (obj, status) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } })
 
@@ -65,6 +68,14 @@ const app = {
           if (m !== 'GET') return json({ ok: false, error: 'method_not_allowed' }, 405)
           return await donorsGet({ ...base, params: {} })
         }
+        // CGS Pay (infaq). Callback diverifikasi dengan HMAC CGS_WH_SECRET; create/status memakai
+        // CGS_APP_API_KEY yang hanya ada di sisi Worker.
+        const cgs = {
+          'POST /api/cgs/infaq/create': cgsCreatePost,
+          'GET /api/cgs/infaq/status': cgsStatusGet,
+          'POST /api/cgs/webhook': cgsWebhookPost
+        }[`${m} ${p}`]
+        if (cgs) return await cgs({ ...base, params: {} })
         if (p === '/api/trakteer-webhook') {
           if (m === 'POST') return await webhookPost({ ...base, params: {} })
           if (m === 'GET') return await webhookGet({ ...base, params: {} })
@@ -96,7 +107,9 @@ const app = {
     ctx.waitUntil(
       ensureSchema(env.DB).then(async () => {
         await pushDue(env, new Date(event.scheduledTime || Date.now())).catch(() => {})
-        if (env.TRAKTEER_API_KEY && new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 15 === 0) await syncSupports(env, { minInterval: 60000 })
+        // Sinkronisasi Public API Trakteer berhenti otomatis saat CGS aktif (lihat docs/INFAQ.md):
+        // selama transisi, donasi CGS juga tercatat di Trakteer dengan ID berbeda.
+        if (!env.CGS_APP_API_KEY && env.TRAKTEER_API_KEY && new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 15 === 0) await syncSupports(env, { minInterval: 60000 })
       })
     )
   }

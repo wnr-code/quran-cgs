@@ -20,7 +20,7 @@
     "gen:tajweed": "node scripts/gen-tajweed-spans.mjs",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test tests/unit.test.mjs tests/d1.test.mjs tests/infaq.test.mjs tests/adzan.test.mjs tests/calendar.test.mjs tests/location.test.mjs tests/inbox.test.mjs",
+    "test": "node --test tests/unit.test.mjs tests/d1.test.mjs tests/infaq.test.mjs tests/adzan.test.mjs tests/calendar.test.mjs tests/location.test.mjs tests/inbox.test.mjs tests/cgs.test.mjs",
     "gen:meta": "node scripts/gen-meta.mjs",
     "cap:sync": "npm run build && cap sync android",
     "cap:open": "cap open android",

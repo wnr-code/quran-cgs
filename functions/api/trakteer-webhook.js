@@ -53,6 +53,11 @@ export async function onRequestPost({ request, env }) {
   if (!token) return json({ ok: false, error: 'unauthorized', hint: 'Header X-Webhook-Token tidak ada.' }, 401)
   if (!safeEqual(token, expected))
     return json({ ok: false, error: 'unauthorized', hint: 'Token tidak sama dengan secret TRAKTEER_WEBHOOK_TOKEN di Worker. Salin ulang Webhook Token dari dasbor Trakteer ke secret tersebut.' }, 401)
+  // Masa transisi CGS Pay: penyedia di balik CGS masih Trakteer, jadi pembayaran yang sama bisa
+  // masuk lewat callback CGS DAN webhook Trakteer dengan ID berbeda → Papan Kebaikan menghitung
+  // uang dua kali. Bila CGS sudah aktif, hentikan penulisan donasi dari jalur lama (dijawab 200
+  // agar Trakteer tidak mengulang terus). Papan Kebaikan dibaca dari /api/donors.
+  if (env.CGS_APP_API_KEY) return json({ ok: true, skipped: 'cgs_mode' })
   let body
   try {
     const raw = await request.text()

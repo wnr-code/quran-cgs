@@ -923,8 +923,10 @@ test('akad infaq: penerima jelas, qabul dinyatakan, tanpa klaim imbalan, nafkah 
   // Nama asli sengaja tidak dimuat; identitas diverifikasi lewat kontak Tentang & listing.
   assert.match(akad, /Identitas penerima<\/b> dapat diverifikasi lewat kontak pengelola di halaman Tentang/)
   assert.doesNotMatch(akad, /AEP Saepulloh/, 'nama lengkap tidak dimuat; hanya nama depan')
-  assert.match(akad, /Kanal pembayaran:<\/b> Lanteraku/)
+  // Kanal pembayaran kini CGS Pay (QRIS); tidak lagi menyebut Trakteer/Lanteraku.
+  assert.match(akad, /Kanal pembayaran:<\/b> CGS Pay, layanan pembayaran pihak ketiga, dengan QRIS/)
   assert.match(akad, /tidak menjadi penerima dana/)
+  assert.doesNotMatch(akad, /Trakteer|Lanteraku/, 'akad tidak boleh menyebut kanal lama')
   // Qabul dinyatakan lewat tersedianya kanal pembayaran.
   assert.match(akad, /Penerimaan \(qabul\)/)
   // Jenis akad & larangan riba/zakat tercantum.
@@ -1484,14 +1486,22 @@ test('failover: alamat utama mati → data diambil dari alamat cadangan', async 
   assert.equal((await f3('/api/x')).status, 404)
 })
 
-test('Trakteer embed di APK memakai ref domain publik; PWA tetap memakai origin aktif', async () => {
-  const { embedRef, embedUrl, TRBTN } = await import('../src/pages/infaq.js')
-  const nativeRef = embedRef(true, 'https://localhost', '/')
-  const pwaRef = embedRef(false, 'https://quran.cgs.my.id', '/')
-  assert.equal(nativeRef, 'https://quran.cgs.my.id/')
-  assert.equal(pwaRef, 'https://quran.cgs.my.id/')
-  assert.ok(embedUrl(TRBTN.url, nativeRef).endsWith('&ref=https://quran.cgs.my.id/'))
-  assert.equal(embedRef(false, 'http://localhost:5173', '/'), 'http://localhost:5173/')
+test('infaq CGS: nominal divalidasi lokal dan tautan kembali dibaca dari ?cgs_attempt=', async () => {
+  const { amountProblem, INFAQ_PRESETS, MIN_AMOUNT, MAX_AMOUNT, rupiah } = await import('../src/pages/infaq.js')
+  assert.equal(amountProblem(''), 'Nominal infaq belum diisi.')
+  assert.match(amountProblem(MIN_AMOUNT - 1), /minimal/)
+  assert.match(amountProblem(MAX_AMOUNT + 1), /maksimal/)
+  assert.equal(amountProblem('25000'), '')
+  assert.equal(rupiah(25000), 'Rp25.000')
+  assert.deepEqual(INFAQ_PRESETS, [10000, 25000, 50000, 100000])
+  const { cgsAttemptFromUrl } = await import('../src/api/cgs-infaq-api.js')
+  const id = 'a'.repeat(32)
+  assert.equal(cgsAttemptFromUrl(`https://quran.cgs.my.id/infaq?cgs_attempt=${id}`), id)
+  assert.equal(cgsAttemptFromUrl('https://quran.cgs.my.id/infaq?cgs_attempt=bukan-id'), '')
+  // Tidak ada lagi halaman sematan: alur memakai halaman penuh CGS, bukan iframe.
+  const page = readFileSync('src/pages/infaq.js', 'utf8')
+  assert.doesNotMatch(page, /<iframe|trakteer\.id|Lanteraku/i, 'Trakteer/iframe sudah tidak dipakai')
+  assert.match(page, /location\.assign\(url\)/, 'checkout dibuka sebagai halaman penuh')
 })
 
 test('Capacitor API routing: API same-app goes to Worker, bundled data and third-party APIs stay local', async () => {

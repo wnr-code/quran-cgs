@@ -76,12 +76,22 @@ public final class InfaqAkadConsentTest {
             evaluate(scenario, "(function(){try{localStorage.removeItem('" + KEY + "')}catch(e){};location.hash='#/infaq';return true})()");
             Thread.sleep(1500);
 
-            // Tombol utama halaman Infaq tersedia.
-            String hasButton = evaluate(scenario, "document.querySelector('[data-infaq-open]')?'true':'false'");
-            assertEquals("Tombol INFAQ tidak dirender di WebView", "true", hasButton);
+            // Formulir nominal halaman Infaq tersedia (pengganti tombol INFAQ/popup Trakteer).
+            String hasForm = evaluate(
+                scenario,
+                "(function(){var f=document.querySelector('[data-infaq-form]');var b=document.querySelector('[data-infaq-pay]');return f&&b?'true':'false'})()"
+            );
+            assertEquals("Formulir infaq tidak dirender di WebView", "true", hasForm);
+            String hasIframe = evaluate(scenario, "document.querySelector('iframe')?'true':'false'");
+            assertEquals("Halaman infaq tidak boleh memuat iframe penyedia", "false", hasIframe);
 
-            // Buka akad lalu pastikan tombol ijab ada.
-            evaluate(scenario, "(function(){document.querySelector('[data-infaq-open]').click();return true})()");
+            // Isi nominal lalu tekan tombol bayar: akad muncul karena persetujuan sudah dihapus.
+            evaluate(
+                scenario,
+                "(function(){var i=document.querySelector('[data-amount-input]');i.value='25000';"
+                    + "i.dispatchEvent(new Event('input',{bubbles:true}));"
+                    + "document.querySelector('[data-infaq-pay]').click();return true})()"
+            );
             Thread.sleep(800);
             String okLabel = evaluate(
                 scenario,

@@ -2,7 +2,7 @@
 
 Proyek ini di-deploy sebagai **Cloudflare Worker dengan aset statis**. Semua pengaturan ada di `wrangler.toml`:
 perintah `npx wrangler deploy` otomatis menjalankan `npm run build`, mengunggah folder `dist/`, dan memasang
-`worker/index.js` yang melayani `/api/*` (proxy cadangan EQuran, webhook Trakteer, papan kebaikan).
+`worker/index.js` yang melayani `/api/*` (proxy cadangan EQuran, pembayaran infaq CGS Pay + callback-nya, papan kebaikan).
 
 ## 1. Hubungkan repository
 1. Dashboard Cloudflare → **Workers & Pages** → Worker **`quran-cgs`** → **Settings → Builds** → hubungkan ke GitHub `wnr-code/quran-cgs`, branch `main`.

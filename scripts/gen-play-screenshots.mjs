@@ -193,7 +193,7 @@ await wait(900) // beri waktu animasi 0,5 dtk + stagger selesai
 await page.screenshot({ path: join(SHOTS, '14-infaq-papan.png') })
 console.log('✓ 14-infaq-papan.png')
 
-// Kartu atas halaman Infaq (tombol INFAQ + akad) untuk screenshot pengantar.
+// Kartu atas halaman Infaq (formulir nominal + akad) untuk screenshot pengantar.
 await page.evaluate(() => scrollTo({ top: 0 }))
 await wait(400)
 await page.screenshot({ path: join(SHOTS, '10-infaq.png') })
