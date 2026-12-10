@@ -75,7 +75,7 @@ async function makeAttempt(env, { amount = 10000, key = reqKey() } = {}) {
         })
       ),
     async () => {
-      out = await (await post(env, '/api/cgs/infaq/create', { amount, message: 'Semoga berkah', client_request_key: key })).json()
+      out = await (await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount, message: 'Semoga berkah', client_request_key: key })).json()
     }
   )
   const row = env.DB._db.prepare('SELECT external_reference FROM cgs_payment_attempts WHERE attempt_id = ?').get(out.attempt_id)
@@ -87,24 +87,25 @@ test('create: server memegang API key, idempotensi lokal, checkout halaman penuh
   const [res, seen] = await withFetch(
     async () => jsonResponse(checkout()),
     async () => {
-      const r = await post(env, '/api/cgs/infaq/create', { amount: 10000, message: '  Semoga   berkah <b>x</b> ', client_request_key: reqKey('b') })
+      const r = await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, message: '  Semoga   berkah <b>x</b> ', client_request_key: reqKey('b') })
       return { status: r.status, json: await r.json() }
     }
   )
   assert.equal(res.status, 201)
   assert.equal(res.json.checkout_url, 'https://pay.cgs.my.id/checkout/abc123')
-  assert.equal(seen.length, 1)
-  const sent = seen[0]
-  assert.equal(sent.url, 'https://pay.cgs.my.id/api/v1/payments/create')
-  assert.equal(sent.init.method, 'POST')
-  assert.equal(sent.init.headers.authorization, `Bearer ${KEY}`, 'API key hanya dikirim server→CGS')
-  assert.equal(sent.init.headers['idempotency-key'], `quranku-${res.json.attempt_id}`)
-  assert.equal(sent.body.payment_method, 'qris')
-  assert.equal(sent.body.amount, 10000)
-  assert.equal(sent.body.currency, 'IDR')
-  assert.match(sent.body.external_reference, /^QK-[A-F0-9]{32}$/)
-  assert.match(sent.body.return_url, new RegExp(`^https://quran\\.cgs\\.my\\.id/infaq\\?cgs_attempt=${res.json.attempt_id}$`))
-  assert.ok(!('rounding' in sent.body), 'tanpa persetujuan, tidak ada pembulatan')
+  const sent = seen.filter((x) => x.url.endsWith('/payments/create'))
+  assert.equal(sent.length, 1)
+  const createInit = sent[0]
+  assert.equal(createInit.url, 'https://pay.cgs.my.id/api/v1/payments/create')
+  assert.equal(createInit.init.method, 'POST')
+  assert.equal(createInit.init.headers.authorization, `Bearer ${KEY}`, 'API key hanya dikirim server→CGS')
+  assert.equal(createInit.init.headers['idempotency-key'], `quranku-${res.json.attempt_id}`)
+  assert.equal(createInit.body.payment_method, 'qris')
+  assert.equal(createInit.body.amount, 10000)
+  assert.equal(createInit.body.currency, 'IDR')
+  assert.match(createInit.body.external_reference, /^QK-[A-F0-9]{32}$/)
+  assert.match(createInit.body.return_url, new RegExp(`^https://quran\\.cgs\\.my\\.id/infaq\\?cgs_attempt=${res.json.attempt_id}$`))
+  assert.ok(!('rounding' in createInit.body), 'tanpa persetujuan, tidak ada pembulatan')
   // Jawaban ke peramban tidak boleh memuat rahasia apa pun.
   assert.ok(!JSON.stringify(res.json).includes(KEY) && !JSON.stringify(res.json).includes(SECRET))
   // Pesan dibersihkan & disimpan hanya di server.
@@ -116,16 +117,16 @@ test('create: permintaan ulang memakai URL tersimpan; isi berbeda dengan kunci s
   const env = baseEnv()
   const [first, seen] = await withFetch(
     async () => jsonResponse(checkout()),
-    async () => (await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('c') })).json()
+    async () => (await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('c') })).json()
   )
-  assert.equal(seen.length, 1)
+  assert.equal(seen.filter((x) => x.url.endsWith('/payments/create')).length, 1)
   // Kiriman ulang (mis. pengguna menekan lagi setelah jaringan putus) tidak membuat pembayaran baru.
   await withFetch(noNetwork, async () => {
-    const again = await (await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('c') })).json()
+    const again = await (await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('c') })).json()
     assert.equal(again.attempt_id, first.attempt_id)
     assert.equal(again.checkout_url, first.checkout_url)
     // Nominal lain dengan kunci yang sama = permintaan berbeda.
-    assert.equal((await post(env, '/api/cgs/infaq/create', { amount: 25000, client_request_key: reqKey('c') })).status, 409)
+    assert.equal((await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 25000, client_request_key: reqKey('c') })).status, 409)
   })
   assert.equal(env.DB._db.prepare('SELECT COUNT(*) AS c FROM cgs_payment_attempts').get().c, 1)
 })
@@ -134,25 +135,25 @@ test('create: validasi masukan, pembulatan butuh persetujuan, URL checkout wajib
   const env = baseEnv()
   const bad = (body) => post(env, '/api/cgs/infaq/create', body)
   await withFetch(noNetwork, async () => {
-    assert.equal((await bad({ amount: 10000 })).status, 400, 'kunci idempotensi wajib')
-    assert.equal((await bad({ client_request_key: reqKey() })).status, 400, 'nominal wajib')
-    assert.equal((await bad({ amount: 0, client_request_key: reqKey() })).status, 400)
-    assert.equal((await bad({ amount: -5000, client_request_key: reqKey() })).status, 400)
-    assert.equal((await bad({ amount: 1.5, client_request_key: reqKey() })).status, 400)
-    assert.equal((await bad({ amount: 10000001, client_request_key: reqKey() })).status, 400)
-    assert.equal((await bad({ amount: 10000, rounding: 'down', rounding_consent: true, client_request_key: reqKey() })).status, 400)
-    const noConsent = await bad({ amount: 10050, rounding: 'up', client_request_key: reqKey() })
+    assert.equal((await bad({ amount: 10000, payment_method: 'qris' })).status, 400, 'kunci idempotensi wajib')
+    assert.equal((await bad({ payment_method: 'qris', client_request_key: reqKey() })).status, 400, 'nominal wajib')
+    assert.equal((await bad({ amount: 0, payment_method: 'qris', client_request_key: reqKey() })).status, 400)
+    assert.equal((await bad({ amount: -5000, payment_method: 'qris', client_request_key: reqKey() })).status, 400)
+    assert.equal((await bad({ amount: 1.5, payment_method: 'qris', client_request_key: reqKey() })).status, 400)
+    assert.equal((await bad({ amount: 10000001, payment_method: 'qris', client_request_key: reqKey() })).status, 400)
+    assert.equal((await bad({ amount: 10000, payment_method: 'qris', rounding: 'down', rounding_consent: true, client_request_key: reqKey() })).status, 400)
+    const noConsent = await bad({ amount: 10050, payment_method: 'qris', rounding: 'up', client_request_key: reqKey() })
     assert.equal(noConsent.status, 400)
     assert.equal((await noConsent.json()).error, 'rounding_consent_required')
     const tooBig = await call(env, '/api/cgs/infaq/create', { method: 'POST', body: 'x'.repeat(9000), headers: { 'content-type': 'application/json' } })
     assert.equal(tooBig.status, 413)
-    assert.equal((await bad({ amount: 10000, client_request_key: 'pendek' })).status, 400)
+    assert.equal((await bad({ amount: 10000, payment_method: 'qris', client_request_key: 'pendek' })).status, 400)
   })
   // Nominal yang butuh pembulatan: kode diteruskan, upaya lokal ditutup agar bisa dicoba ulang.
   await withFetch(
     async () => jsonResponse({ error: { code: 'amount_requires_rounding', message: 'bulatkan' } }, 400),
     async () => {
-      const r = await post(env, '/api/cgs/infaq/create', { amount: 10050, client_request_key: reqKey('d') })
+      const r = await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10050, client_request_key: reqKey('d') })
       assert.equal(r.status, 400)
       assert.equal((await r.json()).error, 'amount_requires_rounding')
     }
@@ -162,7 +163,7 @@ test('create: validasi masukan, pembulatan butuh persetujuan, URL checkout wajib
   await withFetch(
     async () => jsonResponse(checkout({ checkout_url: 'https://jahat.example/checkout/x' })),
     async () => {
-      const r = await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('e') })
+      const r = await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('e') })
       assert.equal(r.status, 502)
       assert.equal((await r.json()).error, 'invalid_cgs_checkout_url')
     }
@@ -170,17 +171,17 @@ test('create: validasi masukan, pembulatan butuh persetujuan, URL checkout wajib
   // Nominal yang dibulatkan oleh penyedia: `amount` final disimpan, `rounding: up` terkirim.
   const [res, seen] = await withFetch(
     async () => jsonResponse(checkout({ requested_amount: 10050, amount: 10100 })),
-    async () => (await post(env, '/api/cgs/infaq/create', { amount: 10050, rounding: 'up', rounding_consent: true, client_request_key: reqKey('f') })).json()
+    async () => (await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10050, rounding: 'up', rounding_consent: true, client_request_key: reqKey('f') })).json()
   )
   assert.equal(res.amount, 10100)
-  assert.equal(seen[0].body.rounding, 'up')
+  assert.equal(seen.find((x) => x.url.endsWith('/payments/create')).body.rounding, 'up')
 })
 
 test('create: penyedia lambat siap → 202 tanpa URL, checkout menyusul lewat status', async () => {
   const env = baseEnv()
   const [res] = await withFetch(
     async () => jsonResponse(checkout({ provider_checkout_ready: false, checkout_url: 'https://pay.cgs.my.id/checkout/abc123' })),
-    async () => (await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('g') })).status === 202
+    async () => (await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('g') })).status === 202
   )
   assert.equal(res, true, 'dijawab 202 selama QRIS belum siap')
   const row = env.DB._db.prepare('SELECT provider_checkout_ready, checkout_url FROM cgs_payment_attempts').get()
@@ -214,7 +215,7 @@ test('webhook: tanda tangan, identitas, dan deduplikasi', async () => {
   // Tanda tangan salah / kedaluwarsa / bukan event lunas → ditolak, tidak ada perubahan.
   assert.equal((await webhook(env, payload, { secret: 'salah' })).status, 401)
   assert.equal((await webhook(env, payload, { ts: Math.floor(Date.now() / 1000) - 3600 })).status, 401)
-  assert.equal((await webhook(env, { ...payload, event: 'payment.created' })).status, 422)
+  assert.equal((await webhook(env, { ...payload, event: 'payment.created' })).status, 400)
   assert.equal((await webhook(env, paidPayload())).status, 422, 'rujukan kosong ditolak')
   const unknown = paidPayload()
   unknown.data.metadata.external_reference = 'QK-' + '0'.repeat(32)
@@ -281,7 +282,7 @@ test('create: pembatas laju per IP, tanpa menyimpan alamat IP mentah', async () 
         })
       ),
     async () => {
-      for (let i = 0; i < 7; i++) statuses.push((await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: `key-${i}`.padEnd(16, 'x') })).status)
+      for (let i = 0; i < 7; i++) statuses.push((await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: `key-${i}`.padEnd(16, 'x') })).status)
     }
   )
   assert.deepEqual(statuses, [201, 201, 201, 201, 201, 201, 429])
@@ -293,7 +294,7 @@ test('create: pembatas laju per IP, tanpa menyimpan alamat IP mentah', async () 
   await withFetch(
     async () => jsonResponse(checkout({ payment_id: 'pay_other', order_id: 'ord_other' })),
     async () => {
-      const other = await call(env, '/api/cgs/infaq/create', { method: 'POST', body: JSON.stringify({ amount: 10000, client_request_key: reqKey('z') }), headers: { 'content-type': 'application/json', 'CF-Connecting-IP': '9.9.9.9' } })
+      const other = await call(env, '/api/cgs/infaq/create', { method: 'POST', body: JSON.stringify({ amount: 10000, payment_method: 'qris', client_request_key: reqKey('z') }), headers: { 'content-type': 'application/json', 'CF-Connecting-IP': '9.9.9.9' } })
       assert.equal(other.status, 201, 'IP lain punya kuota sendiri')
     }
   )
@@ -348,7 +349,7 @@ test('create: respons terbungkus tetap dipakai; galat menyebut detail', async ()
   const env = baseEnv()
   const [res] = await withFetch(
     async () => jsonResponse({ data: checkpoint() }),
-    async () => (await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('w') })).status
+    async () => (await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('w') })).status
   )
   assert.equal(res, 201, 'respons { data: … } tidak lagi ditolak')
 
@@ -356,7 +357,7 @@ test('create: respons terbungkus tetap dipakai; galat menyebut detail', async ()
   const [bad] = await withFetch(
     async () => jsonResponse(checkout({ checkout_url: 'https://trakteer.id/lanteraku/tip?quantity=10' })),
     async () => {
-      const r = await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('x') })
+      const r = await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('x') })
       return { status: r.status, body: await r.json() }
     }
   )
@@ -368,7 +369,7 @@ test('create: respons terbungkus tetap dipakai; galat menyebut detail', async ()
   const [missing] = await withFetch(
     async () => jsonResponse({ data: { status: 'PENDING', amount: 10000, currency: 'IDR' } }),
     async () => {
-      const r = await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('y') })
+      const r = await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('y') })
       return { status: r.status, body: await r.json() }
     }
   )
@@ -388,7 +389,7 @@ test('diagnosa /api/cgs/diag: butuh token, tanpa rahasia, sebut galat & metode',
   await withFetch(
     async () => jsonResponse(checkout({ checkout_url: 'https://jahat.example/checkout/x' })),
     async () => {
-      await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('q') })
+      await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('q') })
     }
   )
   const [body, seen] = await withFetch(
@@ -410,4 +411,91 @@ test('diagnosa /api/cgs/diag: butuh token, tanpa rahasia, sebut galat & metode',
   assert.ok(!JSON.stringify(body).includes(KEY) && !JSON.stringify(body).includes(SECRET), 'rahasia tidak boleh bocor')
   assert.equal(seen[0].url, 'https://pay.cgs.my.id/api/v1/payment-methods')
   assert.equal(seen[0].init.headers.authorization, `Bearer ${KEY}`)
+})
+
+test('metode: daftar dari CGS dipakai apa adanya; ID tebakan ditolak', async () => {
+  const env = baseEnv()
+  const methodsBody = {
+    data: [
+      { id: 'qris', label: 'QRIS', description: 'Semua bank & e-wallet', group_label: 'QRIS', min_price: 1000, max_price: 5000000 },
+      { id: 'ovo', label: 'OVO', description: 'Butuh nomor telepon', group_label: 'E-Wallet', min_price: 2000, max_price: 2000000 }
+    ]
+  }
+  const impl = async (url) =>
+    url.endsWith('/api/v1/payment-methods') ? jsonResponse(methodsBody) : jsonResponse(checkout())
+  const [list, seenList] = await withFetch(impl, async () => (await call(env, '/api/cgs/methods')).json())
+  assert.equal(list.available, true)
+  assert.deepEqual(list.methods.map((m) => m.id), ['qris', 'ovo'])
+  assert.equal(seenList[0].url, 'https://pay.cgs.my.id/api/v1/payment-methods')
+  assert.ok(!seenList[0].init.headers.authorization, 'daftar metode tidak butuh API key')
+
+  // Daftar di-cache di D1: permintaan berikutnya tidak memanggil CGS lagi.
+  await withFetch(noNetwork, async () => {
+    const again = await (await call(env, '/api/cgs/methods')).json()
+    assert.deepEqual(again.methods.map((m) => m.id), ['qris', 'ovo'])
+  })
+
+  // Metode di luar daftar tidak diteruskan ke CGS.
+  await withFetch(noNetwork, async () => {
+    const r = await post(env, '/api/cgs/infaq/create', { amount: 10000, payment_method: 'dana', client_request_key: reqKey('m') })
+    assert.equal(r.status, 400)
+    const body = await r.json()
+    assert.equal(body.error, 'unsupported_payment_method')
+    assert.deepEqual(body.methods, ['qris', 'ovo'])
+    // Batas nominal metode juga dihormati.
+    const big = await post(env, '/api/cgs/infaq/create', { amount: 6000000, payment_method: 'qris', client_request_key: reqKey('n') })
+    assert.equal(big.status, 400)
+    assert.equal((await big.json()).error, 'amount_above_maximum')
+  })
+
+  // Metode yang dipilih benar-benar dikirim, dan nama hanya jadi bagian deskripsi.
+  const [res, seen] = await withFetch(impl, async () =>
+    (await post(env, '/api/cgs/infaq/create', { amount: 5000, payment_method: 'ovo', name: 'Ahmad  Fauzi', client_request_key: reqKey('o') })).json()
+  )
+  const create = seen.find((s) => s.url.endsWith('/payments/create'))
+  assert.equal(create.body.payment_method, 'ovo')
+  assert.equal(create.body.description, 'Infaq QuranKu — Ahmad Fauzi')
+  assert.ok(!JSON.stringify(res).includes('Ahmad'), 'nama tidak dikembalikan ke peramban')
+  const row = env.DB._db.prepare("SELECT donor_name, payment_method FROM cgs_payment_attempts WHERE request_key = ?").get(reqKey('o'))
+  assert.deepEqual({ ...row }, { donor_name: 'Ahmad Fauzi', payment_method: 'ovo' })
+})
+
+test('webhook: tes dari dasbor CGS dijawab 200 dengan challenge, tanpa menandai lunas', async () => {
+  const env = baseEnv()
+  await ensureSchema(env.DB)
+  const res = await webhook(env, { id: 'cgs_evt_test_1', event: 'webhook.test', data: { challenge: 'abc-123' } }, { eventId: 'cgs_evt_test_1' })
+  assert.equal(res.status, 200)
+  const body = await res.json()
+  assert.equal(body.event, 'webhook.test')
+  assert.equal(body.challenge, 'abc-123')
+  const rows = env.DB._db.prepare('SELECT COUNT(*) AS c FROM cgs_webhook_events').get()
+  assert.equal(rows.c, 0, 'tes webhook tidak mencatat event pembayaran')
+  const donations = env.DB._db.prepare('SELECT COUNT(*) AS c FROM donations').get()
+  assert.equal(donations.c, 0)
+  // `id` body yang berbeda dari header ditolak.
+  const mismatch = await webhook(env, { id: 'cgs_evt_lain', event: 'webhook.test', data: { challenge: 'x' } }, { eventId: 'cgs_evt_1' })
+  assert.equal(mismatch.status, 400)
+  // Event lain tetap ditolak agar CGS mengirim ulang hanya yang penting.
+  const other = await webhook(env, { id: 'cgs_evt_2', event: 'payment.created', data: {} }, { eventId: 'cgs_evt_2' })
+  assert.equal(other.status, 400)
+})
+
+test('webhook: nama dari formulir masuk ke donasi hanya saat ingest diaktifkan', async () => {
+  const env = { ...baseEnv(), CGS_DONATION_INGEST: 'on' }
+  await withFetch(
+    async () => jsonResponse(checkout({ payment_id: 'pay_n', order_id: 'ord_n', requested_amount: 15000, amount: 15000 })),
+    async () => {
+      await post(env, '/api/cgs/infaq/create', { amount: 15000, payment_method: 'qris', name: 'Siti', client_request_key: reqKey('p') })
+    }
+  )
+  const attempt = env.DB._db.prepare('SELECT external_reference FROM cgs_payment_attempts').get()
+  const payload = {
+    id: 'cgs_evt_paid_n',
+    event: 'payment.paid',
+    data: { id: 'pay_n', order_id: 'ord_n', status: 'PAID', currency: 'IDR', amount: 15000, external_reference: attempt.external_reference }
+  }
+  const res = await webhook(env, payload, { eventId: 'cgs_evt_paid_n' })
+  assert.equal(res.status, 204)
+  const row = env.DB._db.prepare("SELECT name, source FROM donations WHERE id = 'cgs:pay_n'").get()
+  assert.deepEqual({ ...row }, { name: 'Siti', source: 'cgs' })
 })

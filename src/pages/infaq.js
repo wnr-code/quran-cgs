@@ -8,7 +8,7 @@
 import { pageHeader, skeleton } from '../components/page-layout.js'
 import { icon } from '../components/icons.js'
 import { getDonors } from '../api/donors-api.js'
-import { cgsAttemptFromUrl, clearCgsAttemptFromUrl, createCgsInfaq, getCgsInfaqStatus } from '../api/cgs-infaq-api.js'
+import { cgsAttemptFromUrl, clearCgsAttemptFromUrl, createCgsInfaq, getCgsInfaqStatus, getCgsMethods } from '../api/cgs-infaq-api.js'
 import { confirmDialog, openSheet } from '../components/modal.js'
 import { $, esc, openExternal, sleep, toast } from '../utils/helpers.js'
 import { formatDateTime } from '../utils/format.js'
@@ -24,13 +24,18 @@ const PENDING_KEY = 'quranku:cgs-pending'
 export const rupiah = (n) => `Rp${Number(n || 0).toLocaleString('id-ID')}`
 
 /** Pesan masalah nominal ('' bila sah). Murni supaya bisa diuji tanpa DOM. */
-export function amountProblem(value) {
+export function amountProblem(value, method = null) {
   const n = Math.round(Number(value))
   if (String(value).trim() === '' || !Number.isFinite(n)) return 'Nominal infaq belum diisi.'
-  if (n < MIN_AMOUNT) return `Nominal minimal ${rupiah(MIN_AMOUNT)}.`
-  if (n > MAX_AMOUNT) return `Nominal maksimal ${rupiah(MAX_AMOUNT)}.`
+  const min = Number(method?.min) > 0 ? Number(method.min) : MIN_AMOUNT
+  const max = Number(method?.max) > 0 ? Number(method.max) : MAX_AMOUNT
+  if (n < min) return `Nominal minimal ${rupiah(min)}.`
+  if (n > max) return `Nominal maksimal ${rupiah(max)}.`
   return ''
 }
+
+/** Label metode untuk tombol/teks; jatuh ke "QRIS" hanya bila daftar belum termuat. */
+export const methodLabel = (m) => (m && (m.label || m.id) ? String(m.label || m.id) : 'QRIS')
 
 const newRequestKey = () =>
   typeof crypto !== 'undefined' && crypto.randomUUID
@@ -116,7 +121,7 @@ export default function infaq(root) {
   root.innerHTML = `<div class="page infaq-page">${pageHeader('Infaq Pengembang')}
     <section class="card infaq-hero ornament">${icon('heart', 'infaq-ic')}
       <h2>Dukung Pengembangan QuranKu</h2>
-      <p class="np-sub">QuranKu tetap gratis, lengkap, dan tanpa iklan, baik Anda berinfaq maupun tidak. Tidak ada pelacak iklan atau analitik. Tentukan nominal dan pesan Anda di bawah; pembayaran QRIS diproses CGS Pay di halaman aman penyedia.</p>
+      <p class="np-sub">QuranKu tetap gratis, lengkap, dan tanpa iklan, baik Anda berinfaq maupun tidak. Tidak ada pelacak iklan atau analitik. Tentukan nominal dan pesan Anda di bawah; pembayaran diproses CGS Pay di halaman aman penyedia.</p>
       <form class="infaq-form" data-infaq-form novalidate>
         <div class="infaq-amounts" role="group" aria-label="Pilih nominal infaq">
           ${INFAQ_PRESETS.map((n) => `<button type="button" class="infaq-amount" data-amount="${n}" aria-pressed="false">${rupiah(n)}</button>`).join('')}
@@ -124,11 +129,20 @@ export default function infaq(root) {
         <label class="infaq-field">Nominal lain (Rp)
           <input type="number" inputmode="numeric" step="1000" min="${MIN_AMOUNT}" max="${MAX_AMOUNT}" placeholder="10000" data-amount-input autocomplete="off" />
         </label>
+        <label class="infaq-field">Nama Anda (boleh dikosongkan)
+          <input type="text" maxlength="60" data-name-input autocomplete="name" placeholder="Nama untuk catatan pengelola" />
+          <small>Hanya untuk catatan pengelola. Papan Kebaikan tetap menampilkan doa tanpa nama.</small>
+        </label>
         <label class="infaq-field">Doa atau ucapan (boleh dikosongkan)
           <textarea rows="2" maxlength="280" data-message-input placeholder="Semoga menjadi amal jariyah…"></textarea>
           <small>Tampil di Papan Kebaikan tanpa nama &amp; nominal. Mohon tidak menulis data pribadi.</small>
         </label>
-        <button type="submit" class="btn btn-primary btn-block infaq-pay" data-infaq-pay>${icon('heart')}Infaq via QRIS</button>
+        <div class="infaq-method" data-methods hidden>
+          <p class="infaq-method-label">Metode pembayaran</p>
+          <div class="infaq-method-list" data-method-list role="radiogroup" aria-label="Metode pembayaran"></div>
+          <p class="infaq-method-note" data-method-note hidden></p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block infaq-pay" data-infaq-pay>${icon('heart')}Infaq</button>
       </form>
       <button type="button" class="akad-link" data-akad-open>${icon('info')}Baca akad & tujuan infaq</button>
       <p class="akad-status" data-akad-status hidden></p>
@@ -148,10 +162,17 @@ export default function infaq(root) {
   const form = $('[data-infaq-form]', root)
   const amountInput = $('[data-amount-input]', root)
   const messageInput = $('[data-message-input]', root)
+  const nameInput = $('[data-name-input]', root)
   const payBtn = $('[data-infaq-pay]', root)
+  const methodsBox = $('[data-methods]', root)
+  const methodListEl = $('[data-method-list]', root)
+  const methodNoteEl = $('[data-method-note]', root)
   let alive = true
   let busy = false
   let sheet = null
+  /** @type {Array<{id:string,label:string,description:string,group:string,min:number|null,max:number|null}>} */
+  let methods = []
+  let methodId = ''
   /** @type {{id:string, amount:number|null}|null} upaya bayar yang sedang dipantau */
   let pending = null
   let pollToken = 0
@@ -159,6 +180,53 @@ export default function infaq(root) {
   // bukan penanda "sudah bayar", hanya hiasan tampilan.
   let seenLatest = 0
   let intent = null
+
+  // ---------- Metode pembayaran ----------
+  const currentMethod = () => methods.find((m) => m.id === methodId) || null
+  const selectedLabel = () => methodLabel(currentMethod())
+
+  function renderMethods() {
+    const one = methods.length === 1
+    methodsBox.hidden = methods.length === 0
+    methodListEl.innerHTML = methods
+      .map(
+        (m) => `<label class="infaq-method-item${one ? ' is-single' : ''}">
+          <input type="radio" name="infaq-method" value="${esc(m.id)}" data-method${m.id === methodId ? ' checked' : ''} />
+          <span class="infaq-method-text"><b>${esc(methodLabel(m))}</b>${m.description ? `<small>${esc(m.description)}</small>` : ''}</span>
+        </label>`
+      )
+      .join('')
+    // Satu metode aktif: tampilkan sebagai keterangan, bukan pilihan palsu.
+    if (one) methodListEl.querySelector('input')?.setAttribute('hidden', '')
+    payBtn.innerHTML = `${icon('heart')}Infaq via ${esc(selectedLabel())}`
+    methodNoteEl.hidden = true
+  }
+
+  /** Muat daftar metode dari server (sumber: GET /api/v1/payment-methods di CGS). */
+  async function loadMethods() {
+    let res
+    try {
+      res = await getCgsMethods()
+    } catch {
+      res = null
+    }
+    if (!alive) return
+    methods = Array.isArray(res?.methods) ? res.methods.filter((m) => m && m.id) : []
+    if (!methods.length) {
+      methodsBox.hidden = true
+      methodId = ''
+      methodNoteEl.hidden = false
+      methodNoteEl.textContent = 'Metode pembayaran sedang tidak tersedia. Coba muat ulang halaman ini beberapa saat lagi.'
+      // Tombol tetap aktif: akad boleh dibaca kapan saja, dan pesan jelas muncul saat menekan Infaq.
+      if (!busy) payBtn.disabled = false
+      payBtn.innerHTML = `${icon('heart')}Infaq`
+      return
+    }
+    // Pertahankan pilihan pengguna; kalau tidak ada, pakai QRIS bila tersedia, selain itu yang pertama.
+    if (!methods.some((m) => m.id === methodId)) methodId = (methods.find((m) => m.id === 'qris') || methods[0]).id
+    if (!busy) payBtn.disabled = false
+    renderMethods()
+  }
 
   // ---------- Nominal ----------
   const markPreset = (value) => {
@@ -183,18 +251,20 @@ export default function infaq(root) {
 
   function mulaiInfaq() {
     const amount = currentAmount()
-    const bad = amountProblem(amount)
+    const bad = amountProblem(amount, currentMethod())
     if (bad) {
       toast(bad)
       amountInput.focus()
       return
     }
     const message = String(messageInput.value || '').trim().slice(0, 280)
+    const name = String(nameInput.value || '').trim().slice(0, 60)
+    const payload = { amount, message, name, method: methodId }
     if (!akadConsent()) {
-      intent = { amount, message }
+      intent = payload
       return openAkad({ lanjut: true })
     }
-    void startPayment({ amount, message })
+    void startPayment(payload)
   }
 
   /** @param {{lanjut?: boolean}} [opts] lanjut: setelah setuju, lanjut ke pembayaran. */
@@ -231,7 +301,7 @@ export default function infaq(root) {
   }
   const cardWaiting = (id) =>
     statusCard(`<p class="eyebrow">${icon('gift')}Menunggu pembayaran</p>
-      <h3>${pending?.amount ? rupiah(pending.amount) : 'Pembayaran QRIS'}</h3>
+      <h3>${pending?.amount ? rupiah(pending.amount) : `Pembayaran ${esc(selectedLabel())}`}</h3>
       <p>Selesaikan pembayaran di halaman CGS Pay. Status di sini diperbarui otomatis setelah penyedia mengonfirmasi — jangan menutup aplikasi bank sebelum pembayaran selesai.</p>
       <div class="btn-row"><button type="button" class="btn sm" data-cgs-check="${id}">${icon('refresh')}Periksa status</button><button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Tutup</button></div>`)
   const cardPreparing = () =>
@@ -258,8 +328,13 @@ export default function infaq(root) {
    * Buat pembayaran lalu buka halaman CGS.
    * `rounding` hanya dikirim setelah pengguna menyetujui pembulatan (kunci/upaya baru).
    */
-  async function startPayment({ amount, message, rounding = null }) {
+  async function startPayment({ amount, message = '', name = '', method = '', rounding = null }) {
     if (busy) return
+    if (!method && !methodId) {
+      toast('Metode pembayaran belum termuat. Periksa koneksi lalu coba lagi.')
+      void loadMethods()
+      return
+    }
     if (!navigator.onLine) {
       toast('Infaq memerlukan koneksi internet.')
       return
@@ -267,7 +342,15 @@ export default function infaq(root) {
     setBusy(true)
     let res
     try {
-      res = await createCgsInfaq({ amount, message, clientRequestKey: newRequestKey(), rounding: rounding || undefined, roundingConsent: rounding ? true : undefined })
+      res = await createCgsInfaq({
+        amount,
+        message,
+        name,
+        paymentMethod: method || methodId,
+        clientRequestKey: newRequestKey(),
+        rounding: rounding || undefined,
+        roundingConsent: rounding ? true : undefined
+      })
     } catch (e) {
       setBusy(false)
       if (e.code === 'amount_requires_rounding' && !rounding) {
@@ -275,14 +358,30 @@ export default function infaq(root) {
           `Nominal ${rupiah(amount)} perlu dibulatkan ke atas mengikuti satuan QRIS penyedia. Lanjutkan? Nominal akhir ditampilkan di halaman pembayaran sebelum Anda membayar.`,
           { ok: 'Ya, bulatkan' }
         )
-        if (lanjut) return startPayment({ amount, message, rounding: 'up' })
+        if (lanjut) return startPayment({ amount, message, name, method, rounding: 'up' })
         return
       }
       if (e.code === 'attempt_terminal') return cardEnded('Upaya pembayaran sebelumnya sudah ditutup penyedia.')
       if (e.code === 'not_configured') return toast('Infaq belum tersedia saat ini. Coba lagi nanti.')
       if (e.code === 'invalid_amount') return toast('Nominal tidak diterima penyedia. Periksa kembali nominal Anda.')
       if (e.code === 'timeout' || e.code === 'offline') return toast('Jaringan bermasalah. Coba lagi.')
-      if (e.code === 'unsupported_payment_method') return cardEnded('Metode pembayaran QRIS belum aktif di kanal pembayaran. Coba lagi nanti.')
+      if (e.code === 'payment_method_required') {
+        await loadMethods()
+        return toast('Pilih metode pembayaran lalu coba lagi.')
+      }
+      if (e.code === 'unsupported_payment_method' || e.code === 'invalid_payment_method') {
+        await loadMethods()
+        return cardEnded('Metode pembayaran itu tidak lagi aktif di CGS Pay. Silakan pilih metode lain di formulir.')
+      }
+      if (e.code === 'amount_below_minimum' || e.code === 'amount_above_maximum') {
+        return toast(`Nominal di luar batas metode ${selectedLabel()}${e.data?.detail ? ` (${rupiah(e.data.detail)})` : ''}.`)
+      }
+      if (e.code === 'trakteer_inline_checkout_unavailable') {
+        return cardEnded(`Metode ${selectedLabel()} belum bisa menampilkan halaman pembayaran di kanal ini. Silakan pilih metode lain.`)
+      }
+      if (e.code === 'external_reference_conflict' || e.code === 'idempotency_conflict') {
+        return toast('Upaya sebelumnya bentrok. Silakan tekan tombol infaq sekali lagi.')
+      }
       // Kode & detail ditamplikan supaya galat penyedia bisa dilaporkan tanpa membuka log.
       const reason = [e.code, e.data?.detail].filter(Boolean).join(': ')
       toast(`Pembayaran belum dapat dibuat (${reason}). Coba lagi.`)
@@ -411,6 +510,12 @@ export default function infaq(root) {
       markPreset(preset.dataset.amount)
       return
     }
+    const picked = t.closest('[data-method]')
+    if (picked) {
+      methodId = picked.value
+      payBtn.innerHTML = `${icon('heart')}Infaq via ${esc(selectedLabel())}`
+      return
+    }
     if (t.closest('[data-akad-open]')) return openAkad()
     if (t.closest('[data-akad-reset]')) {
       setAkadConsent(false)
@@ -457,6 +562,7 @@ export default function infaq(root) {
 
   renderAkadStatus()
   load()
+  void loadMethods()
   if (resume) {
     pending = { id: resume, amount: saved && saved.id === resume ? Number(saved.amount) || null : null }
     cardWaiting(resume)

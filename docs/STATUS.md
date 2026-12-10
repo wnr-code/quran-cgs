@@ -1,6 +1,6 @@
 # Status fitur — teruji, belum teruji, dan batasan
 
-Terakhir diperbarui: 28 November 2026 (versi 1.4.49 + migrasi infaq ke CGS Pay).
+Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari daftar resmi, nama opsional, tes webhook).
 
 ## Pengujian implementasi Capacitor
 
@@ -20,11 +20,18 @@ Terakhir diperbarui: 28 November 2026 (versi 1.4.49 + migrasi infaq ke CGS Pay).
 - **Sumber kebenaran lunas:** hanya `POST /api/cgs/webhook` (`payment.paid`) yang tanda tangannya
   (`X-CGS-Signature = HMAC-SHA256(whSecret, timestamp + "." + body mentah)`) terverifikasi, dengan pencocokan
   `payment_id`/`order_id`/`external_reference`/`amount`/`currency` ke D1.
-- **Teruji lokal (`npm test`, 150 lulus):** validasi nominal dan kunci idempotensi, permintaan ulang tidak membuat
+- **Teruji lokal (`npm test`, 156 lulus):** validasi nominal dan kunci idempotensi, permintaan ulang tidak membuat
   pembayaran baru, `idempotency_conflict` 409, penolakan `checkout_url` di luar `https://pay.cgs.my.id/checkout/`,
   `202` saat QRIS belum siap, pembatas 6 upaya/IP/10 menit, tanda tangan salah/kedaluwarsa 401, event bukan `payment.paid` 422, nominal tidak cocok
   409, kiriman ulang 204 tanpa baris ganda, dan status publik tanpa pesan/nama/rahasia. Data uji memakai SQLite
   (mesin yang sama dengan D1).
+- **Metode tidak dikunci ke QRIS:** `GET /api/cgs/methods` meneruskan `GET https://pay.cgs.my.id/api/v1/payment-methods`
+  (cache 5 menit di tabel `meta`); halaman memilih metode dari daftar itu dan mengirim `payment_method`. Bila daftar
+  tidak terbaca, tombol infaq dinonaktifkan dengan pesan “metode belum tersedia” — tidak ada ID tebakan.
+- **Kolom nama:** opsional (maks 60), disimpan di `cgs_payment_attempts.donor_name` sebagai catatan pengelola dan
+  menjadi bagian `description` CGS; Papan Kebaikan tetap anonim dan nama tidak dikembalikan ke peramban.
+- **Tes webhook dari dasbor CGS:** `event: "webhook.test"` dijawab 200 `{event, challenge, message}` tanpa menyentuh
+  donasi; `event.id` body wajib sama dengan `X-CGS-Event-Id`; event lain dijawab 400.
 - **Pengamanan double-count selama transisi:** selama `CGS_APP_API_KEY` terpasang, `POST /api/trakteer-webhook`
   menjawab `{ ok: true, skipped: "cgs_mode" }` dan cron `syncSupports` berhenti. Donasi CGS **tidak** disalin ke
   `donations` kecuali `CGS_DONATION_INGEST=on`, sehingga Papan Kebaikan tidak menghitung uang yang sama dua kali.

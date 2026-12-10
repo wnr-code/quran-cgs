@@ -1,16 +1,29 @@
 # Infaq untuk pengembang
 
 Infaq adalah donasi sukarela; tidak ada barang, fitur, atau konten yang dijual. Alur dimulai di halaman aplikasi
-sendiri (`/infaq`). Pembayaran **QRIS** diproses **CGS Pay** (`https://pay.cgs.my.id`); dana diterima oleh
+sendiri (`/infaq`). Pembayaran diproses **CGS Pay** (`https://pay.cgs.my.id`); dana diterima oleh
 Aep (WNR Code) selaku pengelola QuranKu — CGS Pay hanya memproses pembayaran dan bukan penerima dana.
+
+**Metode pembayaran tidak dikunci ke QRIS.** Halaman mengisi daftar metode dari `GET /api/cgs/methods`
+(Worker meneruskan `GET https://pay.cgs.my.id/api/v1/payment-methods`, di-cache 5 menit di tabel `meta`).
+Bila daftar kosong/gagal dibaca, halaman menampilkan *“metode pembayaran sedang tidak tersedia”* dan tombol
+infaq dinonaktifkan — ID metode tidak pernah dikarang. Sesuai dokumentasi CGS, sebagian metode belum punya
+tampilan QR inline sehingga dapat ditolak `trakteer_inline_checkout_unavailable`; halaman lalu meminta
+donatur memilih metode lain, bukan mengalihkan ke halaman penyedia.
+
+**Kolom nama (opsional).** CGS tidak punya medan nama donatur, jadi nama diketik di aplikasi (maks 60
+karakter), disimpan di `cgs_payment_attempts.donor_name`, dan hanya dipakai sebagai catatan pengelola —
+ia juga menjadi bagian `description` CGS (`Infaq QuranKu — <nama>`) agar mudah dicocokkan saat rekonsiliasi.
+Papan Kebaikan tetap menampilkan doa tanpa nama; nama donatur tidak pernah dikembalikan ke peramban.
 
 ## Alur (CGS Pay)
 
 1. Donatur menyetujui akad (cukup sekali per versi teks), memilih nominal (10.000 / 25.000 / 50.000 / 100.000 atau
    isian sendiri, 1.000–10.000.000) dan menulis doa/ucapan (opsional, maks 280 karakter).
 2. Aplikasi memanggil `POST /api/cgs/infaq/create`. Worker memegang `CGS_APP_API_KEY`, membuat pembayaran di
-   `https://pay.cgs.my.id/api/v1/payments/create` (`payment_method: qris`, `idempotency-key: quranku-<attempt_id>`,
-   `external_reference: QK-<32 hex>`), menyimpan baris di `cgs_payment_attempts`, lalu mengembalikan `checkout_url`.
+   `https://pay.cgs.my.id/api/v1/payments/create` (`payment_method: <id dari daftar metode>`,
+   `idempotency-key: quranku-<attempt_id>`, `external_reference: QK-<32 hex>`), menyimpan baris di
+   `cgs_payment_attempts`, lalu mengembalikan `checkout_url`.
 3. `checkout_url` dibuka sebagai **halaman penuh**: `location.assign` di peramban, Custom Tab (`Browser.open`) di
    APK. **Tidak pernah `iframe`** — CGS menolak dibingkai. `return_url` = `https://quran.cgs.my.id/infaq?cgs_attempt=<id>`.
 4. Kembali dari penyedia (App Link `/infaq` atau halaman dimuat ulang) → aplikasi memeriksa
@@ -21,7 +34,8 @@ Aep (WNR Code) selaku pengelola QuranKu — CGS Pay hanya memproses pembayaran d
 
 | Endpoint | Arah | Kegunaan |
 |---|---|---|
-| `POST /api/cgs/infaq/create` | aplikasi → Worker | membuat upaya bayar; idempoten per `client_request_key` (16–128 karakter `[A-Za-z0-9_-]`) |
+| `GET /api/cgs/methods` | aplikasi → Worker | daftar metode aktif dari CGS (`id`, `label`, batas nominal); tanpa rahasia |
+| `POST /api/cgs/infaq/create` | aplikasi → Worker | membuat upaya bayar; `payment_method` wajib; idempoten per `client_request_key` (16–128 karakter `[A-Za-z0-9_-]`) |
 | `GET /api/cgs/infaq/status` | aplikasi → Worker | status publik: `PENDING` / `PAID` / `EXPIRED` / `FAILED` (tanpa nama, pesan, atau rahasia) |
 | `POST /api/cgs/webhook` | CGS → Worker | callback `payment.paid`, HMAC `X-CGS-Signature` |
 
@@ -38,6 +52,10 @@ ditampilkan sebelum halaman pembayaran dibuka.
   `JSON.parse`, dibandingkan waktu-konstan (`functions/lib/cgs.js`).
 - Event harus `payment.paid` dengan `data.status === "PAID"`; `payment_id`, `order_id`, `external_reference`,
   `amount`, dan `currency` harus cocok dengan baris D1.
+- `event.id` di body harus sama dengan `X-CGS-Event-Id`.
+- `event: "webhook.test"` (tombol **Tes webhook** di dasbor CGS) dijawab **200** dengan
+  `{ ok: true, event: "webhook.test", challenge: <dari body> }` dan **tidak** menyentuh donasi/upaya apa pun.
+  Event lain dijawab `400` agar CGS berhenti mencoba.
 - Satu `DB.batch()` atomik: tandai lunas + catat `cgs_webhook_events` (+ donasi bila ingest diaktifkan).
 - Jawaban 204 untuk event yang sudah pernah diproses; non-2xx agar CGS mengirim ulang.
 
@@ -97,7 +115,11 @@ Galat yang paling sering muncul:
 |---|---|---|
 | `invalid_cgs_checkout_url` | `checkout_url` bukan di host CGS (`pay.cgs.my.id` / `checkout.cgs.my.id`) | Lihat `detail` (host yang dikirim CGS) lalu sesuaikan `CHECKOUT_HOSTS` di `functions/lib/cgs.js`. |
 | `invalid_cgs_response` | Bentuk respons create tidak terbaca; `detail` menyebut medannya (`payment_id`, `status`, `currency`, `amount`) | Bandingkan dengan dokumentasi/metode CGS terbaru; normalisasi ada di `normalizeCreateResponse`. |
-| `unsupported_payment_method` | Metode `qris` tidak aktif di aplikasi QuranKu | Cek `methods` pada endpoint diagnosa; aktifkan QRIS di dasbor CGS atau tambahkan metode yang tersedia. |
+| `unsupported_payment_method` | Metode yang dipilih tidak ada di `GET /api/v1/payment-methods` | Halaman memuat ulang daftar metode; cek `methods` di endpoint diagnosa lalu aktifkan metodenya di CGS. |
+| `payment_method_required` | Permintaan create tanpa `payment_method` | Halaman memilih dari daftar; jangan pernah mengirim tebakan. |
+| `trakteer_inline_checkout_unavailable` | Metode belum punya tampilan QR inline di checkout CGS | Minta donatur memilih metode lain; jangan mengalihkan ke URL penyedia. |
+| `amount_below_minimum` / `amount_above_maximum` | Nominal di luar `min_price`/`max_price` metode | Halaman menampilkan batas metode yang dipilih. |
+| `external_reference_conflict` | `external_reference` sudah dipakai aplikasi lain | Upaya baru memakai rujukan baru; tekan tombol infaq sekali lagi. |
 | `amount_requires_rounding` | Nominal tidak sesuai satuan provider | Dialog pembulatan muncul; setujui untuk memakai nominal akhir. |
 
 ### Rollback ke Trakteer

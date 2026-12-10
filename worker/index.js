@@ -13,6 +13,7 @@ import { onRequestPost as cgsCreatePost } from '../functions/api/cgs-infaq-creat
 import { onRequestGet as cgsStatusGet } from '../functions/api/cgs-infaq-status.js'
 import { onRequestPost as cgsWebhookPost } from '../functions/api/cgs-webhook.js'
 import { onRequestGet as cgsDiagGet } from '../functions/api/cgs-diag.js'
+import { onRequestGet as cgsMethodsGet } from '../functions/api/cgs-methods.js'
 
 const json = (obj, status) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } })
 
@@ -75,6 +76,7 @@ const app = {
           'POST /api/cgs/infaq/create': cgsCreatePost,
           'GET /api/cgs/infaq/status': cgsStatusGet,
           'POST /api/cgs/webhook': cgsWebhookPost,
+          'GET /api/cgs/methods': cgsMethodsGet,
           'GET /api/cgs/diag': cgsDiagGet
         }[`${m} ${p}`]
         if (cgs) return await cgs({ ...base, params: {} })
