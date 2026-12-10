@@ -1,4 +1,5 @@
-// Klien alur infaq (server aplikasi sendiri: /api/infaq/*). Tidak ada kunci pembayaran di sisi peramban.
+// Klien alur infaq LAMA (Trakteer: /api/infaq/*). Halaman /infaq kini memakai CGS Pay lewat
+// src/api/cgs-infaq-api.js; berkas ini dipertahankan hanya untuk rollback (lihat docs/INFAQ.md).
 import { INFAQ } from '../config.js'
 
 async function request(path, { method = 'GET', body, timeout = 20000 } = {}) {

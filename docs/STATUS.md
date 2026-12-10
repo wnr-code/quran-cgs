@@ -1,6 +1,6 @@
 # Status fitur — teruji, belum teruji, dan batasan
 
-Terakhir diperbarui: 27 November 2026 (versi 1.4.49).
+Terakhir diperbarui: 28 November 2026 (versi 1.4.49 + migrasi infaq ke CGS Pay).
 
 ## Pengujian implementasi Capacitor
 
@@ -10,6 +10,26 @@ Terakhir diperbarui: 27 November 2026 (versi 1.4.49).
 - `npm audit` kini melaporkan **0 kerentanan** (sebelumnya 4 high dari rantai build `vite` → `tinyglobby`/`fdir` → `picomatch`; sudah teratasi oleh versi paket sekarang). `quran-json@3.1.2` deprecated/tidak terawat; paket hanya digunakan saat build untuk teks Arab cadangan, terjemahan/transliterasi tidak disalin. Ada perbedaan metadata lisensi (lihat README dan Sumber Data).
 - Uji migrasi yang lulus memeriksa pemetaan/validasi cache surah, bukan perpindahan end-to-end dari APK lama pada perangkat.
 - Web CI (`ci.yml`) menjalankan `npm test` dan `npm run build`; Android workflow menjalankan tes Gradle dan startup smoke test emulator.
+
+## Infaq: CGS Pay (menggantikan popup Trakteer)
+
+- **Alur baru:** nominal + pesan diisi di halaman `/infaq` → `POST /api/cgs/infaq/create` (Worker memegang
+  `CGS_APP_API_KEY`) → `checkout_url` CGS dibuka sebagai **halaman penuh** (`location.assign`; Custom Tab di APK),
+  bukan iframe → kembali lewat `https://quran.cgs.my.id/infaq?cgs_attempt=…` → `GET /api/cgs/infaq/status` sampai
+  `PAID`.
+- **Sumber kebenaran lunas:** hanya `POST /api/cgs/webhook` (`payment.paid`) yang tanda tangannya
+  (`X-CGS-Signature = HMAC-SHA256(whSecret, timestamp + "." + body mentah)`) terverifikasi, dengan pencocokan
+  `payment_id`/`order_id`/`external_reference`/`amount`/`currency` ke D1.
+- **Teruji lokal (`npm test`, 150 lulus):** validasi nominal dan kunci idempotensi, permintaan ulang tidak membuat
+  pembayaran baru, `idempotency_conflict` 409, penolakan `checkout_url` di luar `https://pay.cgs.my.id/checkout/`,
+  `202` saat QRIS belum siap, pembatas 6 upaya/IP/10 menit, tanda tangan salah/kedaluwarsa 401, event bukan `payment.paid` 422, nominal tidak cocok
+  409, kiriman ulang 204 tanpa baris ganda, dan status publik tanpa pesan/nama/rahasia. Data uji memakai SQLite
+  (mesin yang sama dengan D1).
+- **Pengamanan double-count selama transisi:** selama `CGS_APP_API_KEY` terpasang, `POST /api/trakteer-webhook`
+  menjawab `{ ok: true, skipped: "cgs_mode" }` dan cron `syncSupports` berhenti. Donasi CGS **tidak** disalin ke
+  `donations` kecuali `CGS_DONATION_INGEST=on`, sehingga Papan Kebaikan tidak menghitung uang yang sama dua kali.
+- **Belum teruji:** CGS Pay sungguhan (pembuatan pembayaran, callback, pembulatan nominal) dan D1 produksi. Halaman
+  checkout baru diuji di peramban dengan respons CGS tiruan.
 
 ## Teruji terhadap API sungguhan
 - EQuran.id: daftar 114 surah; **seluruh 114 surah diunduh dan lolos validasi, total 6236 ayat**; basmalah tidak menempel pada ayat 1; tafsir; header CORS `*`.
@@ -36,7 +56,7 @@ Terakhir diperbarui: 27 November 2026 (versi 1.4.49).
 | Hal | Catatan |
 |---|---|
 | Cloudflare Workers, domain, proxy `/api/quran` | Build/deploy Worker produksi pada `main` setelah PR #32 berhasil ([build `10dfd674-f8f8-4da0-b995-66195485be0c`](https://dash.cloudflare.com/880c5e424f64b605d1f118776956fd0b/workers/services/view/quran-cgs/production/builds/10dfd674-f8f8-4da0-b995-66195485be0c), version `138dfdb7-303a-4c13-817e-a8976c426c9b`). Check Cloudflare pada branch PR sebelumnya gagal tanpa log terperinci, tetapi check produksi terbaru sukses. `wrangler deploy --dry-run` lokal juga berhasil. Permintaan langsung ke domain publik dan proxy `/api/quran` belum diuji dari sandbox ini. |
-| Infaq terhadap Trakteer & D1 sungguhan | Alur aplikasi, webhook, sinkronisasi Public API, dan klaim ID transaksi teruji secara lokal (SQLite + `wrangler dev`). Belum pernah dijalankan terhadap Trakteer atau D1 produksi. Mode QRIS langsung tidak resmi dan belum terverifikasi; lihat [INFAQ.md](INFAQ.md). |
+| Infaq CGS Pay & D1 sungguhan | Create + status + callback diuji lokal dengan CGS tiruan (SQLite). Belum pernah dijalankan terhadap CGS Pay atau D1 produksi: perlu satu pembayaran QRIS nominal kecil, cek `PAID` muncul tanpa menekan apa pun, dan pastikan secrets `CGS_APP_API_KEY`/`CGS_WH_SECRET` serta URL webhook `https://quran.cgs.my.id/api/cgs/webhook` sudah diatur. Lihat [INFAQ.md](INFAQ.md). |
 | Nominal pada papan kebaikan | Nominal tidak lagi ditampilkan di publik; lihat catatan `price` di [INFAQ.md](INFAQ.md). |
 | Notifikasi/adzan dan kompas berbasis sensor | PWA/Web Push perlu validasi pada peramban/perangkat sasaran. Android memiliki scheduler AlarmManager native bergulir 14 hari untuk azan/imsak/pengingat pra-salat; unit test Gradle memeriksa konversi jam/tanggal lokal, tetapi pengiriman alarm nyata, izin exact-alarm, pemulihan saat reboot, Doze, dan kebijakan OEM belum diuji pada perangkat. Uji emulator CI hanya smoke test UI. Kiblat memakai bearing koordinat, tanpa sensor kompas. |
 | Rilis Play 1.4.38 | AAB 1.4.38 (dari commit `4863179`, run Android #202) **sudah diunggah ke Internal testing Play Console dan diterima** pada 22 November 2026. Tidak ada penolakan tanda tangan, jadi keempat secret upload key cocok dengan upload key yang terdaftar di Play. Play **memakai app signing key milik Google** (`56:45:F6:…:03:66`) untuk menandatangani APK yang sampai ke pengguna, sedangkan workflow hanya memegang upload key (`18:A6:5D:…:4A:6E`); karena itu APK manual tidak bisa dipasang menimpa aplikasi dari Play — gunakan Internal testing. Rollout ke Production belum dilakukan. |

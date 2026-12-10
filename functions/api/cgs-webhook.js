@@ -1,0 +1,105 @@
+// POST /api/cgs/webhook — callback pembayaran CGS Pay (sumber kebenaran status PAID).
+//
+// Verifikasi: tanda tangan HMAC-SHA256 atas `${timestamp}.${body mentah}` dengan CGS_WH_SECRET,
+// dibandingkan waktu-konstan sebelum JSON di-parse. Callback ganda dijawab 204; kegagalan
+// sementara dijawab non-2xx agar CGS mengirim ulang.
+import { cleanText, ensureSchema } from '../lib/db.js'
+import { CURRENCY, cgsConfigured, decodeJson, equalHex, hmacHex, readRawBody, sha256Hex } from '../lib/cgs.js'
+
+const MAX_SKEW_SECONDS = 300
+const replay = (body, status = 400) => new Response(JSON.stringify({ ok: false, error: body }), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
+const okNoContent = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
+const metaValue = (payment, key) => {
+  const meta = payment?.metadata && typeof payment.metadata === 'object' ? payment.metadata : {}
+  return meta[key] ?? payment?.[key] ?? null
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env?.CGS_WH_SECRET) return replay('not_configured', 503)
+
+  let raw
+  try {
+    raw = await readRawBody(request, 128 * 1024)
+  } catch (error) {
+    return replay(error?.message === 'too_large' ? 'too_large' : 'bad_body', error?.message === 'too_large' ? 413 : 400)
+  }
+
+  const signatureHeader = request.headers.get('x-cgs-signature') || ''
+  const timestamp = request.headers.get('x-cgs-timestamp') || ''
+  const eventId = request.headers.get('x-cgs-event-id') || ''
+  const deliveryId = request.headers.get('x-cgs-delivery-id') || ''
+
+  if (!/^\d{10}$/.test(timestamp)) return replay('invalid_timestamp', 401)
+  if (Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp)) > MAX_SKEW_SECONDS) return replay('stale_timestamp', 401)
+  const signature = signatureHeader.startsWith('sha256=') ? signatureHeader.slice(7) : ''
+  const expected = await hmacHex(env.CGS_WH_SECRET, `${timestamp}.${new TextDecoder().decode(raw)}`)
+  if (!equalHex(signature, expected)) return replay('invalid_signature', 401)
+  if (!/^cgs_[A-Za-z0-9_-]{4,200}$/.test(eventId)) return replay('invalid_event_id', 400)
+
+  let payload
+  try {
+    payload = decodeJson(raw)
+  } catch {
+    return replay('bad_json', 400)
+  }
+  if (payload?.event !== 'payment.paid') return replay('ignored_event', 422)
+  const payment = payload?.data
+  if (!payment || payment.status !== 'PAID') return replay('invalid_payment_status', 422)
+  if (typeof payment.id !== 'string' || !payment.id || typeof payment.order_id !== 'string' || !payment.order_id) return replay('invalid_payment_data', 422)
+  if (payment.currency !== CURRENCY) return replay('invalid_currency', 422)
+  const paidAmount = payment.amount
+  if (!Number.isSafeInteger(paidAmount) || paidAmount <= 0) return replay('invalid_amount', 422)
+  const externalReference = metaValue(payment, 'external_reference')
+  if (typeof externalReference !== 'string' || !externalReference) return replay('invalid_reference', 422)
+
+  await ensureSchema(env.DB)
+  const attempt = await env.DB.prepare('SELECT * FROM cgs_payment_attempts WHERE external_reference = ? LIMIT 1').bind(externalReference).first()
+  if (!attempt) return replay('attempt_not_found', 404)
+
+  // Cocokkan seluruh identitas yang kita simpan sebelum mengubah apa pun.
+  if (attempt.cgs_payment_id && attempt.cgs_payment_id !== payment.id) return replay('payment_mismatch', 409)
+  if (attempt.cgs_order_id && attempt.cgs_order_id !== payment.order_id) return replay('payment_mismatch', 409)
+  if (attempt.amount !== null && Number(attempt.amount) !== paidAmount) return replay('payment_mismatch', 409)
+  if (attempt.status === 'EXPIRED' || attempt.status === 'FAILED') {
+    // Uang sudah masuk tetapi upaya lokal sudah ditutup: singkirkan percobaan ini untuk direkonsiliasi manual.
+    return replay('attempt_terminal', 409)
+  }
+
+  const bodyHash = await sha256Hex(raw)
+  const now = Date.now()
+  const donationName = 'Hamba Allah'
+  const donationId = `cgs:${payment.id}`
+  const message = cleanText(typeof attempt.message === 'string' ? attempt.message : '', 280)
+  const amount = paidAmount
+
+  // Satu batch atomik: tandai lunas, catat event (dedup), dan (opsional) simpan donasi.
+  // Ingest donasi CGS ke tabel yang sama dengan Trakteer dimatikan selama masa transisi karena
+  // penyedia di balik CGS masih Trakteer — baris yang sama bisa masuk lewat /api/trakteer-webhook
+  // atau cron syncSupports dengan ID berbeda sehingga Papan Kebaikan menghitung uang dua kali.
+  const statements = [
+    env.DB.prepare(
+      `UPDATE cgs_payment_attempts
+          SET status = 'PAID', cgs_payment_id = ?, cgs_order_id = ?, amount = ?,
+              paid_at = ?, paid_event_id = ?, updated_at = ?
+        WHERE attempt_id = ? AND status <> 'PAID'`
+    ).bind(payment.id, payment.order_id, amount, now, eventId, now, attempt.attempt_id),
+    env.DB.prepare(
+      `INSERT OR IGNORE INTO cgs_webhook_events (event_id, delivery_id, payment_id, order_id, body_hash, received_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    ).bind(eventId, deliveryId, payment.id, payment.order_id, bodyHash, now)
+  ]
+  if (env.CGS_DONATION_INGEST === 'on') {
+    statements.push(
+      env.DB.prepare(
+        `INSERT OR IGNORE INTO donations (id, name, unit, quantity, amount, type, is_test, created_at, message, source)
+         VALUES (?, ?, 'CGS Pay', 1, ?, 'tip', 0, ?, ?, 'cgs')`
+      ).bind(donationId, donationName, amount, now, message)
+    )
+  }
+  await env.DB.batch(statements)
+
+  // 204 = diterima/diproses (termasuk kiriman ulang event yang sama sehingga CGS berhenti mencoba).
+  const applied = await env.DB.prepare('SELECT status FROM cgs_payment_attempts WHERE attempt_id = ?').bind(attempt.attempt_id).first()
+  if (!applied || applied.status !== 'PAID') return replay('event_not_applied', 500)
+  return okNoContent()
+}

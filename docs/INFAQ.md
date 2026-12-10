@@ -1,38 +1,45 @@
 # Infaq untuk pengembang
 
-Infaq adalah donasi sukarela; tidak ada barang, fitur, atau konten yang dijual. Seluruh alur berjalan di halaman
-aplikasi sendiri (`/infaq`); dana diterima lewat akun Trakteer `lanteraku`.
+Infaq adalah donasi sukarela; tidak ada barang, fitur, atau konten yang dijual. Alur dimulai di halaman aplikasi
+sendiri (`/infaq`). Pembayaran **QRIS** diproses **CGS Pay** (`https://pay.cgs.my.id`); dana diterima oleh
+Aep (WNR Code) selaku pengelola QuranKu — CGS Pay hanya memproses pembayaran dan bukan penerima dana.
 
-## Alur
+## Alur (CGS Pay)
 
-1. Donatur memilih nominal, mengisi nama (opsional) dan pesan, lalu menekan **Lanjut bayar**.
-2. Aplikasi memanggil `POST /api/infaq/create`. Worker mencatat "niat infaq" di D1, lalu:
-   - **Mode QRIS langsung** (bila secret QRIS langsung terisi dan Trakteer menjawab dengan kode QRIS): Worker meminta
-     QRIS ke Trakteer di latar belakang. Aplikasi menggambar kode QR sendiri, bisa diunduh sebagai PNG. Tidak ada tab
-     baru dan tidak ada pengalihan.
-   - **Mode halaman pembayaran** (bawaan; dipakai bila mode di atas belum diatur atau gagal): begitu *Lanjut bayar*
-     ditekan, halaman pembayaran Trakteer **langsung terbuka di tab baru** dengan jumlah unit yang sama
-     (`https://trakteer.id/lanteraku/tip?quantity=N`). Bila peramban memblokir tab baru, tersedia tombol
-     *Buka halaman pembayaran*. Setelah infaq terkonfirmasi, tab yang dibuka aplikasi ditutup kembali.
-3. Layar **Menunggu pembayaran**: aplikasi memeriksa `GET /api/infaq/status` secara berkala. Niat bertahan walau
-   aplikasi ditutup atau dimuat ulang.
-4. Begitu pembayaran tercatat → layar **Terima kasih** dan papan kebaikan diperbarui. Bila kedaluwarsa → layar gagal.
-5. Bila pembayaran sudah dilakukan tetapi tidak terdeteksi, donatur memasukkan **ID transaksi** dari bukti bayar
-   (`POST /api/infaq/claim`); Worker mencocokkannya dengan data yang diterima dari Trakteer.
+1. Donatur menyetujui akad (cukup sekali per versi teks), memilih nominal (10.000 / 25.000 / 50.000 / 100.000 atau
+   isian sendiri, 1.000–10.000.000) dan menulis doa/ucapan (opsional, maks 280 karakter).
+2. Aplikasi memanggil `POST /api/cgs/infaq/create`. Worker memegang `CGS_APP_API_KEY`, membuat pembayaran di
+   `https://pay.cgs.my.id/api/v1/payments/create` (`payment_method: qris`, `idempotency-key: quranku-<attempt_id>`,
+   `external_reference: QK-<32 hex>`), menyimpan baris di `cgs_payment_attempts`, lalu mengembalikan `checkout_url`.
+3. `checkout_url` dibuka sebagai **halaman penuh**: `location.assign` di peramban, Custom Tab (`Browser.open`) di
+   APK. **Tidak pernah `iframe`** — CGS menolak dibingkai. `return_url` = `https://quran.cgs.my.id/infaq?cgs_attempt=<id>`.
+4. Kembali dari penyedia (App Link `/infaq` atau halaman dimuat ulang) → aplikasi memeriksa
+   `GET /api/cgs/infaq/status?attempt_id=…` sampai `PAID` / `EXPIRED` / `FAILED`. Upaya yang belum selesai juga
+   disimpan di `localStorage` (`quranku:cgs-pending`, 30 menit) supaya bisa dilanjutkan.
+5. `PAID` hanya ditetapkan oleh callback `POST /api/cgs/webhook` yang tanda tangannya terverifikasi. Aplikasi tidak
+   pernah menandai lunas dari halaman penyedia, parameter URL, atau pengakuan pengguna.
 
-Pembayaran hanya dianggap berhasil bila ada datanya dari Trakteer (webhook atau Public API). Aplikasi tidak pernah
-menandai lunas berdasarkan pengakuan pengguna saja.
-
-## Fungsi webhook dan Public API
-
-| | Webhook | Public API |
+| Endpoint | Arah | Kegunaan |
 |---|---|---|
-| Arah | Trakteer → Worker (`POST /api/trakteer-webhook`) | Worker → Trakteer (`GET /supports`) |
-| Kapan | Seketika saat ada dukungan baru | Saat donatur menunggu (dibatasi), dan tiap 15 menit lewat cron |
-| Kegunaan | Konfirmasi cepat di layar menunggu | Jaring pengaman bila webhook terlewat; mengisi riwayat lama |
-| Secret | `TRAKTEER_WEBHOOK_TOKEN` | `TRAKTEER_API_KEY` |
+| `POST /api/cgs/infaq/create` | aplikasi → Worker | membuat upaya bayar; idempoten per `client_request_key` (16–128 karakter `[A-Za-z0-9_-]`) |
+| `GET /api/cgs/infaq/status` | aplikasi → Worker | status publik: `PENDING` / `PAID` / `EXPIRED` / `FAILED` (tanpa nama, pesan, atau rahasia) |
+| `POST /api/cgs/webhook` | CGS → Worker | callback `payment.paid`, HMAC `X-CGS-Signature` |
 
-Keduanya menulis ke tabel yang sama; donasi yang sama tidak dihitung dua kali.
+`checkout_url` hanya diterima bila `origin === https://pay.cgs.my.id` dan `pathname` diawali `/checkout/`. Nominal
+maksimum 10.000.000. Pembuatan pembayaran dibatasi **6 upaya per IP per 10 menit** dan **120 per jam** (sidik jari IP
+disimpan, alamat IP mentah tidak); lebih dari itu dijawab `429 rate_limited`. Pembulatan (`rounding: "up"`) hanya dikirim setelah pengguna menyetujui, dan nominal akhir
+ditampilkan sebelum halaman pembayaran dibuka.
+
+### Verifikasi callback
+
+- Header wajib: `X-CGS-Event-Id`, `X-CGS-Timestamp` (10 digit, selisih maks ±300 detik),
+  `X-CGS-Signature: sha256=<64 hex>`.
+- Tanda tangan = `HMAC-SHA256(CGS_WH_SECRET, timestamp + "." + body mentah)`, dihitung dari **byte** body sebelum
+  `JSON.parse`, dibandingkan waktu-konstan (`functions/lib/cgs.js`).
+- Event harus `payment.paid` dengan `data.status === "PAID"`; `payment_id`, `order_id`, `external_reference`,
+  `amount`, dan `currency` harus cocok dengan baris D1.
+- Satu `DB.batch()` atomik: tandai lunas + catat `cgs_webhook_events` (+ donasi bila ingest diaktifkan).
+- Jawaban 204 untuk event yang sudah pernah diproses; non-2xx agar CGS mengirim ulang.
 
 ## Yang perlu Anda atur
 
@@ -40,21 +47,56 @@ Cloudflare → Worker `quran-cgs` → Settings → Variables and Secrets (jenis 
 
 | Secret | Wajib | Isi |
 |---|---|---|
-| `TRAKTEER_WEBHOOK_TOKEN` | ya | Token webhook dari Trakteer → Integrations → Webhook |
-| `TRAKTEER_API_KEY` | disarankan | API key dari Trakteer → Integrations → Public API |
-| `TRAKTEER_SESSION` | hanya QRIS langsung | Nilai cookie `trakteer-sess` |
-| `TRAKTEER_CSRF_TOKEN` | hanya QRIS langsung | Nilai `<meta name="csrf-token">` dari sesi yang sama |
-| `TRAKTEER_CREATOR_ID` | hanya QRIS langsung | ID kreator `lanteraku` |
-| `TRAKTEER_UNIT_ID` | hanya QRIS langsung | ID unit dukungan |
-| `TRAKTEER_SUPPORTER_ID` | opsional | ID akun pendukung pemilik sesi |
-| `TRAKTEER_PAY_PATH` | opsional | Alamat permintaan QRIS bila berbeda, mis. `/pay/midtrans/qris` |
+| `CGS_APP_API_KEY` | ya | API key aplikasi CGS (`cgs_live_…`) |
+| `CGS_WH_SECRET` | ya | Webhook secret CGS (`cgs_whsec_…`) |
+| `CGS_DONATION_INGEST` | opsional | `on` untuk juga menyalin donasi CGS ke Papan Kebaikan (baca peringatan di bawah) |
+
+```bash
+npx wrangler secret put CGS_APP_API_KEY
+npx wrangler secret put CGS_WH_SECRET
+```
 
 Lalu:
 
-- Di Trakteer, daftarkan URL webhook `https://quran.cgs.my.id/api/trakteer-webhook` dan kirim webhook uji.
-- Samakan `INFAQ_UNIT_PRICE` di `wrangler.toml` (sekarang `1000` = nominal minimal infaq) dengan harga 1 unit di akun Trakteer Anda. Bila
-  berbeda, nominal yang ditampilkan aplikasi tidak sama dengan yang ditagih.
-- Tabel D1 dibuat otomatis saat pertama dipakai; tidak perlu migrasi manual.
+- Di dasbor CGS, set URL webhook aplikasi QuranKu ke `https://quran.cgs.my.id/api/cgs/webhook`.
+- Tabel `cgs_payment_attempts` dan `cgs_webhook_events` dibuat otomatis oleh `ensureSchema`
+  (padanannya: `migrations/0003_cgs_payments.sql`). Tabel `donations` tidak berubah.
+- Untuk pengembangan lokal, isi `.dev.vars` (jangan di-commit) dengan kunci yang sama.
+- Rahasia tidak boleh masuk ke bundel Vite, `localStorage`, APK, `wrangler.toml`, atau log.
+
+### Transisi: jangan menghitung uang dua kali
+
+Penyedia di balik CGS saat ini masih Trakteer, sehingga satu pembayaran dapat muncul di callback CGS **dan** di
+webhook/Public API Trakteer dengan ID berbeda. Selama `CGS_APP_API_KEY` terpasang:
+
+- `POST /api/trakteer-webhook` dijawab `{ ok: true, skipped: "cgs_mode" }` tanpa menulis donasi;
+- cron `syncSupports` (Public API Trakteer) tidak dijalankan;
+- callback CGS **tidak** menyalin donasi ke tabel `donations` kecuali `CGS_DONATION_INGEST=on`.
+
+Akibatnya Papan Kebaikan berhenti bertambah selama transisi. Bila papan ingin hidup dari CGS saja, set
+`CGS_DONATION_INGEST=on` **dan** pastikan dua pengaman Trakteer di atas tetap mati agar tidak ada baris ganda.
+
+### Rollback ke Trakteer
+
+Hapus secret `CGS_APP_API_KEY` (dan `CGS_DONATION_INGEST`). Konfigurasi yang belum lengkap akan terlihat sebagai
+`503 not_configured` pada `/api/cgs/infaq/create`. Rute `/api/infaq/*` dan `POST /api/trakteer-webhook` tetap ada
+dan aktif kembali otomatis, sehingga rollback tidak perlu deploy ulang.
+
+## Cara lama (Trakteer) — hanya untuk rollback
+
+Kode jalur lama (`/api/infaq/*`, `POST /api/trakteer-webhook`, cron `syncSupports`) tetap ada tetapi tidak dipakai
+halaman `/infaq` lagi. Kode-kode ini hanya berguna bila CGS dikembalikan sementara.
+
+| | Webhook | Public API |
+|---|---|---|
+| Arah | Trakteer → Worker (`POST /api/trakteer-webhook`) | Worker → Trakteer (`GET /supports`) |
+| Kapan | Seketika saat ada dukungan baru | Saat donatur menunggu (dibatasi) dan tiap 15 menit lewat cron |
+| Secret | `TRAKTEER_WEBHOOK_TOKEN` | `TRAKTEER_API_KEY` |
+
+Secret Trakteer (hanya bila memakai jalur lama): `TRAKTEER_WEBHOOK_TOKEN`, `TRAKTEER_API_KEY`, dan — khusus mode QRIS
+langsung — `TRAKTEER_SESSION`, `TRAKTEER_CSRF_TOKEN`, `TRAKTEER_CREATOR_ID`, `TRAKTEER_UNIT_ID`,
+`TRAKTEER_SUPPORTER_ID`, `TRAKTEER_PAY_PATH`. `INFAQ_UNIT_PRICE` di `wrangler.toml` harus sama dengan harga 1 unit
+di akun Trakteer. Jangan mengaktifkan jalur lama bersamaan dengan CGS (lihat bagian transisi).
 
 ## Mode QRIS langsung: tidak resmi dan belum terverifikasi
 
@@ -195,3 +237,24 @@ Pita tipis berisi teks berjalan (petunjuk bila pembayaran blank; ketuk untuk mem
 - WebView berjalan di `https://localhost` sehingga `localStorage` aktif normal. Konsekuensinya: persetujuan akad **terpisah per perangkat/aplikasi** (PWA dan APK tidak berbagi), dan itu memang disengaja — keridhaan dinyatakan di perangkat yang dipakai.
 - Tombol **Hapus semua data saya** memanggil `localStorage.clear()`, jadi persetujuan akad ikut terhapus dan akad tampil lagi. Ini disengaja.
 - Diawasi tes instrumentasi `InfaqAkadConsentTest` pada emulator API 31 & 36.
+
+## 1.4.49 — Infaq lewat CGS Pay (Trakteer diganti)
+
+- **Popup sematan Trakteer dihapus.** Tidak ada lagi `iframe`, teks berjalan, atau gambar tombol dari
+  `mirror-uploads.trakteer.id`. Halaman Infaq memuat formulirnya sendiri: pilihan nominal (10.000/25.000/50.000/
+  100.000 atau isian 1.000–10.000.000) dan kolom doa/ucapan (maks 280 karakter, opsional).
+- **Pembayaran QRIS dibuat di server.** `POST /api/cgs/infaq/create` memanggil `pay.cgs.my.id/api/v1/payments/create`
+  dengan `Authorization: Bearer` dari secret Worker. Kunci API tidak pernah sampai ke peramban/APK.
+- **Halaman penuh, bukan bingkai.** `checkout_url` dibuka dengan `location.assign` di web dan Custom Tab
+  (`Browser.open`) di APK; CGS menolak dibingkai. Kembali lewat `return_url`
+  `https://quran.cgs.my.id/infaq?cgs_attempt=<id>` (App Link `/infaq` sudah aktif).
+- **Lunas hanya dari callback.** `POST /api/cgs/webhook` memverifikasi `X-CGS-Signature`
+  (`HMAC-SHA256(whSecret, timestamp + "." + body mentah)`), ±300 detik, mencocokkan payment/order/rujukan/nominal/
+  mata uang, lalu satu `DB.batch()` atomik menandai lunas dan mencatat event. Callback ganda dijawab 204.
+- **Akad diperbarui** (kanal pembayaran CGS Pay, transparansi pembulatan) sehingga versi akad berubah dan donatur
+  menyetujui ulang sekali.
+- **Tanpa penghitungan ganda.** Karena penyedia di balik CGS masih Trakteer, webhook Trakteer dan cron
+  `syncSupports` otomatis berhenti bila `CGS_APP_API_KEY` terpasang; Papan Kebaikan hanya bertambah dari CGS bila
+  `CGS_DONATION_INGEST=on`.
+- Uji: `tests/cgs.test.mjs` (create/status/webhook/transisi) dan `tests/e2e/infaq.mjs` (formulir → checkout halaman
+  penuh → kembali → status PAID dengan respons CGS tiruan).

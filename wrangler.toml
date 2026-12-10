@@ -34,13 +34,17 @@ command = "npm run build"
 directory = "./dist"
 binding = "ASSETS"
 
-# Infaq: username halaman pembayaran & harga 1 unit (rupiah) = nominal minimal infaq.
-# INFAQ_UNIT_PRICE HARUS sama dengan harga unit di akun pembayaran Anda (di sana juga harus Rp1.000).
+# Infaq kini lewat CGS Pay. Rahasia yang WAJIB diisi sebagai Secret (bukan di berkas ini):
+#   CGS_APP_API_KEY  = API key aplikasi CGS (cgs_live_…)
+#   CGS_WH_SECRET    = webhook secret CGS (cgs_whsec_…) untuk memverifikasi X-CGS-Signature
+# Opsional: CGS_DONATION_INGEST="on" untuk menyalin donasi CGS ke Papan Kebaikan (lihat docs/INFAQ.md).
+# Dua nilai di bawah hanya dipakai jalur lama/rollback (Trakteer) dan tidak dibutuhkan selama CGS aktif.
 [vars]
 INFAQ_USERNAME = "lanteraku"
 INFAQ_UNIT_PRICE = "1000"
 
-# Tiap menit: push pengingat adzan yang jatuh tempo; tiap 15 menit: sinkronisasi riwayat infaq (gratis).
+# Tiap menit: push pengingat adzan yang jatuh tempo; tiap 15 menit: sinkronisasi riwayat infaq lama (Trakteer,
+# otomatis berhenti bila CGS_APP_API_KEY terpasang).
 [triggers]
 crons = ["* * * * *"]
 
