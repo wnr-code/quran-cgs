@@ -3,7 +3,7 @@
 // Browser tidak pernah memegang API key CGS. Nominal berasal dari pilihan pengguna, divalidasi
 // di sini; status lunas hanya ditetapkan oleh callback bertanda tangan (/api/cgs/webhook).
 import { cleanText, ensureSchema, json } from '../lib/db.js'
-import { CGS_BASE, CURRENCY, MAX_IDR, RETURN_URL, cgsConfigured, isCgsCheckoutUrl, isTerminalFailure, readJsonBody, sha256Hex } from '../lib/cgs.js'
+import { CGS_BASE, CURRENCY, MAX_IDR, RETURN_URL, cgsConfigured, isCgsCheckoutUrl, isTerminalFailure, normalizeCreateResponse, readJsonBody, recordCgsError, sha256Hex } from '../lib/cgs.js'
 
 // Pembatas penyalahgunaan: satu IP tidak boleh membanjiri pembuatan pembayaran.
 const PER_IP = 6 // upaya per IP per 10 menit
@@ -131,11 +131,13 @@ export async function onRequestPost({ request, env }) {
     data = await upstream.json()
   } catch {
     // Permintaan mungkin sudah diterima CGS: pengguna boleh mengulang dengan request_key sama.
+    await recordCgsError(env, { code: 'cgs_unavailable', attempt: attemptId })
     return json({ ok: false, error: 'cgs_unavailable', attempt_id: attemptId }, 502)
   }
 
   if (!upstream.ok) {
-    const code = data?.error?.code || 'cgs_api_error'
+    const code = data?.error?.code || data?.code || 'cgs_api_error'
+    await recordCgsError(env, { code, http: upstream.status, attempt: attemptId, fields: Object.keys(data?.error || data || {}).slice(0, 8) })
     if (upstream.status >= 400 && upstream.status < 500 && upstream.status !== 408 && upstream.status !== 429) {
       await env.DB.prepare(`UPDATE cgs_payment_attempts SET status = 'FAILED', updated_at = ? WHERE attempt_id = ? AND status = 'CREATING'`)
         .bind(Date.now(), attemptId)
@@ -144,35 +146,37 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: code, attempt_id: attemptId }, upstream.status)
   }
 
-  if (
-    typeof data.payment_id !== 'string' ||
-    typeof data.order_id !== 'string' ||
-    !['PENDING', 'PAID', 'FAILED', 'EXPIRED', 'CANCELLED'].includes(data.status) ||
-    data.currency !== CURRENCY ||
-    typeof data.amount !== 'number' ||
-    !Number.isSafeInteger(data.amount) ||
-    data.amount <= 0
-  ) {
-    return json({ ok: false, error: 'invalid_cgs_response' }, 502)
+  const parsed = normalizeCreateResponse(data)
+  if (!parsed.ok) {
+    await recordCgsError(env, { code: 'invalid_cgs_response', field: parsed.detail, attempt: attemptId, keys: Object.keys(data && typeof data === 'object' ? data : {}).slice(0, 8) })
+    return json({ ok: false, error: 'invalid_cgs_response', detail: parsed.detail, attempt_id: attemptId }, 502)
   }
+  const payment = parsed.value
 
-  if (isTerminalFailure(data.status)) {
-    const localStatus = data.status === 'EXPIRED' ? 'EXPIRED' : 'FAILED'
+  if (isTerminalFailure(payment.status)) {
+    const localStatus = payment.status === 'EXPIRED' ? 'EXPIRED' : 'FAILED'
     await env.DB.prepare(
       `UPDATE cgs_payment_attempts
           SET cgs_payment_id = ?, cgs_order_id = ?, amount = ?, status = ?,
               provider_checkout_ready = 0, checkout_url = NULL, expires_at = ?, updated_at = ?
         WHERE attempt_id = ? AND request_hash = ? AND status <> 'PAID'`
     )
-      .bind(data.payment_id, data.order_id, Number(data.amount), localStatus, typeof data.expires_at === 'string' ? data.expires_at : null, Date.now(), attemptId, requestHash)
+      .bind(payment.paymentId, payment.orderId, payment.amount, localStatus, payment.expiresAt, Date.now(), attemptId, requestHash)
       .run()
     return json({ ok: false, error: 'payment_terminal', attempt_id: attemptId, status: localStatus }, 409)
   }
 
-  if (!isCgsCheckoutUrl(data?.checkout_url)) return json({ ok: false, error: 'invalid_cgs_checkout_url' }, 502)
+  if (!isCgsCheckoutUrl(payment.checkoutUrl)) {
+    let host = ''
+    try {
+      host = new URL(payment.checkoutUrl).host
+    } catch {}
+    await recordCgsError(env, { code: 'invalid_cgs_checkout_url', host, attempt: attemptId })
+    return json({ ok: false, error: 'invalid_cgs_checkout_url', detail: host || 'kosong', attempt_id: attemptId }, 502)
+  }
 
-  const checkout = new URL(data.checkout_url)
-  const ready = data.provider_checkout_ready === true
+  const checkout = new URL(payment.checkoutUrl)
+  const ready = payment.ready
   const now = Date.now()
   try {
     await env.DB.prepare(
@@ -182,7 +186,7 @@ export async function onRequestPost({ request, env }) {
               checkout_url = ?, provider_checkout_ready = ?, expires_at = ?, updated_at = ?
         WHERE attempt_id = ? AND request_hash = ?`
     )
-      .bind(data.payment_id, data.order_id, Number(data.amount), checkout.href, ready ? 1 : 0, typeof data.expires_at === 'string' ? data.expires_at : null, now, attemptId, requestHash)
+      .bind(payment.paymentId, payment.orderId, payment.amount, checkout.href, ready ? 1 : 0, payment.expiresAt, now, attemptId, requestHash)
       .run()
   } catch {
     // ID pembayaran/order sudah terikat ke upaya lain (tidak boleh terjadi bila CGS sehat):
@@ -200,14 +204,14 @@ export async function onRequestPost({ request, env }) {
     {
       ok: true,
       attempt_id: attemptId,
-      payment_id: data.payment_id,
-      order_id: data.order_id,
+      payment_id: payment.paymentId,
+      order_id: payment.orderId,
       status: saved.status,
-      requested_amount: Number(data.requested_amount ?? requestedAmount),
-      amount: Number(data.amount),
+      requested_amount: payment.requestedAmount,
+      amount: payment.amount,
       provider_checkout_ready: checkoutReady,
       checkout_url: checkoutReady && saved.status !== 'PAID' ? checkout.href : null,
-      expires_at: data.expires_at || null
+      expires_at: payment.expiresAt
     },
     saved.status === 'PAID' ? 200 : checkoutReady ? 201 : 202
   )

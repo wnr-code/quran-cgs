@@ -281,7 +281,11 @@ export default function infaq(root) {
       if (e.code === 'attempt_terminal') return cardEnded('Upaya pembayaran sebelumnya sudah ditutup penyedia.')
       if (e.code === 'not_configured') return toast('Infaq belum tersedia saat ini. Coba lagi nanti.')
       if (e.code === 'invalid_amount') return toast('Nominal tidak diterima penyedia. Periksa kembali nominal Anda.')
-      toast(e.code === 'timeout' || e.code === 'offline' ? 'Jaringan bermasalah. Coba lagi.' : 'Pembayaran belum dapat dibuat. Coba lagi.')
+      if (e.code === 'timeout' || e.code === 'offline') return toast('Jaringan bermasalah. Coba lagi.')
+      if (e.code === 'unsupported_payment_method') return cardEnded('Metode pembayaran QRIS belum aktif di kanal pembayaran. Coba lagi nanti.')
+      // Kode & detail ditamplikan supaya galat penyedia bisa dilaporkan tanpa membuka log.
+      const reason = [e.code, e.data?.detail].filter(Boolean).join(': ')
+      toast(`Pembayaran belum dapat dibuat (${reason}). Coba lagi.`)
       return
     }
     setBusy(false)

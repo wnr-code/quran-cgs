@@ -92,13 +92,64 @@ export async function readJsonBody(request, maxBytes = 8192) {
 }
 
 /** URL checkout hanya boleh milik CGS dan di jalur /checkout/. */
+export const CHECKOUT_HOSTS = ['pay.cgs.my.id', 'checkout.cgs.my.id']
+
 export function isCgsCheckoutUrl(value) {
   try {
     const url = new URL(value)
-    return url.origin === CGS_BASE && url.pathname.startsWith(CHECKOUT_PATH)
+    // Host tetap dikunci ke domain CGS (ini batas keamanan sebenarnya); jalur boleh berubah
+    // sewaktu-waktu (/checkout/…, /pay/…, dst.) agar perubahan rute penyedia tidak mematahkan alur.
+    return url.protocol === 'https:' && CHECKOUT_HOSTS.includes(url.hostname)
   } catch {
     return false
   }
+}
+
+/**
+ * Normalisasi respons `POST /api/v1/payments/create`.
+ * Toleran terhadap pembungkus `{ data: {...} }` dan angka berbentuk teks, tetapi tetap menolak
+ * respons yang tidak bisa dipakai. `detail` menyebut medan yang bermasalah (tanpa nilainya)
+ * supaya galat bisa didiagnosis dari peramban tanpa membuka log.
+ */
+export function normalizeCreateResponse(body) {
+  const raw = body && typeof body === 'object' ? body : null
+  const value = raw && raw.data && typeof raw.data === 'object' ? raw.data : raw
+  if (!value) return { ok: false, detail: 'body' }
+  const paymentId = typeof value.payment_id === 'string' ? value.payment_id : typeof value.id === 'string' ? value.id : ''
+  if (!paymentId) return { ok: false, detail: 'payment_id' }
+  const orderId = typeof value.order_id === 'string' && value.order_id ? value.order_id : null
+  const status = String(value.status || '').toUpperCase()
+  if (!['PENDING', 'PAID', 'FAILED', 'EXPIRED', 'CANCELLED'].includes(status)) return { ok: false, detail: 'status' }
+  const currency = String(value.currency || CURRENCY).toUpperCase()
+  if (currency !== CURRENCY) return { ok: false, detail: 'currency' }
+  const amount = Math.round(Number(value.amount))
+  if (!Number.isSafeInteger(amount) || amount <= 0) return { ok: false, detail: 'amount' }
+  const requested = Math.round(Number(value.requested_amount ?? amount))
+  const checkoutUrl = typeof value.checkout_url === 'string' ? value.checkout_url : ''
+  // Sebagian respons tidak mengirim `provider_checkout_ready`; URL yang ada dianggap siap.
+  const ready = value.provider_checkout_ready === true || (value.provider_checkout_ready === undefined && Boolean(checkoutUrl))
+  return {
+    ok: true,
+    value: {
+      paymentId,
+      orderId,
+      status,
+      currency,
+      amount,
+      requestedAmount: Number.isSafeInteger(requested) && requested > 0 ? requested : amount,
+      checkoutUrl,
+      ready,
+      expiresAt: typeof value.expires_at === 'string' ? value.expires_at : null
+    }
+  }
+}
+
+/** Simpan galat CGS terakhir (tanpa rahasia) untuk endpoint diagnosa. */
+export async function recordCgsError(env, info) {
+  try {
+    const { metaSet } = await import('./db.js')
+    await metaSet(env.DB, 'cgs:last_error', JSON.stringify({ at: Date.now(), ...info }))
+  } catch {}
 }
 
 /** Status CGS yang dianggap berakhir tanpa pembayaran. */

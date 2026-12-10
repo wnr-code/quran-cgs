@@ -1,0 +1,87 @@
+// GET /api/cgs/diag?token=… — diagnosa pembayaran infaq CGS Pay dari peramban.
+//
+// Berguna saat halaman hanya menampilkan "Pembayaran belum dapat dibuat": endpoint ini
+// menunjukkan galat CGS terakhir dan daftar metode yang aktif. Tidak pernah mengembalikan
+// API key, whSecret, nama, pesan donatur, atau isi callback. Butuh token: CGS_DIAG_TOKEN
+// (disarankan) atau TRAKTEER_WEBHOOK_TOKEN yang sudah ada; tanpa token, jawabannya 404.
+import { ensureSchema, json, metaGet } from '../lib/db.js'
+import { CGS_BASE, CHECKOUT_HOSTS, cgsConfigured } from '../lib/cgs.js'
+
+const notFound = () => new Response(JSON.stringify({ ok: false, error: 'not_found' }), { status: 404, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
+
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return diff === 0
+}
+
+/** Hanya field yang aman: tanpa pesan,IP,atau id pembayaran penyedia. */
+const publicAttempt = (r) => ({
+  at: r.created_at,
+  status: r.status,
+  requested_amount: r.requested_amount,
+  amount: r.amount,
+  payment_method: r.payment_method,
+  provider_checkout_ready: Boolean(r.provider_checkout_ready),
+  has_checkout_url: Boolean(r.checkout_url),
+  expires_at: r.expires_at
+})
+
+export async function onRequestGet({ request, env }) {
+  const expected = String(env.CGS_DIAG_TOKEN || env.TRAKTEER_WEBHOOK_TOKEN || '')
+  const token = new URL(request.url).searchParams.get('token') || ''
+  if (!expected || !safeEqual(token, expected)) return notFound()
+  if (!env.DB) return json({ ok: false, error: 'no_database' }, 503)
+
+  await ensureSchema(env.DB)
+  const out = {
+    ok: true,
+    at: Date.now(),
+    base: CGS_BASE,
+    allowed_checkout_hosts: CHECKOUT_HOSTS,
+    configured: {
+      api_key: Boolean(env.CGS_APP_API_KEY),
+      wh_secret: Boolean(env.CGS_WH_SECRET),
+      donation_ingest: env.CGS_DONATION_INGEST === 'on',
+      cgs_mode: cgsConfigured(env)
+    },
+    last_error: null,
+    methods: null,
+    recent: []
+  }
+
+  try {
+    const row = await metaGet(env.DB, 'cgs:last_error')
+    if (row) out.last_error = JSON.parse(row.v)
+  } catch {}
+
+  // Daftar metode yang benar-benar aktif di aplikasi QuranKu menurut CGS (sumber kebenaran).
+  if (cgsConfigured(env)) {
+    try {
+      const res = await fetch(`${CGS_BASE}/api/v1/payment-methods`, {
+        headers: { authorization: `Bearer ${env.CGS_APP_API_KEY}`, accept: 'application/json' },
+        signal: AbortSignal.timeout(10_000)
+      })
+      const text = await res.text()
+      let body = null
+      try {
+        body = JSON.parse(text)
+      } catch {
+        body = text.slice(0, 2000)
+      }
+      out.methods = { http: res.status, body }
+    } catch (error) {
+      out.methods = { http: 0, error: error?.name === 'TimeoutError' ? 'timeout' : 'unreachable' }
+    }
+  }
+
+  const { results } = await env.DB.prepare(
+    `SELECT created_at, status, requested_amount, amount, payment_method, provider_checkout_ready, checkout_url, expires_at
+       FROM cgs_payment_attempts ORDER BY created_at DESC LIMIT 5`
+  ).all()
+  out.recent = (results || []).map(publicAttempt)
+  out.counts = await env.DB.prepare(`SELECT status, COUNT(*) AS c FROM cgs_payment_attempts GROUP BY status`).all().then((r) => Object.fromEntries((r.results || []).map((x) => [x.status, x.c])))
+
+  return json(out)
+}

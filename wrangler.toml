@@ -38,6 +38,7 @@ binding = "ASSETS"
 #   CGS_APP_API_KEY  = API key aplikasi CGS (cgs_live_…)
 #   CGS_WH_SECRET    = webhook secret CGS (cgs_whsec_…) untuk memverifikasi X-CGS-Signature
 # Opsional: CGS_DONATION_INGEST="on" untuk menyalin donasi CGS ke Papan Kebaikan (lihat docs/INFAQ.md).
+# Opsional: CGS_DIAG_TOKEN      = token untuk /api/cgs/diag (bila kosong, TRAKTEER_WEBHOOK_TOKEN dipakai).
 # Dua nilai di bawah hanya dipakai jalur lama/rollback (Trakteer) dan tidak dibutuhkan selama CGS aktif.
 [vars]
 INFAQ_USERNAME = "lanteraku"
