@@ -76,6 +76,30 @@ webhook/Public API Trakteer dengan ID berbeda. Selama `CGS_APP_API_KEY` terpasan
 Akibatnya Papan Kebaikan berhenti bertambah selama transisi. Bila papan ingin hidup dari CGS saja, set
 `CGS_DONATION_INGEST=on` **dan** pastikan dua pengaman Trakteer di atas tetap mati agar tidak ada baris ganda.
 
+### Diagnosa cepat
+
+Halaman hanya menampilkan toast singkat; kode & detailnya ikut ditulis di pesan, mis.
+`Pembayaran belum dapat dibuat (invalid_cgs_checkout_url: checkout.example.com)`.
+Untuk gambaran lengkap tanpa membuka log:
+
+```
+GET https://quran.cgs.my.id/api/cgs/diag?token=<CGS_DIAG_TOKEN atau TRAKTEER_WEBHOOK_TOKEN>
+```
+
+Isinya: status secret (tanpa nilainya), galat CGS terakhir (kode, HTTP, medan yang bermasalah),
+**daftar metode pembayaran yang aktif** menurut `GET /api/v1/payment-methods`, serta 5 upaya
+terakhir (status, nominal, kesiapan checkout — tanpa pesan/IP/nama). Tanpa token yang cocok,
+endpoint menjawab 404 sehingga tidak menambah permukaan serangan.
+
+Galat yang paling sering muncul:
+
+| Kode | Arti | Tindakan |
+|---|---|---|
+| `invalid_cgs_checkout_url` | `checkout_url` bukan di host CGS (`pay.cgs.my.id` / `checkout.cgs.my.id`) | Lihat `detail` (host yang dikirim CGS) lalu sesuaikan `CHECKOUT_HOSTS` di `functions/lib/cgs.js`. |
+| `invalid_cgs_response` | Bentuk respons create tidak terbaca; `detail` menyebut medannya (`payment_id`, `status`, `currency`, `amount`) | Bandingkan dengan dokumentasi/metode CGS terbaru; normalisasi ada di `normalizeCreateResponse`. |
+| `unsupported_payment_method` | Metode `qris` tidak aktif di aplikasi QuranKu | Cek `methods` pada endpoint diagnosa; aktifkan QRIS di dasbor CGS atau tambahkan metode yang tersedia. |
+| `amount_requires_rounding` | Nominal tidak sesuai satuan provider | Dialog pembulatan muncul; setujui untuk memakai nominal akhir. |
+
 ### Rollback ke Trakteer
 
 Hapus secret `CGS_APP_API_KEY` (dan `CGS_DONATION_INGEST`). Konfigurasi yang belum lengkap akan terlihat sebagai

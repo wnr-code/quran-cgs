@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import { fakeD1 } from './helpers.mjs'
 import { ensureSchema } from '../functions/lib/db.js'
+import { normalizeCreateResponse, isCgsCheckoutUrl } from '../functions/lib/cgs.js'
 import worker from '../worker/index.js'
 
 const KEY = 'cgs_live_uji_rahasia'
@@ -41,6 +42,7 @@ async function withFetch(impl, fn) {
     globalThis.fetch = orig
   }
 }
+const checkpoint = () => checkout()
 const jsonResponse = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } })
 const noNetwork = async () => {
   throw new Error('jaringan tidak boleh dipanggil')
@@ -313,4 +315,99 @@ test('transisi: ingest Trakteer berhenti otomatis saat CGS aktif', async () => {
   await withFetch(noNetwork, async () => {
     await worker.scheduled({ scheduledTime: Date.UTC(2026, 0, 1, 0, 15) }, env, { waitUntil: (p) => p })
   })
+})
+
+test('normalisasi respons CGS: pembungkus data, angka teks, dan detail galat', () => {
+  const base = { payment_id: 'pay_1', order_id: 'ord_1', status: 'PENDING', currency: 'IDR', amount: 10000, checkout_url: 'https://pay.cgs.my.id/checkout/x' }
+  assert.equal(normalizeCreateResponse(base).value.paymentId, 'pay_1')
+  // Sebagian API membungkus hasil dalam `data`.
+  const wrapped = normalizeCreateResponse({ data: base })
+  assert.equal(wrapped.ok, true)
+  assert.equal(wrapped.value.paymentId, 'pay_1')
+  // Nominal berbentuk teks & huruf kecil pada mata uang tetap diterima.
+  assert.equal(normalizeCreateResponse({ ...base, amount: '15000', currency: 'idr' }).value.amount, 15000)
+  // `provider_checkout_ready` yang tidak dikirim + ada URL → dianggap siap.
+  assert.equal(normalizeCreateResponse(base).value.ready, true)
+  assert.equal(normalizeCreateResponse({ ...base, provider_checkout_ready: false }).value.ready, false)
+  // order_id tidak wajib (dicocokkan lewat external_reference saat callback).
+  assert.equal(normalizeCreateResponse({ ...base, order_id: undefined }).value.orderId, null)
+  // Detail menyebut medan yang bermasalah, tanpa nilainya.
+  assert.deepEqual(normalizeCreateResponse({ data: { status: 'PENDING' } }), { ok: false, detail: 'payment_id' })
+  assert.deepEqual(normalizeCreateResponse({ ...base, status: 'ANEh' }).detail, 'status')
+  assert.deepEqual(normalizeCreateResponse({ ...base, currency: 'USD' }).detail, 'currency')
+  assert.deepEqual(normalizeCreateResponse({ ...base, amount: 'abc' }).detail, 'amount')
+  // Host checkout tetap dikunci ke CGS, jalur boleh berubah.
+  assert.equal(isCgsCheckoutUrl('https://pay.cgs.my.id/pay/abc'), true)
+  assert.equal(isCgsCheckoutUrl('https://checkout.cgs.my.id/x'), true)
+  assert.equal(isCgsCheckoutUrl('https://pay.cgs.my.id.evil.example/checkout/x'), false)
+  assert.equal(isCgsCheckoutUrl('http://pay.cgs.my.id/checkout/x'), false)
+  assert.equal(isCgsCheckoutUrl('https://quran.cgs.my.id/checkout/x'), false)
+})
+
+test('create: respons terbungkus tetap dipakai; galat menyebut detail', async () => {
+  const env = baseEnv()
+  const [res] = await withFetch(
+    async () => jsonResponse({ data: checkpoint() }),
+    async () => (await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('w') })).status
+  )
+  assert.equal(res, 201, 'respons { data: … } tidak lagi ditolak')
+
+  // URL checkout di host lain → 502 dengan detail host (bukan rahasia).
+  const [bad] = await withFetch(
+    async () => jsonResponse(checkout({ checkout_url: 'https://trakteer.id/lanteraku/tip?quantity=10' })),
+    async () => {
+      const r = await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('x') })
+      return { status: r.status, body: await r.json() }
+    }
+  )
+  assert.equal(bad.status, 502)
+  assert.equal(bad.body.error, 'invalid_cgs_checkout_url')
+  assert.equal(bad.body.detail, 'trakteer.id')
+
+  // Respons cacat menyebut medan yang hilang.
+  const [missing] = await withFetch(
+    async () => jsonResponse({ data: { status: 'PENDING', amount: 10000, currency: 'IDR' } }),
+    async () => {
+      const r = await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('y') })
+      return { status: r.status, body: await r.json() }
+    }
+  )
+  assert.equal(missing.status, 502)
+  assert.deepEqual({ error: missing.body.error, detail: missing.body.detail }, { error: 'invalid_cgs_response', detail: 'payment_id' })
+})
+
+test('diagnosa /api/cgs/diag: butuh token, tanpa rahasia, sebut galat & metode', async () => {
+  const env = { ...baseEnv(), TRAKTEER_WEBHOOK_TOKEN: 'tok' }
+  await ensureSchema(env.DB)
+  assert.equal((await call(env, '/api/cgs/diag')).status, 404, 'tanpa token = tidak ada')
+  assert.equal((await call(env, '/api/cgs/diag?token=salah')).status, 404)
+  // Tanpa token apa pun di Worker, endpoint ini tidak ada sama sekali.
+  assert.equal((await call(baseEnv(), '/api/cgs/diag?token=tok')).status, 404)
+
+  await makeAttempt(env)
+  await withFetch(
+    async () => jsonResponse(checkout({ checkout_url: 'https://jahat.example/checkout/x' })),
+    async () => {
+      await post(env, '/api/cgs/infaq/create', { amount: 10000, client_request_key: reqKey('q') })
+    }
+  )
+  const [body, seen] = await withFetch(
+    async () => jsonResponse({ data: [{ id: 'qris', name: 'QRIS' }] }),
+    async () => (await call(env, '/api/cgs/diag?token=tok')).json()
+  )
+  assert.equal(body.ok, true)
+  assert.deepEqual(body.configured, { api_key: true, wh_secret: true, donation_ingest: false, cgs_mode: true })
+  assert.equal(body.last_error.code, 'invalid_cgs_checkout_url')
+  assert.equal(body.last_error.host, 'jahat.example')
+  assert.equal(body.methods.http, 200)
+  assert.deepEqual(body.methods.body.data[0].id, 'qris')
+  assert.equal(body.recent.length >= 2, true)
+  // Upaya terbaru = yang gagal (URL-nya ditolak), upaya sebelumnya menyimpan URL.
+  assert.equal(body.recent[0].status, 'CREATING')
+  assert.equal(body.recent[0].has_checkout_url, false)
+  assert.equal(body.recent.some((r) => r.has_checkout_url && r.status === 'PENDING'), true)
+  assert.ok(!('message' in body.recent[0]) && !('ip_hash' in body.recent[0]))
+  assert.ok(!JSON.stringify(body).includes(KEY) && !JSON.stringify(body).includes(SECRET), 'rahasia tidak boleh bocor')
+  assert.equal(seen[0].url, 'https://pay.cgs.my.id/api/v1/payment-methods')
+  assert.equal(seen[0].init.headers.authorization, `Bearer ${KEY}`)
 })
