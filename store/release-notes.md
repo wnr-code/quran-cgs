@@ -4,7 +4,7 @@ Teks untuk **Play Console → Test and release → Rilis → "Apa yang baru"** (
 Batas resmi: **500 karakter per bahasa**. Satu catatan per rilis; rilis berikutnya menimpa yang lama,
 jadi catatan ini hanya perlu memuat perubahan sejak versi yang sedang dipakai pengguna.
 
-## 1.4.51 — 10 Desember 2026 (untuk rilis yang akan datang)
+## 1.4.52 — 11 Desember 2026 (untuk rilis yang akan datang)
 
 ```
 "Gunakan lokasi saya" berhasil pada ketukan pertama, tanpa isi manual.
