@@ -217,8 +217,9 @@ export default function infaq(root) {
       methodId = ''
       methodNoteEl.hidden = false
       methodNoteEl.textContent = 'Metode pembayaran sedang tidak tersedia. Coba muat ulang halaman ini beberapa saat lagi.'
-      payBtn.disabled = true
-      payBtn.innerHTML = `${icon('heart')}Metode belum tersedia`
+      // Tombol tetap aktif: akad boleh dibaca kapan saja, dan pesan jelas muncul saat menekan Infaq.
+      if (!busy) payBtn.disabled = false
+      payBtn.innerHTML = `${icon('heart')}Infaq`
       return
     }
     // Pertahankan pilihan pengguna; kalau tidak ada, pakai QRIS bila tersedia, selain itu yang pertama.
@@ -250,11 +251,6 @@ export default function infaq(root) {
 
   function mulaiInfaq() {
     const amount = currentAmount()
-    if (!methodId) {
-      toast('Metode pembayaran belum termuat. Periksa koneksi lalu muat ulang.')
-      void loadMethods()
-      return
-    }
     const bad = amountProblem(amount, currentMethod())
     if (bad) {
       toast(bad)
@@ -334,6 +330,11 @@ export default function infaq(root) {
    */
   async function startPayment({ amount, message = '', name = '', method = '', rounding = null }) {
     if (busy) return
+    if (!method && !methodId) {
+      toast('Metode pembayaran belum termuat. Periksa koneksi lalu coba lagi.')
+      void loadMethods()
+      return
+    }
     if (!navigator.onLine) {
       toast('Infaq memerlukan koneksi internet.')
       return

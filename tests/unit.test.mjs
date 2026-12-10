@@ -884,6 +884,18 @@ test('infaq: periode WIB & webhook Trakteer', async () => {
   assert.equal((await onRequestPost({ request: req('rahasia', '{}'), env: {} })).status, 503)
 })
 
+test('halaman infaq: tombol Infaq tidak dimatikan & akad tetap bisa dibuka saat daftar metode gagal', () => {
+  const page = readFileSync('src/pages/infaq.js', 'utf8')
+  // Metode yang belum termuat tidak boleh mengunci formulir: akad harus tetap terbuka saat tombol ditekan,
+  // dan pesan jelas baru muncul ketika pembayaran benar-benar dibuat.
+  assert.doesNotMatch(page, /payBtn\.disabled = true/)
+  assert.match(page, /if \(!method && !methodId\) \{/)
+  // Metode berasal dari daftar CGS, bukan konstanta 'qris'.
+  assert.doesNotMatch(page, /paymentMethod: 'qris'/)
+  assert.match(page, /getCgsMethods\(\)/)
+  assert.match(readFileSync('src/api/cgs-infaq-api.js', 'utf8'), /payment_method: paymentMethod/)
+})
+
 test('halaman infaq: dinding doa anonim tanpa nama, nominal, podium, atau tab periode', () => {
   const page = readFileSync('src/pages/infaq.js', 'utf8')
   const api = readFileSync('src/api/donors-api.js', 'utf8')
