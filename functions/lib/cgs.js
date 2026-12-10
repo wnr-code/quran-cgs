@@ -152,5 +152,64 @@ export async function recordCgsError(env, info) {
   } catch {}
 }
 
+
+/**
+ * Daftar metode pembayaran yang aktif (`GET /api/v1/payment-methods`, tanpa API key).
+ * Hasil disimpan singkat di D1 supaya halaman tidak memanggil CGS pada setiap muat, tetapi
+ * tetap segar: metode dapat berubah mengikuti status provider.
+ */
+export const METHODS_TTL = 5 * 60 * 1000
+
+export function normalizeMethods(body) {
+  const list = body && typeof body === 'object' && Array.isArray(body.data) ? body.data : Array.isArray(body) ? body : []
+  return list
+    .map((m) => {
+      if (!m || typeof m !== 'object') return null
+      const id = typeof m.id === 'string' ? m.id.trim().toLowerCase() : ''
+      if (!/^[a-z0-9_-]{1,32}$/.test(id)) return null
+      const num = (v) => (Number.isSafeInteger(Number(v)) && Number(v) > 0 ? Number(v) : null)
+      return {
+        id,
+        label: cleanLabel(m.label || m.name || id),
+        description: cleanLabel(m.description || ''),
+        group: cleanLabel(m.group_label || m.group || ''),
+        min: num(m.min_price),
+        max: num(m.max_price)
+      }
+    })
+    .filter(Boolean)
+}
+
+const cleanLabel = (v) => String(v ?? '').replace(/[\u0000-\u001F\u007F<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60)
+
+/** @returns {Promise<{ok:boolean, methods:Array, cached:boolean, stale:boolean}>} */
+export async function fetchMethods(env, { maxAge = METHODS_TTL, force = false } = {}) {
+  const { metaGet, metaSet } = await import('./db.js')
+  let cached = null
+  try {
+    const row = await metaGet(env.DB, 'cgs:methods')
+    if (row) cached = JSON.parse(row.v)
+  } catch {}
+  if (!force && cached && Array.isArray(cached.methods) && Date.now() - cached.at < maxAge) {
+    return { ok: true, methods: cached.methods, cached: true, stale: false }
+  }
+  try {
+    const res = await fetch(`${CGS_BASE}/api/v1/payment-methods`, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(10_000)
+    })
+    if (!res.ok) throw new Error(`http_${res.status}`)
+    const methods = normalizeMethods(await res.json())
+    try {
+      await metaSet(env.DB, 'cgs:methods', JSON.stringify({ at: Date.now(), methods }))
+    } catch {}
+    return { ok: true, methods, cached: false, stale: false }
+  } catch {
+    // CGS tidak terjangkau: pakai cache lama bila ada, tetapi jangan mengarang metode.
+    if (cached && Array.isArray(cached.methods)) return { ok: true, methods: cached.methods, cached: true, stale: true }
+    return { ok: false, methods: [], cached: false, stale: false }
+  }
+}
+
 /** Status CGS yang dianggap berakhir tanpa pembayaran. */
 export const isTerminalFailure = (status) => ['FAILED', 'EXPIRED', 'CANCELLED'].includes(status)

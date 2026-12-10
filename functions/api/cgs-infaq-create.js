@@ -3,7 +3,7 @@
 // Browser tidak pernah memegang API key CGS. Nominal berasal dari pilihan pengguna, divalidasi
 // di sini; status lunas hanya ditetapkan oleh callback bertanda tangan (/api/cgs/webhook).
 import { cleanText, ensureSchema, json } from '../lib/db.js'
-import { CGS_BASE, CURRENCY, MAX_IDR, RETURN_URL, cgsConfigured, isCgsCheckoutUrl, isTerminalFailure, normalizeCreateResponse, readJsonBody, recordCgsError, sha256Hex } from '../lib/cgs.js'
+import { CGS_BASE, CURRENCY, MAX_IDR, RETURN_URL, cgsConfigured, fetchMethods, isCgsCheckoutUrl, isTerminalFailure, normalizeCreateResponse, readJsonBody, recordCgsError, sha256Hex } from '../lib/cgs.js'
 
 // Pembatas penyalahgunaan: satu IP tidak boleh membanjiri pembuatan pembayaran.
 const PER_IP = 6 // upaya per IP per 10 menit
@@ -40,16 +40,37 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: 'invalid_amount' }, 400)
   }
 
-  // Rollout awal: QRIS saja. Metode lain harus diambil ulang dari GET /api/v1/payment-methods.
-  const paymentMethod = 'qris'
+  // Metode TIDAK boleh dikunci ke QRIS: ID berasal dari GET /api/v1/payment-methods dan bisa
+  // berubah mengikuti status provider. Tanpa metode yang eksplisit, pembayaran tidak dibuat.
+  const paymentMethod = typeof body?.payment_method === 'string' ? body.payment_method.trim().toLowerCase() : ''
+  if (!/^[a-z0-9_-]{1,32}$/.test(paymentMethod)) return json({ ok: false, error: 'payment_method_required' }, 400)
+
+  // Metode tertentu (mis. OVO/LinkAja/Jenius) memerlukan nomor telepon atau cashtag.
+  const phone = typeof body?.phone === 'string' ? body.phone.replace(/[^0-9+]/g, '') : ''
+  const cashtag = typeof body?.cashtag === 'string' ? body.cashtag.replace(/[^A-Za-z0-9._-]/g, '').slice(0, 40) : ''
+  if (phone && !/^\+?[0-9]{8,16}$/.test(phone)) return json({ ok: false, error: 'invalid_phone' }, 400)
+  if (cashtag && !/^[A-Za-z0-9._-]{2,40}$/.test(cashtag)) return json({ ok: false, error: 'invalid_cashtag' }, 400)
+
   const rounding = body?.rounding === 'up' ? 'up' : null
   if (body?.rounding !== undefined && body.rounding !== null && body.rounding !== 'up') return json({ ok: false, error: 'invalid_rounding' }, 400)
   if (rounding && body?.rounding_consent !== true) return json({ ok: false, error: 'rounding_consent_required' }, 400)
 
   const message = cleanText(String(body?.message || '').replace(/\s+/g, ' '), 280)
-  const requestHash = await sha256Hex(JSON.stringify({ requestedAmount, paymentMethod, rounding, message }))
+  // Nama hanya untuk catatan pengelola (Papan Kebaikan tetap anonim); CGS tidak punya kolom nama.
+  const donorName = cleanText(String(body?.name || '').replace(/\s+/g, ' '), 60)
+  const requestHash = await sha256Hex(JSON.stringify({ requestedAmount, paymentMethod, phone, cashtag, rounding, message, donorName }))
 
+  // Validasi metode terhadap daftar aktif CGS (bila daftar bisa dibaca; CGS tetap otoritatif).
+  // Schema dipastikan lebih dulu: daftar metode di-cache di tabel `meta`.
   await ensureSchema(env.DB)
+  const list = await fetchMethods(env)
+  if (list.ok && list.methods.length) {
+    const chosen = list.methods.find((m) => m.id === paymentMethod)
+    if (!chosen) return json({ ok: false, error: 'unsupported_payment_method', methods: list.methods.map((m) => m.id) }, 400)
+    if (chosen.min && requestedAmount < chosen.min) return json({ ok: false, error: 'amount_below_minimum', detail: String(chosen.min) }, 400)
+    if (chosen.max && requestedAmount > chosen.max) return json({ ok: false, error: 'amount_above_maximum', detail: String(chosen.max) }, 400)
+  }
+
   let attempt = await findAttempt(env.DB, requestKey)
   if (attempt && attempt.request_hash !== requestHash) return json({ ok: false, error: 'idempotency_conflict' }, 409)
   if (attempt && (attempt.status === 'FAILED' || attempt.status === 'EXPIRED')) {
@@ -67,10 +88,10 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare(
       `INSERT OR IGNORE INTO cgs_payment_attempts
          (attempt_id, request_key, request_hash, external_reference, payment_method,
-          requested_amount, currency, status, message, ip_hash, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, 'IDR', 'CREATING', ?, ?, ?, ?)`
+          requested_amount, currency, status, message, donor_name, ip_hash, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'IDR', 'CREATING', ?, ?, ?, ?, ?)`
     )
-      .bind(attemptId, requestKey, requestHash, externalReference, paymentMethod, requestedAmount, message, ipHash, now, now)
+      .bind(attemptId, requestKey, requestHash, externalReference, paymentMethod, requestedAmount, message, donorName, ipHash, now, now)
       .run()
     attempt = await findAttempt(env.DB, requestKey)
     if (!attempt || attempt.request_hash !== requestHash) return json({ ok: false, error: 'idempotency_conflict' }, 409)
@@ -110,8 +131,10 @@ export async function onRequestPost({ request, env }) {
     currency: CURRENCY,
     payment_method: paymentMethod,
     external_reference: attempt.external_reference,
-    description: 'Infaq sukarela QuranKu',
+    description: donorName ? `Infaq QuranKu — ${donorName}`.slice(0, 250) : 'Infaq sukarela QuranKu',
     return_url: `${RETURN_URL}?cgs_attempt=${encodeURIComponent(attemptId)}`,
+    ...(phone ? { phone } : {}),
+    ...(cashtag ? { cashtag } : {}),
     ...(rounding ? { rounding } : {})
   }
 

@@ -27,6 +27,13 @@ await page.setRequestInterception(true)
 page.on('request', (req) => {
   const u = new URL(req.url())
   if (u.origin !== new URL(BASE).origin && u.origin !== 'https://pay.cgs.my.id') return req.abort()
+  if (u.pathname === '/api/cgs/methods') {
+    return req.respond({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, available: true, methods: [{ id: 'qris', label: 'QRIS', description: 'Semua bank & e-wallet', group: 'QRIS', min: 1000, max: 10000000 }] })
+    })
+  }
   if (u.pathname === '/api/cgs/infaq/create') {
     created.push(JSON.parse(req.postData() || '{}'))
     return req.respond({
@@ -132,6 +139,7 @@ await step('Bayar: nominal & pesan dikirim ke server, checkout dibuka sebagai ha
   await page.waitForFunction(() => location.hostname === 'pay.cgs.my.id', T)
   assert.equal(created.length, 1)
   assert.equal(created[0].amount, 25000)
+  assert.equal(created[0].payment_method, 'qris', 'metode berasal dari daftar CGS')
   assert.match(created[0].message, /Semoga berkah/)
   assert.match(created[0].client_request_key, /^[A-Za-z0-9_-]{16,128}$/)
   assert.equal(created[0].rounding, undefined, 'tanpa persetujuan, nominal tidak dibulatkan')

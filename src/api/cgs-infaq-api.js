@@ -32,13 +32,31 @@ async function request(path, { method = 'GET', body, timeout = 25000 } = {}) {
 }
 
 /**
- * Buat upaya pembayaran infaq.
- * @param {{amount:number, message?:string, clientRequestKey:string, rounding?:'up', roundingConsent?:boolean}} p
+ * Daftar metode pembayaran aktif dari CGS (lewat server sendiri). ID metode TIDAK boleh
+ * dikarang/dikunci di aplikasi — daftar ini sumbernya.
+ * @returns {Promise<{available:boolean, methods:Array<{id:string,label:string,description:string,group:string,min:number|null,max:number|null}>}>}
  */
-export const createCgsInfaq = ({ amount, message = '', clientRequestKey, rounding, roundingConsent }) =>
+export function getCgsMethods() {
+  return request('/api/cgs/methods', { timeout: 12000 }).catch(() => ({ ok: true, available: false, methods: [] }))
+}
+
+/**
+ * Buat upaya pembayaran infaq.
+ * @param {{amount:number, paymentMethod:string, name?:string, message?:string, phone?:string, cashtag?:string, clientRequestKey:string, rounding?:'up', roundingConsent?:boolean}} p
+ */
+export const createCgsInfaq = ({ amount, paymentMethod, name = '', message = '', phone = '', cashtag = '', clientRequestKey, rounding, roundingConsent }) =>
   request('/api/cgs/infaq/create', {
     method: 'POST',
-    body: { amount, message, client_request_key: clientRequestKey, ...(rounding ? { rounding, rounding_consent: roundingConsent === true } : {}) }
+    body: {
+      amount,
+      payment_method: paymentMethod,
+      name,
+      message,
+      client_request_key: clientRequestKey,
+      ...(phone ? { phone } : {}),
+      ...(cashtag ? { cashtag } : {}),
+      ...(rounding ? { rounding, rounding_consent: roundingConsent === true } : {})
+    }
   })
 
 /** Status upaya pembayaran (tanpa rahasia, tanpa nama/pesan). */

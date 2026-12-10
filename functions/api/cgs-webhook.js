@@ -42,7 +42,20 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return replay('bad_json', 400)
   }
-  if (payload?.event !== 'payment.paid') return replay('ignored_event', 422)
+  // `id` di body harus sama dengan header — CGS memakai header sebagai identitas pengiriman.
+  if (typeof payload?.id === 'string' && payload.id !== eventId) return replay('event_id_mismatch', 400)
+
+  // Verifikasi dari dasbor CGS ("Tes webhook"): wajib dijawab 200 + challenge apa adanya,
+  // dan TIDAK boleh menandai donasi apa pun sebagai lunas.
+  if (payload?.event === 'webhook.test') {
+    const challenge = typeof payload?.data?.challenge === 'string' ? payload.data.challenge : typeof payload?.challenge === 'string' ? payload.challenge : ''
+    return new Response(JSON.stringify({ ok: true, event: 'webhook.test', challenge, message: 'QuranKu menerima tes webhook CGS.' }), {
+      status: 200,
+      headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
+    })
+  }
+
+  if (payload?.event !== 'payment.paid') return replay('ignored_event', 400)
   const payment = payload?.data
   if (!payment || payment.status !== 'PAID') return replay('invalid_payment_status', 422)
   if (typeof payment.id !== 'string' || !payment.id || typeof payment.order_id !== 'string' || !payment.order_id) return replay('invalid_payment_data', 422)
@@ -67,7 +80,9 @@ export async function onRequestPost({ request, env }) {
 
   const bodyHash = await sha256Hex(raw)
   const now = Date.now()
-  const donationName = 'Hamba Allah'
+  // Nama dari formulir hanya dicatat untuk pengelola; Papan Kebaikan tetap menampilkan "Hamba Allah".
+  const donorName = cleanText(typeof attempt.donor_name === 'string' ? attempt.donor_name : '', 60)
+  const donationName = donorName || 'Hamba Allah'
   const donationId = `cgs:${payment.id}`
   const message = cleanText(typeof attempt.message === 'string' ? attempt.message : '', 280)
   const amount = paidAmount
