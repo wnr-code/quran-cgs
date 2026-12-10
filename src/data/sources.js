@@ -193,9 +193,16 @@ export const SOURCES = [
         note: 'Hanya dipakai bila Anda menyalakan Adzan otomatis berbasis Web Push. Server menyimpan alamat langganan dan kunci enkripsi, lokasi yang dibulatkan sekitar ±1 km, nama wilayah, zona waktu, metode/koreksi tanggal, dan pilihan waktu; permintaan penghapusan dikirim saat fitur dimatikan. APK Android Capacitor tidak mendaftar Web Push.'
       },
       {
+        name: 'CGS Pay',
+        use: 'Pemrosesan pembayaran QRIS untuk infaq. Hanya dipakai di halaman Infaq.',
+        note: 'Pembayaran berlangsung di halaman CGS Pay (pay.cgs.my.id); QuranKu tidak menerima atau menyimpan data kartu/rekening/dompet digital. Nominal, status, dan pesan/ucapan disimpan di server QuranKu; nama donatur tidak diminta.',
+        url: 'https://pay.cgs.my.id',
+        host: 'pay.cgs.my.id'
+      },
+      {
         name: 'Trakteer',
-        use: 'Pemrosesan pembayaran infaq (QRIS/e-wallet). Hanya dipakai di halaman Infaq.',
-        note: 'Pembayaran berlangsung di halaman Trakteer; QuranKu tidak menerima atau menyimpan data kartu/rekening. Tautan ini adalah referal akun Lanteraku.',
+        use: 'Kanal pembayaran infaq sebelumnya (dipertahankan untuk rollback).',
+        note: 'Pembayaran infaq kini diproses CGS Pay lewat QRIS. Tautan ini adalah referal akun Lanteraku; QuranKu tidak menerima atau menyimpan data kartu/rekening.',
         url: 'https://trakteer.id/lanteraku/recommend',
         host: 'trakteer.id/lanteraku/recommend',
         externalLink: true
