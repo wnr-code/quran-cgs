@@ -111,7 +111,7 @@ export async function onRequestPost({ request, env }) {
 
   // Retry untuk request_key yang sama mengembalikan URL yang sudah tersimpan — bukan membuat
   // pembayaran baru di CGS.
-  if (attempt.checkout_url && attempt.provider_checkout_ready) {
+  if (attempt.provider_checkout_ready && (attempt.qr_string || attempt.checkout_url)) {
     return json({
       ok: true,
       attempt_id: attempt.attempt_id,
@@ -120,7 +120,9 @@ export async function onRequestPost({ request, env }) {
       status: attempt.status,
       requested_amount: attempt.requested_amount,
       amount: attempt.amount,
-      checkout_url: attempt.checkout_url,
+      // QR lebih dulu: pembayaran tetap di halaman QuranKu. URL CGS hanya cadangan.
+      qr: attempt.qr_string || null,
+      checkout_url: attempt.qr_string ? null : attempt.checkout_url,
       expires_at: attempt.expires_at
     })
   }
@@ -181,7 +183,7 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare(
       `UPDATE cgs_payment_attempts
           SET cgs_payment_id = ?, cgs_order_id = ?, amount = ?, status = ?,
-              provider_checkout_ready = 0, checkout_url = NULL, expires_at = ?, updated_at = ?
+              provider_checkout_ready = 0, checkout_url = NULL, qr_string = '', expires_at = ?, updated_at = ?
         WHERE attempt_id = ? AND request_hash = ? AND status <> 'PAID'`
     )
       .bind(payment.paymentId, payment.orderId, payment.amount, localStatus, payment.expiresAt, Date.now(), attemptId, requestHash)
@@ -189,16 +191,23 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: 'payment_terminal', attempt_id: attemptId, status: localStatus }, 409)
   }
 
-  if (!isCgsCheckoutUrl(payment.checkoutUrl)) {
+  // Instruksi aman wajib ada: QR inline (utama) atau halaman checkout CGS (cadangan).
+  // URL provider (Trakteer/Xendit/Midtrans) tidak pernah dipakai langsung dari sini.
+  const hasQr = Boolean(payment.qr)
+  const checkoutOk = isCgsCheckoutUrl(payment.checkoutUrl)
+  if (!hasQr && !checkoutOk) {
     let host = ''
     try {
       host = new URL(payment.checkoutUrl).host
     } catch {}
-    await recordCgsError(env, { code: 'invalid_cgs_checkout_url', host, attempt: attemptId })
-    return json({ ok: false, error: 'invalid_cgs_checkout_url', detail: host || 'kosong', attempt_id: attemptId }, 502)
+    await recordCgsError(env, { code: 'checkout_unavailable', host, attempt: attemptId })
+    return json(
+      { ok: false, error: 'checkout_unavailable', detail: host || 'kosong', attempt_id: attemptId },
+      502
+    )
   }
 
-  const checkout = new URL(payment.checkoutUrl)
+  const checkout = checkoutOk ? new URL(payment.checkoutUrl) : null
   const ready = payment.ready
   const now = Date.now()
   try {
@@ -206,10 +215,21 @@ export async function onRequestPost({ request, env }) {
       `UPDATE cgs_payment_attempts
           SET cgs_payment_id = ?, cgs_order_id = ?, amount = ?,
               status = CASE WHEN status IN ('PAID', 'EXPIRED', 'FAILED') THEN status ELSE 'PENDING' END,
-              checkout_url = ?, provider_checkout_ready = ?, expires_at = ?, updated_at = ?
+              checkout_url = ?, qr_string = ?, provider_checkout_ready = ?, expires_at = ?, updated_at = ?
         WHERE attempt_id = ? AND request_hash = ?`
     )
-      .bind(payment.paymentId, payment.orderId, payment.amount, checkout.href, ready ? 1 : 0, payment.expiresAt, now, attemptId, requestHash)
+      .bind(
+        payment.paymentId,
+        payment.orderId,
+        payment.amount,
+        checkout ? checkout.href : null,
+        payment.qr,
+        ready ? 1 : 0,
+        payment.expiresAt,
+        now,
+        attemptId,
+        requestHash
+      )
       .run()
   } catch {
     // ID pembayaran/order sudah terikat ke upaya lain (tidak boleh terjadi bila CGS sehat):
@@ -233,7 +253,9 @@ export async function onRequestPost({ request, env }) {
       requested_amount: payment.requestedAmount,
       amount: payment.amount,
       provider_checkout_ready: checkoutReady,
-      checkout_url: checkoutReady && saved.status !== 'PAID' ? checkout.href : null,
+      qr: saved.status === 'PENDING' && checkoutReady ? payment.qr || null : null,
+      // Halaman CGS hanya dikirim bila tidak ada QR (mis. metode handoff gateway).
+      checkout_url: saved.status === 'PENDING' && checkoutReady && !payment.qr && checkout ? checkout.href : null,
       expires_at: payment.expiresAt
     },
     saved.status === 'PAID' ? 200 : checkoutReady ? 201 : 202

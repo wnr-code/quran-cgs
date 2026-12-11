@@ -4,12 +4,22 @@ Infaq adalah donasi sukarela; tidak ada barang, fitur, atau konten yang dijual. 
 sendiri (`/infaq`). Pembayaran diproses **CGS Pay** (`https://pay.cgs.my.id`); dana diterima oleh
 Aep (WNR Code) selaku pengelola QuranKu — CGS Pay hanya memproses pembayaran dan bukan penerima dana.
 
+**Pembayaran tetap di halaman QuranKu.** Respons create CGS membawa
+`payment_instructions.qr_string`; Worker menyimpannya (`cgs_payment_attempts.qr_string`) dan halaman
+menggambar QR itu sendiri dengan `qrcode-generator` (di perangkat, tanpa permintaan jaringan). Donatur
+memindai QR, halaman memantau `GET /api/cgs/infaq/status` sampai `PAID`. **Halaman checkout CGS hanya
+dibuka bila metode tidak menghasilkan QR** (mis. handoff `checkout.xendit.co`/`app.midtrans.com`); CGS
+melarang checkout-nya ditanam di `iframe`, jadi tidak ada iframe sama sekali. Bila CGS tidak memberi QR
+maupun halaman checkout yang sah, create ditolak `502 checkout_unavailable` — URL provider (Trakteer,
+Xendit, Midtrans) tidak pernah dibuka langsung dari QuranKu.
+
 **Metode pembayaran tidak dikunci ke QRIS.** Halaman mengisi daftar metode dari `GET /api/cgs/methods`
 (Worker meneruskan `GET https://pay.cgs.my.id/api/v1/payment-methods`, di-cache 5 menit di tabel `meta`).
-Bila daftar kosong/gagal dibaca, halaman menampilkan *“metode pembayaran sedang tidak tersedia”* dan tombol
-infaq dinonaktifkan — ID metode tidak pernah dikarang. Sesuai dokumentasi CGS, sebagian metode belum punya
-tampilan QR inline sehingga dapat ditolak `trakteer_inline_checkout_unavailable`; halaman lalu meminta
-donatur memilih metode lain, bukan mengalihkan ke halaman penyedia.
+Bila daftar kosong/gagal dibaca, halaman menampilkan kartu *“metode pembayaran sedang tidak tersedia”*
+berisi tombol **Coba lagi**; ID metode tidak pernah dikarang, dan tombol Infaq tetap memberi pesan jelas
+(akad tetap boleh dibaca). Daftar dimuat ulang otomatis saat halaman kembali aktif. Sebagian metode belum
+punya QR inline sehingga sesi dapat ditolak `trakteer_checkout_unavailable`; halaman lalu memuat ulang
+daftar dan meminta donatur memilih metode lain — bukan mengalihkan ke halaman penyedia.
 
 **Kolom nama (opsional).** CGS tidak punya medan nama donatur, jadi nama diketik di aplikasi (maks 60
 karakter), disimpan di `cgs_payment_attempts.donor_name`, dan hanya dipakai sebagai catatan pengelola —
@@ -24,8 +34,13 @@ Papan Kebaikan tetap menampilkan doa tanpa nama; nama donatur tidak pernah dikem
    `https://pay.cgs.my.id/api/v1/payments/create` (`payment_method: <id dari daftar metode>`,
    `idempotency-key: quranku-<attempt_id>`, `external_reference: QK-<32 hex>`), menyimpan baris di
    `cgs_payment_attempts`, lalu mengembalikan `checkout_url`.
-3. `checkout_url` dibuka sebagai **halaman penuh**: `location.assign` di peramban, Custom Tab (`Browser.open`) di
-   APK. **Tidak pernah `iframe`** — CGS menolak dibingkai. `return_url` = `https://quran.cgs.my.id/infaq?cgs_attempt=<id>`.
+3. **Bila CGS memberi QR** (`payment_instructions.qr_string`): QR digambar di kartu status halaman Infaq,
+   lengkap dengan nominal, batas kedaluwarsa, tombol *Periksa status*, dan detail teks QR. Pengguna tidak
+   berpindah halaman; `pending` (termasuk QR) disimpan di `localStorage` agar QR bisa ditampilkan lagi
+   setelah aplikasi ditutup.
+   **Bila tidak ada QR**: satu tombol *Buka halaman pembayaran* membuka `checkout_url` CGS sebagai halaman
+   penuh (`location.assign` di peramban, Custom Tab di APK), melalui aksi pengguna — bukan navigasi otomatis.
+   **Tidak pernah `iframe`** — CGS menolak dibingkai. `return_url` = `https://quran.cgs.my.id/infaq?cgs_attempt=<id>`.
 4. Kembali dari penyedia (App Link `/infaq` atau halaman dimuat ulang) → aplikasi memeriksa
    `GET /api/cgs/infaq/status?attempt_id=…` sampai `PAID` / `EXPIRED` / `FAILED`. Upaya yang belum selesai juga
    disimpan di `localStorage` (`quranku:cgs-pending`, 30 menit) supaya bisa dilanjutkan.
@@ -36,7 +51,7 @@ Papan Kebaikan tetap menampilkan doa tanpa nama; nama donatur tidak pernah dikem
 |---|---|---|
 | `GET /api/cgs/methods` | aplikasi → Worker | daftar metode aktif dari CGS (`id`, `label`, batas nominal); tanpa rahasia |
 | `POST /api/cgs/infaq/create` | aplikasi → Worker | membuat upaya bayar; `payment_method` wajib; idempoten per `client_request_key` (16–128 karakter `[A-Za-z0-9_-]`) |
-| `GET /api/cgs/infaq/status` | aplikasi → Worker | status publik: `PENDING` / `PAID` / `EXPIRED` / `FAILED` (tanpa nama, pesan, atau rahasia) |
+| `GET /api/cgs/infaq/status` | aplikasi → Worker | status publik + QR inline (`qr`) selama `PENDING`; tanpa nama, pesan, atau rahasia |
 | `POST /api/cgs/webhook` | CGS → Worker | callback `payment.paid`, HMAC `X-CGS-Signature` |
 
 `checkout_url` hanya diterima bila `origin === https://pay.cgs.my.id` dan `pathname` diawali `/checkout/`. Nominal
@@ -113,11 +128,11 @@ Galat yang paling sering muncul:
 
 | Kode | Arti | Tindakan |
 |---|---|---|
-| `invalid_cgs_checkout_url` | `checkout_url` bukan di host CGS (`pay.cgs.my.id` / `checkout.cgs.my.id`) | Lihat `detail` (host yang dikirim CGS) lalu sesuaikan `CHECKOUT_HOSTS` di `functions/lib/cgs.js`. |
+| `checkout_unavailable` | CGS tidak memberi QR inline **dan** `checkout_url` bukan halaman CGS (mis. halaman Trakteer) | Lihat `detail` (host yang dikirim CGS); pastikan metode tersebut memang menampilkan QR atau handoff gateway resmi. |
 | `invalid_cgs_response` | Bentuk respons create tidak terbaca; `detail` menyebut medannya (`payment_id`, `status`, `currency`, `amount`) | Bandingkan dengan dokumentasi/metode CGS terbaru; normalisasi ada di `normalizeCreateResponse`. |
 | `unsupported_payment_method` | Metode yang dipilih tidak ada di `GET /api/v1/payment-methods` | Halaman memuat ulang daftar metode; cek `methods` di endpoint diagnosa lalu aktifkan metodenya di CGS. |
 | `payment_method_required` | Permintaan create tanpa `payment_method` | Halaman memilih dari daftar; jangan pernah mengirim tebakan. |
-| `trakteer_inline_checkout_unavailable` | Metode belum punya tampilan QR inline di checkout CGS | Minta donatur memilih metode lain; jangan mengalihkan ke URL penyedia. |
+| `trakteer_checkout_unavailable` | Sesi tidak menghasilkan QR inline atau URL gateway yang diizinkan | Halaman memuat ulang daftar metode dan meminta donatur memilih metode lain; jangan mengalihkan ke URL penyedia. |
 | `amount_below_minimum` / `amount_above_maximum` | Nominal di luar `min_price`/`max_price` metode | Halaman menampilkan batas metode yang dipilih. |
 | `external_reference_conflict` | `external_reference` sudah dipakai aplikasi lain | Upaya baru memakai rujukan baru; tekan tombol infaq sekali lagi. |
 | `amount_requires_rounding` | Nominal tidak sesuai satuan provider | Dialog pembulatan muncul; setujui untuk memakai nominal akhir. |

@@ -59,6 +59,12 @@ export const createCgsInfaq = ({ amount, paymentMethod, name = '', message = '',
     }
   })
 
+/**
+ * QR inline dari respons create/status. Bila ada, pembayaran dilakukan di halaman QuranKu;
+ * `checkout_url` hanya cadangan untuk metode tanpa QR (handoff gateway).
+ */
+export const qrOf = (res) => (typeof res?.qr === 'string' && res.qr.length >= 8 ? res.qr : '')
+
 /** Status upaya pembayaran (tanpa rahasia, tanpa nama/pesan). */
 export const getCgsInfaqStatus = (attemptId) => request(`/api/cgs/infaq/status?attempt_id=${encodeURIComponent(attemptId)}`, { timeout: 12000 })
 

@@ -111,6 +111,27 @@ export function isCgsCheckoutUrl(value) {
  * respons yang tidak bisa dipakai. `detail` menyebut medan yang bermasalah (tanpa nilainya)
  * supaya galat bisa didiagnosis dari peramban tanpa membuka log.
  */
+/**
+ * `qr_string` adalah instruksi bayar inline dari CGS (mis. payload QRIS). Hanya bentuk yang
+ * aman yang diteruskan: ASCII tercetak, panjang wajar, tanpa spasi/kontrol. Selain itu kosong.
+ */
+export function cleanQrString(value) {
+  if (typeof value !== 'string') return ''
+  const text = value.trim()
+  if (text.length < 8 || text.length > 2048) return ''
+  return /^[\x21-\x7E]+$/.test(text) ? text : ''
+}
+
+/** Instruksi bayar dari `payment_instructions` (inline QR atau handoff gateway). */
+export function paymentInstructions(value) {
+  const raw = value && typeof value === 'object' ? value : {}
+  const source = raw.payment_instructions && typeof raw.payment_instructions === 'object' ? raw.payment_instructions : raw
+  const qr = cleanQrString(source.qr_string ?? source.qr ?? raw.qr_string)
+  const gateway = cleanLabel(source.gateway || source.payment_method || '')
+  const total = Number(source.total_price)
+  return { qr, gateway, total: Number.isSafeInteger(total) && total > 0 ? total : null }
+}
+
 export function normalizeCreateResponse(body) {
   const raw = body && typeof body === 'object' ? body : null
   const value = raw && raw.data && typeof raw.data === 'object' ? raw.data : raw
@@ -126,8 +147,11 @@ export function normalizeCreateResponse(body) {
   if (!Number.isSafeInteger(amount) || amount <= 0) return { ok: false, detail: 'amount' }
   const requested = Math.round(Number(value.requested_amount ?? amount))
   const checkoutUrl = typeof value.checkout_url === 'string' ? value.checkout_url : ''
-  // Sebagian respons tidak mengirim `provider_checkout_ready`; URL yang ada dianggap siap.
-  const ready = value.provider_checkout_ready === true || (value.provider_checkout_ready === undefined && Boolean(checkoutUrl))
+  // QR inline adalah instruksi utama (pembayaran tetap di halaman QuranKu). Halaman checkout CGS
+  // hanya cadangan bila metode tidak menghasilkan QR.
+  const { qr, gateway, total } = paymentInstructions(value)
+  // Sebagian respons tidak mengirim `provider_checkout_ready`; QR/URL yang ada dianggap siap.
+  const ready = Boolean(qr) || value.provider_checkout_ready === true || (value.provider_checkout_ready === undefined && Boolean(checkoutUrl))
   return {
     ok: true,
     value: {
@@ -138,6 +162,9 @@ export function normalizeCreateResponse(body) {
       amount,
       requestedAmount: Number.isSafeInteger(requested) && requested > 0 ? requested : amount,
       checkoutUrl,
+      qr,
+      gateway,
+      total,
       ready,
       expiresAt: typeof value.expires_at === 'string' ? value.expires_at : null
     }

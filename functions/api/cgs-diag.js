@@ -25,6 +25,8 @@ const publicAttempt = (r) => ({
   payment_method: r.payment_method,
   provider_checkout_ready: Boolean(r.provider_checkout_ready),
   has_checkout_url: Boolean(r.checkout_url),
+  // Hanya penanda: isi `qr_string` tidak pernah dikirim ke luar (bisa dipakai membayar).
+  has_qr: Boolean(r.qr_string),
   expires_at: r.expires_at
 })
 
@@ -77,7 +79,7 @@ export async function onRequestGet({ request, env }) {
   }
 
   const { results } = await env.DB.prepare(
-    `SELECT created_at, status, requested_amount, amount, payment_method, provider_checkout_ready, checkout_url, expires_at
+    `SELECT created_at, status, requested_amount, amount, payment_method, provider_checkout_ready, checkout_url, qr_string, expires_at
        FROM cgs_payment_attempts ORDER BY created_at DESC LIMIT 5`
   ).all()
   out.recent = (results || []).map(publicAttempt)
