@@ -111,6 +111,7 @@ const readPending = () => {
     return {
       id: v.id,
       amount: Number(v.amount) || null,
+      method: typeof v.method === 'string' ? v.method : '',
       qr: typeof v.qr === 'string' ? v.qr : '',
       checkoutUrl: typeof v.checkoutUrl === 'string' ? v.checkoutUrl : '',
       expiresAt: typeof v.expiresAt === 'string' ? v.expiresAt : null,
@@ -205,6 +206,12 @@ export default function infaq(root) {
   // ---------- Metode pembayaran ----------
   const currentMethod = () => methods.find((m) => m.id === methodId) || null
   const selectedLabel = () => methodLabel(currentMethod())
+  /** Label metode untuk kartu status: ikut metode upaya yang berjalan, bukan pilihan formulir. */
+  const pendingLabel = () => {
+    const id = pending?.method
+    const found = id ? methods.find((m) => m.id === id) : null
+    return found ? methodLabel(found) : selectedLabel()
+  }
 
   function renderMethods() {
     const one = methods.length === 1
@@ -354,7 +361,7 @@ export default function infaq(root) {
   }
   const cardWaiting = (id) =>
     statusCard(`<p class="eyebrow">${icon('gift')}Menunggu pembayaran</p>
-      <h3>${pending?.amount ? rupiah(pending.amount) : `Pembayaran ${esc(selectedLabel())}`}</h3>
+      <h3>${pending?.amount ? rupiah(pending.amount) : `Pembayaran ${esc(pendingLabel())}`}</h3>
       <p>Status di sini diperbarui otomatis setelah penyedia mengonfirmasi pembayaran — jangan menutup aplikasi bank sebelum pembayaran selesai.</p>
       <div class="btn-row"><button type="button" class="btn sm" data-cgs-check="${id}">${icon('refresh')}Periksa status</button><button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Tutup</button></div>`)
   /** Hitung sisa waktu instruksi (dd/HH:MM) dari `expires_at`; '' bila tidak diketahui. */
@@ -380,7 +387,7 @@ export default function infaq(root) {
     const fee = Number(total) > 0 && Number(total) !== Number(amount) ? `<p class="infaq-qr-fee">Perkiraan total di penyedia: <b>${rupiah(total)}</b></p>` : ''
     statusCard(`<p class="eyebrow">${icon('gift')}Selesaikan pembayaran</p>
       <h3>${rupiah(amount)}</h3>
-      <p class="infaq-qr-method">${label} · CGS Pay</p>
+      <p class="infaq-qr-method">${esc(pendingLabel())} · CGS Pay</p>
       <div class="infaq-qr" data-qr>${svg}</div>
       <p class="infaq-qr-hint">Pindai kode ini dengan aplikasi bank atau e-wallet, lalu periksa status di bawah. Tetap di halaman ini — status diperbarui otomatis setelah penyedia mengonfirmasi.</p>
       ${fee}
@@ -399,7 +406,7 @@ export default function infaq(root) {
   const cardPayPage = ({ id, amount, url }) =>
     statusCard(`<p class="eyebrow">${icon('info')}Lanjutkan pembayaran</p>
       <h3>${rupiah(amount)}</h3>
-      <p>Metode <b>${esc(selectedLabel())}</b> memerlukan halaman pembayaran CGS Pay. Kode QR tidak tersedia untuk metode ini, jadi pembayaran dilanjutkan di halaman aman penyedia.</p>
+      <p>Metode <b>${esc(pendingLabel())}</b> memerlukan halaman pembayaran CGS Pay. Kode QR tidak tersedia untuk metode ini, jadi pembayaran dilanjutkan di halaman aman penyedia.</p>
       <div class="btn-row">
         <button type="button" class="btn sm btn-primary" data-cgs-open="${esc(url)}">${icon('gift')}Buka halaman pembayaran</button>
         <button type="button" class="btn sm" data-cgs-check="${esc(id)}">${icon('refresh')}Periksa status</button>
@@ -494,6 +501,7 @@ export default function infaq(root) {
     pending = {
       id: res.attempt_id,
       amount: Number(res.amount || amount),
+      method: method || methodId,
       qr: qrOf(res),
       checkoutUrl: typeof res.checkout_url === 'string' ? res.checkout_url : '',
       expiresAt: typeof res.expires_at === 'string' ? res.expires_at : null
@@ -711,6 +719,7 @@ export default function infaq(root) {
     pending = {
       id: resume,
       amount: same ? Number(saved.amount) || null : null,
+      method: same && typeof saved.method === 'string' ? saved.method : '',
       qr: same && typeof saved.qr === 'string' ? saved.qr : '',
       checkoutUrl: same && typeof saved.checkoutUrl === 'string' ? saved.checkoutUrl : '',
       expiresAt: same && typeof saved.expiresAt === 'string' ? saved.expiresAt : null
