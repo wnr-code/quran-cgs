@@ -1,5 +1,5 @@
 name: Laporan Bug Klien
- description: Laporkan masalah atau kesalahan pada QuranKu
+description: Laporkan masalah atau kesalahan pada QuranKu
 title: "[BUG] "
 labels:
   - bug
