@@ -1,6 +1,7 @@
 # Konfigurasi Cloudflare Workers (dengan aset statis), untuk deploy dan Preview Wrangler.
 # `name` harus sama dengan nama Worker di dashboard Cloudflare.
 # Secret TIDAK ditulis di sini — isi lewat dashboard (Settings → Variables and Secrets). Daftarnya: docs/INFAQ.md
+# Relay laporan pusat: LAPORAN_RELAY_APP_KEY (App ID quran-cgs); lihat docs/DEPLOY-CLOUDFLARE.md.
 name = "quran-cgs"
 main = "worker/index.js"
 compatibility_date = "2025-10-01"

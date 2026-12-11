@@ -37,7 +37,7 @@ npm run cap:open   # buka proyek android/ di Android Studio
 
 Service worker hanya aktif pada hasil build (`npm run build && npm run preview`, atau `npx wrangler dev`), tidak pada `npm run dev`.
 
-Konfigurasi: `INFAQ_USERNAME` dan `INFAQ_UNIT_PRICE` ada di `wrangler.toml`; secret (webhook/API pembayaran) diisi di dashboard Cloudflare → [docs/INFAQ.md](docs/INFAQ.md). Untuk `wrangler dev` lokal, tulis secret di `.dev.vars` (lihat `.env.example`).
+Konfigurasi: `INFAQ_USERNAME` dan `INFAQ_UNIT_PRICE` ada di `wrangler.toml`; secret pembayaran ada di dashboard Cloudflare → [docs/INFAQ.md](docs/INFAQ.md), sedangkan secret relay laporan dijelaskan di [docs/DEPLOY-CLOUDFLARE.md](docs/DEPLOY-CLOUDFLARE.md). Untuk `wrangler dev` lokal, tulis secret di `.dev.vars` (lihat `.env.example`).
 
 ## Android APK (Capacitor)
 

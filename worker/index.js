@@ -14,6 +14,7 @@ import { onRequestGet as cgsStatusGet } from '../functions/api/cgs-infaq-status.
 import { onRequestPost as cgsWebhookPost } from '../functions/api/cgs-webhook.js'
 import { onRequestGet as cgsDiagGet } from '../functions/api/cgs-diag.js'
 import { onRequestGet as cgsMethodsGet } from '../functions/api/cgs-methods.js'
+import { onRequestPost as reportPost } from '../functions/api/report.js'
 
 const json = (obj, status) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } })
 
@@ -69,6 +70,10 @@ const app = {
         if (p === '/api/donors') {
           if (m !== 'GET') return json({ ok: false, error: 'method_not_allowed' }, 405)
           return await donorsGet({ ...base, params: {} })
+        }
+        if (p === '/api/report') {
+          if (m !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405)
+          return await reportPost({ ...base, params: {} })
         }
         // CGS Pay (infaq). Callback diverifikasi dengan HMAC CGS_WH_SECRET; create/status memakai
         // CGS_APP_API_KEY yang hanya ada di sisi Worker.

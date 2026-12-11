@@ -34,6 +34,10 @@ const STATEMENTS = [
     payment_id TEXT NOT NULL, order_id TEXT NOT NULL, body_hash TEXT NOT NULL,
     received_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS report_requests (
+    request_id TEXT PRIMARY KEY, ip_hash TEXT NOT NULL, created_at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_report_requests_ip_created ON report_requests (ip_hash, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_report_requests_created ON report_requests (created_at)`,
   `CREATE TABLE IF NOT EXISTS push_subs (
     endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL,
     method TEXT NOT NULL DEFAULT 'kemenag', tz TEXT NOT NULL DEFAULT 'Asia/Jakarta', place TEXT NOT NULL DEFAULT '',
