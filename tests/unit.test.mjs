@@ -896,6 +896,21 @@ test('halaman infaq: tombol Infaq tidak dimatikan & akad tetap bisa dibuka saat 
   assert.match(readFileSync('src/api/cgs-infaq-api.js', 'utf8'), /payment_method: paymentMethod/)
 })
 
+test('halaman infaq: QR dirender di halaman sendiri, halaman CGS hanya bila tidak ada QR', () => {
+  const page = readFileSync('src/pages/infaq.js', 'utf8')
+  // Instruksi bayar utama = QR inline dari CGS, digambar lokal (tanpa permintaan jaringan).
+  assert.match(page, /import \{ qrSvg \} from '\.\.\/components\/qr-code\.js'/)
+  assert.match(page, /const cardQr = /)
+  assert.match(page, /if \(pending\.qr\) \{/)
+  assert.match(page, /qrSvg\(qr\)/)
+  // Perpindahan ke halaman CGS hanya terjadi bila tidak ada QR (metode handoff gateway).
+  assert.match(page, /data-cgs-open=/)
+  assert.match(page, /if \(pending\.checkoutUrl\) \{/)
+  assert.doesNotMatch(page, /if \(res\.checkout_url\) return openCheckout/)
+  // Tidak ada iframe penyedia di halaman.
+  assert.doesNotMatch(page, /<iframe/)
+})
+
 test('halaman infaq: dinding doa anonim tanpa nama, nominal, podium, atau tab periode', () => {
   const page = readFileSync('src/pages/infaq.js', 'utf8')
   const api = readFileSync('src/api/donors-api.js', 'utf8')

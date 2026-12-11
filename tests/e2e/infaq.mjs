@@ -16,6 +16,8 @@ mkdirSync(SHOTS, { recursive: true })
 
 const ATTEMPT = 'ab'.repeat(16)
 const CHECKOUT = `https://pay.cgs.my.id/checkout/${ATTEMPT}`
+// Payload QRIS tiruan: bentuknya sama dengan `payment_instructions.qr_string` dari CGS.
+const QRIS = '00020101021226670016COM.GOOGLE.PLAY1235802ID5910QURANKU.ID6007JAKARTA6304ABCD'
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH, headless: 'shell', args: ['--no-sandbox', '--disable-gpu', '--hide-scrollbars'] })
 const page = await browser.newPage()
 await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
@@ -39,14 +41,14 @@ page.on('request', (req) => {
     return req.respond({
       status: 201,
       contentType: 'application/json',
-      body: JSON.stringify({ ok: true, attempt_id: ATTEMPT, status: 'PENDING', requested_amount: 25000, amount: 25000, provider_checkout_ready: true, checkout_url: CHECKOUT, expires_at: null })
+      body: JSON.stringify({ ok: true, attempt_id: ATTEMPT, status: 'PENDING', requested_amount: 25000, amount: 25000, provider_checkout_ready: true, qr: QRIS, checkout_url: null, expires_at: null })
     })
   }
   if (u.pathname === '/api/cgs/infaq/status') {
     return req.respond({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ ok: true, attempt_id: ATTEMPT, status: paid ? 'PAID' : 'PENDING', requested_amount: 25000, amount: 25000, currency: 'IDR', provider_checkout_ready: true, checkout_url: paid ? null : CHECKOUT, expires_at: null, paid_at: paid ? Date.now() : null })
+      body: JSON.stringify({ ok: true, attempt_id: ATTEMPT, status: paid ? 'PAID' : 'PENDING', requested_amount: 25000, amount: 25000, currency: 'IDR', provider_checkout_ready: true, qr: paid ? null : QRIS, checkout_url: null, expires_at: null, paid_at: paid ? Date.now() : null })
     })
   }
   if (u.origin === 'https://pay.cgs.my.id') {
@@ -134,25 +136,27 @@ await step('Formulir infaq: nominal & pesan diisi di aplikasi, tanpa halaman sem
     assert.match(akad, w)
 })
 
-await step('Bayar: nominal & pesan dikirim ke server, checkout dibuka sebagai halaman penuh (bukan iframe)', async () => {
+await step('Bayar: nominal & pesan dikirim ke server, QR tampil di halaman QuranKu (tanpa pindah ke CGS)', async () => {
   await submitInfaq({ amount: 25000, message: 'Semoga berkah ' + uniq })
-  await page.waitForFunction(() => location.hostname === 'pay.cgs.my.id', T)
+  await page.waitForSelector('.infaq-status .infaq-qr .qr-svg', T)
+  assert.equal(new URL(page.url()).hostname, new URL(BASE).hostname, 'pembayaran tetap di halaman QuranKu')
   assert.equal(created.length, 1)
   assert.equal(created[0].amount, 25000)
   assert.equal(created[0].payment_method, 'qris', 'metode berasal dari daftar CGS')
   assert.match(created[0].message, /Semoga berkah/)
   assert.match(created[0].client_request_key, /^[A-Za-z0-9_-]{16,128}$/)
   assert.equal(created[0].rounding, undefined, 'tanpa persetujuan, nominal tidak dibulatkan')
-  assert.equal((await browser.pages()).length, pagesBefore, 'tetap satu tab: navigasi halaman penuh')
+  assert.equal((await browser.pages()).length, pagesBefore, 'tetap satu tab')
+  const qrPanel = await page.$eval('[data-cgs-status]', (e) => e.textContent.replace(/\s+/g, ' '))
+  assert.match(qrPanel, /Rp25\.000/)
+  assert.match(qrPanel, /Pindai kode ini/)
+  await page.screenshot({ path: `${SHOTS}/15-infaq-qr.png` })
 })
 
-await step('Kembali dari penyedia lewat return_url: status diperiksa ke server, infaq tercatat', async () => {
-  // Halaman tiruan penyedia menyediakan tautan kembali ke return_url (halaman aplikasi).
+await step('Status: setelah penyedia mengonfirmasi, infaq tercatat tanpa meninggalkan halaman', async () => {
+  // `PAID` hanya datang dari server (webhook bertanda tangan), bukan dari halaman penyedia.
   paid = true
-  await page.click('#back')
-  await page.waitForFunction(() => location.pathname === '/infaq' && location.search.includes('cgs_attempt='), T)
-  // Parameter upaya dibersihkan dari address bar setelah dibaca.
-  await page.waitForFunction(() => !location.search.includes('cgs_attempt'), T)
+  await tap('[data-cgs-check]')
   await page.waitForFunction(() => document.querySelector('[data-cgs-status]')?.textContent.includes('tercatat'), T)
   const card = await page.$eval('[data-cgs-status]', (e) => e.textContent.replace(/\s+/g, ' '))
   assert.match(card, /Rp25\.000/)
@@ -194,22 +198,23 @@ await step('Persetujuan akad: cukup sekali, bisa dibatalkan', async () => {
   await page.waitForFunction(() => !document.querySelector('.sheet-wrap'), T)
   assert.equal(await page.$eval('[data-akad-status]', (e) => e.hidden), true, 'belum ada status persetujuan')
 
-  // 2) Setuju → tersimpan, status tampil, pembayaran langsung dibuat (ke halaman penyedia).
+  // 2) Setuju → tersimpan, status tampil, pembayaran langsung dibuat (QR di halaman ini).
   await submitInfaq({ amount: 10000 })
-  await page.waitForFunction(() => location.hostname === 'pay.cgs.my.id', T)
+  await page.waitForSelector('.infaq-status .infaq-qr .qr-svg', T)
+  assert.equal(new URL(page.url()).hostname, new URL(BASE).hostname)
   assert.equal(created.length, 2)
   const consent = await page.evaluate(() => JSON.parse(localStorage.getItem('quranku:akad-infaq') || 'null'))
   assert.ok(consent && consent.versi && Date.parse(consent.tanggal) > 0, 'persetujuan tersimpan')
-  await page.goBack({ waitUntil: 'domcontentloaded' })
+  await page.reload({ waitUntil: 'domcontentloaded' })
   await page.waitForSelector('[data-infaq-form]', T)
   await page.waitForFunction(() => !document.querySelector('[data-akad-status]').hidden, T)
   assert.match(await page.$eval('[data-akad-status]', (e) => e.textContent), /sudah menyetujui akad/i)
 
   // 3) Klik lagi → tidak ada akad.
   await submitInfaq({ amount: 50000 })
-  await page.waitForFunction(() => location.hostname === 'pay.cgs.my.id', T)
+  await page.waitForSelector('.infaq-status .infaq-qr .qr-svg', T)
   assert.equal(created.length, 3)
-  await page.goBack({ waitUntil: 'domcontentloaded' })
+  await page.reload({ waitUntil: 'domcontentloaded' })
   await page.waitForSelector('[data-infaq-form]', T)
   assert.equal(await page.$('.sheet-wrap [data-akad]'), null, 'akad tidak muncul lagi')
 

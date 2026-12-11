@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS cgs_payment_attempts (
   checkout_url TEXT,
   message TEXT NOT NULL DEFAULT '',
   donor_name TEXT NOT NULL DEFAULT '',
+  qr_string TEXT NOT NULL DEFAULT '',
   ip_hash TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,

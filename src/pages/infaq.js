@@ -8,7 +8,8 @@
 import { pageHeader, skeleton } from '../components/page-layout.js'
 import { icon } from '../components/icons.js'
 import { getDonors } from '../api/donors-api.js'
-import { cgsAttemptFromUrl, clearCgsAttemptFromUrl, createCgsInfaq, getCgsInfaqStatus, getCgsMethods } from '../api/cgs-infaq-api.js'
+import { cgsAttemptFromUrl, clearCgsAttemptFromUrl, createCgsInfaq, getCgsInfaqStatus, getCgsMethods, qrOf } from '../api/cgs-infaq-api.js'
+import { qrSvg } from '../components/qr-code.js'
 import { confirmDialog, openSheet } from '../components/modal.js'
 import { $, esc, openExternal, sleep, toast } from '../utils/helpers.js'
 import { formatDateTime } from '../utils/format.js'
@@ -105,7 +106,16 @@ export function setAkadConsent(ok = true) {
 const readPending = () => {
   try {
     const v = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null')
-    return v && /^[a-f0-9]{32}$/.test(String(v.id)) ? v : null
+    if (!v || !/^[a-f0-9]{32}$/.test(String(v.id))) return null
+    // Instruksi disimpan agar QR bisa ditampilkan lagi setelah aplikasi ditutup.
+    return {
+      id: v.id,
+      amount: Number(v.amount) || null,
+      qr: typeof v.qr === 'string' ? v.qr : '',
+      checkoutUrl: typeof v.checkoutUrl === 'string' ? v.checkoutUrl : '',
+      expiresAt: typeof v.expiresAt === 'string' ? v.expiresAt : null,
+      at: Number(v.at) || 0
+    }
   } catch {
     return null
   }
@@ -138,9 +148,17 @@ export default function infaq(root) {
           <small>Tampil di Papan Kebaikan tanpa nama &amp; nominal. Mohon tidak menulis data pribadi.</small>
         </label>
         <div class="infaq-method" data-methods hidden>
-          <p class="infaq-method-label">Metode pembayaran</p>
+          <p class="infaq-method-label">Metode pembayaran <span class="infaq-method-auto" data-method-auto hidden>terdeteksi otomatis</span></p>
           <div class="infaq-method-list" data-method-list role="radiogroup" aria-label="Metode pembayaran"></div>
           <p class="infaq-method-note" data-method-note hidden></p>
+        </div>
+        <div class="infaq-methods-down" data-methods-down hidden>
+          ${icon('cloudOff', 'infaq-down-ic')}
+          <div>
+            <b>Metode pembayaran sedang tidak tersedia</b>
+            <p data-methods-down-text>Kami tidak bisa membaca daftar metode dari penyedia. Infaq belum bisa diproses saat ini.</p>
+          </div>
+          <button type="button" class="btn sm" data-methods-retry>${icon('refresh')}Coba lagi</button>
         </div>
         <button type="submit" class="btn btn-primary btn-block infaq-pay" data-infaq-pay>${icon('heart')}Infaq</button>
       </form>
@@ -167,13 +185,16 @@ export default function infaq(root) {
   const methodsBox = $('[data-methods]', root)
   const methodListEl = $('[data-method-list]', root)
   const methodNoteEl = $('[data-method-note]', root)
+  const methodAutoEl = $('[data-method-auto]', root)
+  const methodsDownEl = $('[data-methods-down]', root)
+  const methodsDownText = $('[data-methods-down-text]', root)
   let alive = true
   let busy = false
   let sheet = null
   /** @type {Array<{id:string,label:string,description:string,group:string,min:number|null,max:number|null}>} */
   let methods = []
   let methodId = ''
-  /** @type {{id:string, amount:number|null}|null} upaya bayar yang sedang dipantau */
+  /** @type {{id:string, amount:number|null, qr?:string, checkoutUrl?:string, expiresAt?:string|null}|null} upaya bayar yang sedang dipantau */
   let pending = null
   let pollToken = 0
   // Waktu doa terbaru yang sudah pernah tampil. Dipakai sekali untuk menyorot doa baru;
@@ -188,42 +209,68 @@ export default function infaq(root) {
   function renderMethods() {
     const one = methods.length === 1
     methodsBox.hidden = methods.length === 0
+    methodsDownEl.hidden = true
+    // Satu metode aktif: tampil sebagai keterangan "terdeteksi otomatis", bukan pilihan palsu.
+    methodAutoEl.hidden = !one
+    methodListEl.classList.toggle('is-single', one)
     methodListEl.innerHTML = methods
-      .map(
-        (m) => `<label class="infaq-method-item${one ? ' is-single' : ''}">
-          <input type="radio" name="infaq-method" value="${esc(m.id)}" data-method${m.id === methodId ? ' checked' : ''} />
-          <span class="infaq-method-text"><b>${esc(methodLabel(m))}</b>${m.description ? `<small>${esc(m.description)}</small>` : ''}</span>
+      .map((m) => {
+        const limits = limitHint(m)
+        return `<label class="infaq-method-item${one ? ' is-single' : ''}">
+          ${one ? '' : `<input type="radio" name="infaq-method" value="${esc(m.id)}" data-method${m.id === methodId ? ' checked' : ''} />`}
+          <span class="infaq-method-text">
+            <b>${esc(methodLabel(m))}${one ? `<span class="infaq-method-check">${icon('check')}</span>` : ''}</b>
+            ${m.description ? `<small>${esc(m.description)}</small>` : ''}
+            ${limits ? `<small class="infaq-method-limit">${esc(limits)}</small>` : ''}
+          </span>
         </label>`
-      )
+      })
       .join('')
-    // Satu metode aktif: tampilkan sebagai keterangan, bukan pilihan palsu.
-    if (one) methodListEl.querySelector('input')?.setAttribute('hidden', '')
     payBtn.innerHTML = `${icon('heart')}Infaq via ${esc(selectedLabel())}`
     methodNoteEl.hidden = true
   }
 
+  /** Keterangan batas nominal metode (dipakai di kartu pilihan). */
+  function limitHint(m) {
+    const min = Number(m?.min) > 0 ? rupiah(m.min) : ''
+    const max = Number(m?.max) > 0 ? rupiah(m.max) : ''
+    if (min && max) return `${min} – ${max}`
+    if (min) return `Minimal ${min}`
+    if (max) return `Maksimal ${max}`
+    return ''
+  }
+
+  /** Keadaan "metode tidak terbaca": penyedia gangguan, bukan pilihan pengguna. */
+  function showMethodsDown(text) {
+    methods = []
+    methodId = ''
+    methodsBox.hidden = true
+    methodsDownEl.hidden = false
+    if (text) methodsDownText.textContent = text
+    if (!busy) payBtn.disabled = false
+    payBtn.innerHTML = `${icon('heart')}Infaq`
+  }
+
   /** Muat daftar metode dari server (sumber: GET /api/v1/payment-methods di CGS). */
-  async function loadMethods() {
-    let res
+  async function loadMethods({ silent = false } = {}) {
+    let res = null
     try {
       res = await getCgsMethods()
-    } catch {
-      res = null
-    }
+    } catch {}
     if (!alive) return
     methods = Array.isArray(res?.methods) ? res.methods.filter((m) => m && m.id) : []
     if (!methods.length) {
-      methodsBox.hidden = true
-      methodId = ''
-      methodNoteEl.hidden = false
-      methodNoteEl.textContent = 'Metode pembayaran sedang tidak tersedia. Coba muat ulang halaman ini beberapa saat lagi.'
-      // Tombol tetap aktif: akad boleh dibaca kapan saja, dan pesan jelas muncul saat menekan Infaq.
-      if (!busy) payBtn.disabled = false
-      payBtn.innerHTML = `${icon('heart')}Infaq`
+      // Jangan mengarang ID metode. Tampilkan keadaan gangguan; tombol tetap aktif agar akad
+      // masih bisa dibaca, dan pesan jelas muncul saat pengguna menekan Infaq.
+      showMethodsDown(
+        res?.available === false && !silent
+          ? 'Penyedia pembayaran belum mengaktifkan metode apa pun untuk aplikasi ini. Coba lagi beberapa saat lagi.'
+          : undefined
+      )
       return
     }
-    // Pertahankan pilihan pengguna; kalau tidak ada, pakai QRIS bila tersedia, selain itu yang pertama.
-    if (!methods.some((m) => m.id === methodId)) methodId = (methods.find((m) => m.id === 'qris') || methods[0]).id
+    methodsDownEl.hidden = true
+    if (!methods.some((m) => m.id === methodId)) methodId = methods[0].id
     if (!busy) payBtn.disabled = false
     renderMethods()
   }
@@ -250,6 +297,12 @@ export default function infaq(root) {
   }
 
   function mulaiInfaq() {
+    // Satu pembayaran aktif pada satu waktu: hindari dua QR untuk nominal yang sama.
+    if (pending && (pending.qr || pending.checkoutUrl)) {
+      statusEl.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      toast('Selesaikan atau batalkan pembayaran yang sedang berjalan lebih dulu.')
+      return
+    }
     const amount = currentAmount()
     const bad = amountProblem(amount, currentMethod())
     if (bad) {
@@ -302,11 +355,60 @@ export default function infaq(root) {
   const cardWaiting = (id) =>
     statusCard(`<p class="eyebrow">${icon('gift')}Menunggu pembayaran</p>
       <h3>${pending?.amount ? rupiah(pending.amount) : `Pembayaran ${esc(selectedLabel())}`}</h3>
-      <p>Selesaikan pembayaran di halaman CGS Pay. Status di sini diperbarui otomatis setelah penyedia mengonfirmasi — jangan menutup aplikasi bank sebelum pembayaran selesai.</p>
+      <p>Status di sini diperbarui otomatis setelah penyedia mengonfirmasi pembayaran — jangan menutup aplikasi bank sebelum pembayaran selesai.</p>
       <div class="btn-row"><button type="button" class="btn sm" data-cgs-check="${id}">${icon('refresh')}Periksa status</button><button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Tutup</button></div>`)
+  /** Hitung sisa waktu instruksi (dd/HH:MM) dari `expires_at`; '' bila tidak diketahui. */
+  function expiryText(expiresAt) {
+    const at = Date.parse(String(expiresAt || ''))
+    if (!Number.isFinite(at)) return ''
+    const left = at - Date.now()
+    if (left <= 0) return 'Instruksi ini sudah kedaluwarsa.'
+    const minutes = Math.floor(left / 60000)
+    const mm = String(minutes % 60).padStart(2, '0')
+    const hh = Math.floor(minutes / 60)
+    return hh > 0 ? `Berlaku sekitar ${hh} jam ${mm} menit.` : `Berlaku sekitar ${mm} menit.`
+  }
+
+  /**
+   * Instruksi bayar QR dirender DI DALAM halaman QuranKu (`qr_string` dari CGS).
+   * Tidak ada perpindahan ke halaman penyedia; status tetap dipantau ke server QuranKu.
+   */
+  const cardQr = ({ id, amount, qr, expiresAt, total }) => {
+    const svg = qrSvg(qr)
+    if (!svg) return cardPreparing()
+    const label = esc(selectedLabel())
+    const fee = Number(total) > 0 && Number(total) !== Number(amount) ? `<p class="infaq-qr-fee">Perkiraan total di penyedia: <b>${rupiah(total)}</b></p>` : ''
+    statusCard(`<p class="eyebrow">${icon('gift')}Selesaikan pembayaran</p>
+      <h3>${rupiah(amount)}</h3>
+      <p class="infaq-qr-method">${label} · CGS Pay</p>
+      <div class="infaq-qr" data-qr>${svg}</div>
+      <p class="infaq-qr-hint">Pindai kode ini dengan aplikasi bank atau e-wallet, lalu periksa status di bawah. Tetap di halaman ini — status diperbarui otomatis setelah penyedia mengonfirmasi.</p>
+      ${fee}
+      <p class="infaq-qr-expiry" data-qr-expiry>${esc(expiryText(expiresAt))}</p>
+      <div class="btn-row">
+        <button type="button" class="btn sm" data-cgs-check="${esc(id)}">${icon('refresh')}Periksa status</button>
+        <button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Batal</button>
+      </div>
+      <details class="infaq-qr-more"><summary>Tidak bisa memindai?</summary>
+        <p>Simpan tangkapan layar kode ini lalu pindai dari aplikasi bank/e-wallet di perangkat lain. Nominal sudah terisi otomatis, jadi jangan mengubahnya.</p>
+        <p class="infaq-qr-code">${esc(qr)}</p>
+      </details>`)
+  }
+
+  /** Metode tanpa QR (handoff gateway): satu-satunya kondisi untuk membuka halaman CGS. */
+  const cardPayPage = ({ id, amount, url }) =>
+    statusCard(`<p class="eyebrow">${icon('info')}Lanjutkan pembayaran</p>
+      <h3>${rupiah(amount)}</h3>
+      <p>Metode <b>${esc(selectedLabel())}</b> memerlukan halaman pembayaran CGS Pay. Kode QR tidak tersedia untuk metode ini, jadi pembayaran dilanjutkan di halaman aman penyedia.</p>
+      <div class="btn-row">
+        <button type="button" class="btn sm btn-primary" data-cgs-open="${esc(url)}">${icon('gift')}Buka halaman pembayaran</button>
+        <button type="button" class="btn sm" data-cgs-check="${esc(id)}">${icon('refresh')}Periksa status</button>
+        <button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Batal</button>
+      </div>`)
+
   const cardPreparing = () =>
     statusCard(`<p class="eyebrow"><span class="spinner sm" aria-hidden="true"></span>Menyiapkan pembayaran</p>
-      <p>Kode QRIS dibuat di sisi penyedia. Mohon tunggu sebentar…</p>
+      <p>Instruksi pembayaran sedang dibuat di sisi penyedia. Mohon tunggu sebentar…</p>
       <div class="btn-row"><button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Batal</button></div>`)
   const cardPaid = (amount) =>
     statusCard(`<p class="eyebrow">${icon('check')}Terima kasih</p>
@@ -376,8 +478,9 @@ export default function infaq(root) {
       if (e.code === 'amount_below_minimum' || e.code === 'amount_above_maximum') {
         return toast(`Nominal di luar batas metode ${selectedLabel()}${e.data?.detail ? ` (${rupiah(e.data.detail)})` : ''}.`)
       }
-      if (e.code === 'trakteer_inline_checkout_unavailable') {
-        return cardEnded(`Metode ${selectedLabel()} belum bisa menampilkan halaman pembayaran di kanal ini. Silakan pilih metode lain.`)
+      if (e.code === 'trakteer_inline_checkout_unavailable' || e.code === 'trakteer_checkout_unavailable' || e.code === 'checkout_unavailable') {
+        await loadMethods({ silent: true })
+        return cardEnded(`Metode ${selectedLabel()} belum bisa menampilkan instruksi pembayaran. Silakan pilih metode lain dari daftar terbaru.`)
       }
       if (e.code === 'external_reference_conflict' || e.code === 'idempotency_conflict') {
         return toast('Upaya sebelumnya bentrok. Silakan tekan tombol infaq sekali lagi.')
@@ -388,7 +491,13 @@ export default function infaq(root) {
       return
     }
     setBusy(false)
-    pending = { id: res.attempt_id, amount: Number(res.amount || amount) }
+    pending = {
+      id: res.attempt_id,
+      amount: Number(res.amount || amount),
+      qr: qrOf(res),
+      checkoutUrl: typeof res.checkout_url === 'string' ? res.checkout_url : '',
+      expiresAt: typeof res.expires_at === 'string' ? res.expires_at : null
+    }
     writePending({ ...pending, at: Date.now() })
 
     if (res.status === 'PAID') {
@@ -397,7 +506,7 @@ export default function infaq(root) {
       load(true)
       return
     }
-    // Pembulatan hanya boleh setelah nominal akhirnya jelas.
+    // Pembulatan hanya boleh setelah nominal akhirnya jelas (QR belum ditampilkan sebelum ini).
     if (res.amount && Number(res.amount) !== Number(amount)) {
       const lanjut = await confirmDialog(`Nominal akhir dari penyedia: ${rupiah(res.amount)}. Lanjutkan ke pembayaran?`, { ok: 'Lanjut bayar' })
       if (!lanjut) {
@@ -406,7 +515,17 @@ export default function infaq(root) {
         return
       }
     }
-    if (res.checkout_url) return openCheckout(res.checkout_url)
+    // Instruksi utama: QR ditampilkan di halaman ini. Halaman CGS hanya bila tidak ada QR.
+    if (pending.qr) {
+      cardQr(pending)
+      await pollAttempt(pending.id, { interval: 4000, total: 10 * 60 * 1000 })
+      return
+    }
+    if (pending.checkoutUrl) {
+      cardPayPage({ id: pending.id, amount: pending.amount, url: pending.checkoutUrl })
+      await pollAttempt(pending.id, { interval: 5000, total: 10 * 60 * 1000 })
+      return
+    }
     cardPreparing()
     await pollAttempt(res.attempt_id, { autoOpen: true, interval: 2500, total: 60_000 })
   }
@@ -420,7 +539,7 @@ export default function infaq(root) {
   /** Halaman penuh — CGS menolak iframe; di aplikasi dipakai Custom Tab (bukan WebView sematan). */
   async function openCheckout(url) {
     if (!Capacitor.isNativePlatform()) {
-      cardWaiting(pending.id)
+      if (pending?.id) cardWaiting(pending.id)
       location.assign(url)
       return
     }
@@ -460,13 +579,26 @@ export default function infaq(root) {
           cardEnded('Pembayaran kedaluwarsa atau dibatalkan penyedia.')
           return load(true)
         }
-        if (!opened && s.checkout_url) {
+        const qr = qrOf(s)
+        if (qr && !pending?.qr) {
+          // Instruksi QR menyusul setelah 202: tampilkan tanpa meninggalkan halaman.
+          pending = { ...pending, id, qr, expiresAt: s.expires_at || pending?.expiresAt || null }
+          writePending({ ...pending, at: Date.now() })
+          cardQr(pending)
+        } else if (!opened && !qr && s.checkout_url) {
+          // Metode tanpa QR: tawarkan halaman pembayaran CGS, jangan memindahkan pengguna paksa.
           opened = true
-          return openCheckout(s.checkout_url)
+          pending = { ...pending, id, checkoutUrl: s.checkout_url, expiresAt: s.expires_at || pending?.expiresAt || null }
+          writePending({ ...pending, at: Date.now() })
+          cardPayPage({ id, amount: pending.amount, url: s.checkout_url })
         }
       }
+      // Batas waktu QR ikut diperbarui agar tidak terlihat "beku".
+      const expiryEl = statusEl.querySelector('[data-qr-expiry]')
+      if (pending?.qr && expiryEl) expiryEl.textContent = expiryText(pending.expiresAt)
       if (Date.now() > deadline) {
-        cardWaiting(id)
+        // Biarkan instruksi QR tetap terlihat; hanya perbarui bila memang belum ada instruksi.
+        if (!pending?.qr) cardWaiting(id)
         return
       }
     }
@@ -529,6 +661,17 @@ export default function infaq(root) {
       clearStatus()
       return
     }
+    const open = t.closest('[data-cgs-open]')
+    if (open) {
+      const url = open.dataset.cgsOpen || ''
+      // Hanya URL CGS yang pernah lolos validasi server yang bisa sampai ke sini.
+      if (!/^https:\/\//.test(url)) return
+      return openCheckout(url)
+    }
+    if (t.closest('[data-methods-retry]')) {
+      methodsDownText.textContent = 'Membaca ulang daftar metode…'
+      return loadMethods()
+    }
     const check = t.closest('[data-cgs-check]')
     if (check) {
       pending = pending || { id: check.dataset.cgsCheck, amount: null }
@@ -564,8 +707,18 @@ export default function infaq(root) {
   load()
   void loadMethods()
   if (resume) {
-    pending = { id: resume, amount: saved && saved.id === resume ? Number(saved.amount) || null : null }
-    cardWaiting(resume)
+    const same = saved && saved.id === resume
+    pending = {
+      id: resume,
+      amount: same ? Number(saved.amount) || null : null,
+      qr: same && typeof saved.qr === 'string' ? saved.qr : '',
+      checkoutUrl: same && typeof saved.checkoutUrl === 'string' ? saved.checkoutUrl : '',
+      expiresAt: same && typeof saved.expiresAt === 'string' ? saved.expiresAt : null
+    }
+    // Upaya yang belum selesai ditampilkan sebagai instruksi (QR) lagi, bukan halaman penyedia.
+    if (pending.qr) cardQr(pending)
+    else if (pending.checkoutUrl) cardPayPage({ id: resume, amount: pending.amount, url: pending.checkoutUrl })
+    else cardWaiting(resume)
     void pollAttempt(resume, { interval: 2500, total: 10 * 60 * 1000 })
   }
 

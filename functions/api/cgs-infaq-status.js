@@ -4,13 +4,13 @@
 // tanpa nama/pesan donatur. `PAID` di sini hanya berasal dari D1 yang ditulis callback
 // bertanda tangan (/api/cgs/webhook), bukan dari parameter browser.
 import { ensureSchema, json } from '../lib/db.js'
-import { CGS_BASE, cgsConfigured, isTerminalFailure } from '../lib/cgs.js'
+import { CGS_BASE, cgsConfigured, isTerminalFailure, paymentInstructions } from '../lib/cgs.js'
 
 const loadAttempt = (db, id) =>
   db
     .prepare(
       `SELECT attempt_id, cgs_payment_id, cgs_order_id, status, requested_amount, amount, currency,
-              provider_checkout_ready, checkout_url, expires_at, paid_at
+              provider_checkout_ready, checkout_url, qr_string, expires_at, paid_at
          FROM cgs_payment_attempts WHERE attempt_id = ? LIMIT 1`
     )
     .bind(id)
@@ -35,8 +35,9 @@ export async function onRequestGet({ request, env }) {
       if (response.ok) {
         const cgs = await response.json()
         // Cocokkan identitas & nominal: jangan menulis status dari respons yang tidak cocok.
+        // `payment_id` bisa bernama `id` pada sebagian respons status; keduanya diterima.
         if (
-          cgs.payment_id !== row.cgs_payment_id ||
+          String(cgs.payment_id || cgs.id || '') !== String(row.cgs_payment_id) ||
           cgs.order_id !== row.cgs_order_id ||
           Number(cgs.amount) !== Number(row.amount) ||
           cgs.currency !== row.currency
@@ -49,13 +50,18 @@ export async function onRequestGet({ request, env }) {
           await env.DB.prepare(`UPDATE cgs_payment_attempts SET status = ?, updated_at = ? WHERE attempt_id = ? AND status = 'PENDING'`)
             .bind(localStatus, now, id)
             .run()
-        } else if (cgs.provider_checkout_ready === true) {
+        } else if (cgs.provider_checkout_ready === true || paymentInstructions(cgs).qr) {
+          // Instruksi bisa menyusul setelah 202: simpan QR inline agar halaman bisa menampilkannya
+          // tanpa berpindah ke halaman pembayaran CGS.
+          const qr = paymentInstructions(cgs).qr
           await env.DB.prepare(
             `UPDATE cgs_payment_attempts
-                SET provider_checkout_ready = 1, expires_at = COALESCE(?, expires_at), updated_at = ?
+                SET provider_checkout_ready = 1,
+                    qr_string = CASE WHEN ? = '' THEN qr_string ELSE ? END,
+                    expires_at = COALESCE(?, expires_at), updated_at = ?
               WHERE attempt_id = ? AND status = 'PENDING'`
           )
-            .bind(typeof cgs.expires_at === 'string' ? cgs.expires_at : null, now, id)
+            .bind(qr, qr, typeof cgs.expires_at === 'string' ? cgs.expires_at : null, now, id)
             .run()
         }
         row = await loadAttempt(env.DB, id)
@@ -73,7 +79,9 @@ export async function onRequestGet({ request, env }) {
     amount: row.amount === null ? null : Number(row.amount),
     currency: row.currency,
     provider_checkout_ready: Boolean(row.provider_checkout_ready),
-    checkout_url: row.status === 'PENDING' && row.provider_checkout_ready ? row.checkout_url : null,
+    qr: row.status === 'PENDING' && row.provider_checkout_ready ? row.qr_string || null : null,
+    // Halaman CGS hanya untuk metode tanpa QR (handoff gateway).
+    checkout_url: row.status === 'PENDING' && row.provider_checkout_ready && !row.qr_string ? row.checkout_url : null,
     expires_at: row.expires_at,
     paid_at: row.paid_at
   })

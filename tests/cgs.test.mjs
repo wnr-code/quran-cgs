@@ -165,7 +165,7 @@ test('create: validasi masukan, pembulatan butuh persetujuan, URL checkout wajib
     async () => {
       const r = await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('e') })
       assert.equal(r.status, 502)
-      assert.equal((await r.json()).error, 'invalid_cgs_checkout_url')
+      assert.equal((await r.json()).error, 'checkout_unavailable')
     }
   )
   // Nominal yang dibulatkan oleh penyedia: `amount` final disimpan, `rounding: up` terkirim.
@@ -362,7 +362,7 @@ test('create: respons terbungkus tetap dipakai; galat menyebut detail', async ()
     }
   )
   assert.equal(bad.status, 502)
-  assert.equal(bad.body.error, 'invalid_cgs_checkout_url')
+  assert.equal(bad.body.error, 'checkout_unavailable')
   assert.equal(bad.body.detail, 'trakteer.id')
 
   // Respons cacat menyebut medan yang hilang.
@@ -398,7 +398,7 @@ test('diagnosa /api/cgs/diag: butuh token, tanpa rahasia, sebut galat & metode',
   )
   assert.equal(body.ok, true)
   assert.deepEqual(body.configured, { api_key: true, wh_secret: true, donation_ingest: false, cgs_mode: true })
-  assert.equal(body.last_error.code, 'invalid_cgs_checkout_url')
+  assert.equal(body.last_error.code, 'checkout_unavailable')
   assert.equal(body.last_error.host, 'jahat.example')
   assert.equal(body.methods.http, 200)
   assert.deepEqual(body.methods.body.data[0].id, 'qris')
@@ -498,4 +498,86 @@ test('webhook: nama dari formulir masuk ke donasi hanya saat ingest diaktifkan',
   assert.equal(res.status, 204)
   const row = env.DB._db.prepare("SELECT name, source FROM donations WHERE id = 'cgs:pay_n'").get()
   assert.deepEqual({ ...row }, { name: 'Siti', source: 'cgs' })
+})
+
+const QRIS = '00020101021226670016COM.GOOGLE.PLAY1235802ID5910QURANKU.ID6007JAKARTA6304ABCD'
+const withQr = (over = {}) =>
+  checkout({
+    payment_instructions: { payment_method: 'qris', gateway: 'qris', qr_string: QRIS, checkout_url: null, total_price: 10000, estimated_fee: 0 },
+    checkout_url: 'https://pay.cgs.my.id/checkout/abc123',
+    ...over
+  })
+
+test('create: QR inline dipakai (pembayaran tetap di halaman QuranKu)', async () => {
+  const env = baseEnv()
+  const [res, seen] = await withFetch(
+    async () => jsonResponse(withQr()),
+    async () => (await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('r') })).json()
+  )
+  assert.equal(res.qr, QRIS, 'qr_string diteruskan ke peramban')
+  assert.equal(res.checkout_url, null, 'tanpa QR, halaman CGS hanya dipakai sebagai cadangan')
+  assert.equal(seen.filter((x) => x.url.endsWith('/payments/create')).length, 1)
+  const row = env.DB._db.prepare('SELECT qr_string, checkout_url, provider_checkout_ready FROM cgs_payment_attempts').get()
+  assert.equal(row.qr_string, QRIS)
+  assert.equal(row.provider_checkout_ready, 1)
+
+  // Status publik juga membawa QR agar upaya bisa dilanjutkan setelah aplikasi ditutup.
+  await withFetch(noNetwork, async () => {
+    const s = await (await call(env, `/api/cgs/infaq/status?attempt_id=${res.attempt_id}`)).json()
+    assert.equal(s.qr, QRIS)
+    assert.equal(s.checkout_url, null)
+  })
+
+  // Permintaan ulang dengan kunci sama tidak membuat pembayaran baru dan tetap memberi QR.
+  await withFetch(noNetwork, async () => {
+    const again = await (await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('r') })).json()
+    assert.equal(again.attempt_id, res.attempt_id)
+    assert.equal(again.qr, QRIS)
+  })
+})
+
+test('create: QR saja (tanpa checkout_url CGS) tetap sah; tanpa instruksi apa pun ditolak', async () => {
+  const env = baseEnv()
+  const [onlyQr] = await withFetch(
+    async () => jsonResponse(withQr({ checkout_url: '' })),
+    async () => (await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('s') })).json()
+  )
+  assert.equal(onlyQr.ok, true)
+  assert.equal(onlyQr.qr, QRIS)
+
+  // Tidak ada QR dan checkout_url bukan milik CGS (mis. halaman Trakteer) → instruksi tidak aman.
+  const [bad, seen] = await withFetch(
+    async () => jsonResponse({ ...withQr({ checkout_url: 'https://trakteer.id/lanteraku/tip' }), payment_instructions: { payment_method: 'qris' } }),
+    async () => {
+      const r = await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('t') })
+      return { status: r.status, body: await r.json() }
+    }
+  )
+  assert.equal(bad.status, 502)
+  assert.equal(bad.body.error, 'checkout_unavailable')
+  assert.equal(seen.filter((x) => x.url.includes('trakteer')).length, 0, 'URL provider tidak pernah dipanggil')
+})
+
+test('QR: qr_string divalidasi (kontrol/terlalu panjang ditolak) dan digambar lokal', async () => {
+  const { cleanQrString, paymentInstructions } = await import('../functions/lib/cgs.js')
+  assert.equal(cleanQrString(QRIS), QRIS)
+  assert.equal(cleanQrString('  ' + QRIS + '  '), QRIS)
+  assert.equal(cleanQrString('kedua baris\n000201'), '')
+  assert.equal(cleanQrString('x'.repeat(2100)), '')
+  assert.equal(cleanQrString(12345), '')
+  assert.deepEqual(paymentInstructions({ payment_instructions: { qr_string: QRIS, gateway: 'qris', total_price: 12000 } }), {
+    qr: QRIS,
+    gateway: 'qris',
+    total: 12000
+  })
+
+  const { qrSvg } = await import('../src/components/qr-code.js')
+  const svg = qrSvg(QRIS, { size: 200 })
+  assert.match(svg, /^<svg [^>]*viewBox="0 0 \d+ \d+"/)
+  assert.match(svg, /<path d="M/)
+  assert.match(svg, /fill="#000000"/)
+  assert.equal(qrSvg(''), '')
+  assert.equal(qrSvg('x'.repeat(2100)), '')
+  // Ukuran dibatasi agar tidak merusak tata letak di layar kecil.
+  assert.match(qrSvg(QRIS, { size: 5000 }), /width="400"/)
 })

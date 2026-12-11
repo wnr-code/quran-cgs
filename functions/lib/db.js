@@ -23,7 +23,7 @@ const STATEMENTS = [
       CHECK (status IN ('CREATING', 'PENDING', 'PAID', 'EXPIRED', 'FAILED')),
     provider_checkout_ready INTEGER NOT NULL DEFAULT 0
       CHECK (provider_checkout_ready IN (0, 1)),
-    checkout_url TEXT, message TEXT NOT NULL DEFAULT '', donor_name TEXT NOT NULL DEFAULT '', ip_hash TEXT NOT NULL DEFAULT '',
+    checkout_url TEXT, qr_string TEXT NOT NULL DEFAULT '', message TEXT NOT NULL DEFAULT '', donor_name TEXT NOT NULL DEFAULT '', ip_hash TEXT NOT NULL DEFAULT '',
     created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, expires_at TEXT,
     paid_at INTEGER, paid_event_id TEXT)`,
   `CREATE INDEX IF NOT EXISTS idx_cgs_attempts_status_created ON cgs_payment_attempts(status, created_at)`,
@@ -60,6 +60,12 @@ export async function ensureSchema(db) {
   // Nama donatur (opsional) pada upaya infaq CGS — hanya catatan pengelola, tidak tampil publik.
   try {
     await db.prepare(`ALTER TABLE cgs_payment_attempts ADD COLUMN donor_name TEXT NOT NULL DEFAULT ''`).run()
+  } catch {
+    /* kolom sudah ada / tabel belum dibuat */
+  }
+  // Instruksi QR inline dari CGS (dipakai untuk menampilkan QR di halaman Infaq & melanjutkan upaya).
+  try {
+    await db.prepare(`ALTER TABLE cgs_payment_attempts ADD COLUMN qr_string TEXT NOT NULL DEFAULT ''`).run()
   } catch {
     /* kolom sudah ada / tabel belum dibuat */
   }
