@@ -49,7 +49,7 @@ test('worker: rute /api/* ke handler, selain itu ke aset statis', async () => {
   const call = (path, init) => worker.fetch(new Request('https://quran.cgs.my.id' + path, init), env, ctx)
   // Jalur aplikasi (bersih, tanpa tanda #) dilayani shell yang sama; berkas statis tetap apa adanya.
   assert.equal(await (await call('/')).text(), 'ASET /index.html')
-  for (const route of ['/surah/2/255', '/infaq', '/doa/harian', '/tafsir/2/255']) {
+  for (const route of ['/surah/2/255', '/infaq', '/doa/harian', '/tafsir/2/255', '/laporkan']) {
     const res = await call(route)
     assert.equal(await res.text(), 'ASET /index.html', `${route} memakai shell aplikasi`)
     assert.match(res.headers.get('content-type') || '', /text\/html/, `${route} dikirim sebagai HTML`)

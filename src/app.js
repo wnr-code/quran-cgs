@@ -54,6 +54,7 @@ addRoute('/infaq', () => import('./pages/infaq.js'))
 addRoute('/pengaturan', () => import('./pages/settings.js'))
 addRoute('/tentang', () => import('./pages/about.js'))
 addRoute('/sumber', () => import('./pages/sources.js'))
+addRoute('/laporkan', () => import('./pages/report.js'))
 addRoute('/notifikasi', () => import('./pages/notifications.js'))
 // Pintasan PWA "Lanjutkan membaca"
 addRoute('/lanjut', async () => ({

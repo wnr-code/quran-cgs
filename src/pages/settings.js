@@ -55,6 +55,7 @@ export default function settings(root) {
         <div class="btn-row"><button class="btn" data-export>${icon('download')}Ekspor cadangan</button><button class="btn" data-import>${icon('upload')}Impor cadangan</button></div></section>
       <section class="card"><p class="eyebrow">Lainnya</p>
         <div class="menu-list">
+          <a href="/laporkan">${icon('info')}<span>Laporkan masalah</span>${icon('forward')}</a>
           <a href="/target">${icon('target')}<span>Target & pengingat tilawah</span>${icon('forward')}</a>
           <a href="/offline">${icon('download')}<span>Kelola penyimpanan offline</span>${icon('forward')}</a>
           <a href="/tentang">${icon('info')}<span>Tentang & privasi</span>${icon('forward')}</a>

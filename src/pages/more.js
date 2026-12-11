@@ -41,6 +41,7 @@ const GROUPS = [
     ['/offline', 'download', 'Kelola Offline', 'Unduhan & penyimpanan']
   ]],
   ['Aplikasi', [
+    ['/laporkan', 'info', 'Laporkan masalah', 'Kirim laporan ke tim QuranKu'],
     ['/pengaturan', 'settings', 'Pengaturan', 'Tema, cadangan, pembaruan'],
     ['/tentang', 'info', 'Tentang', 'Fitur, lisensi, privasi'],
     ['/sumber', 'book', 'Sumber Data', 'Asal data & terima kasih']
