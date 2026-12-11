@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fakeD1 } from './helpers.mjs'
+import { submitReport } from '../src/api/report-api.js'
+import { APP } from '../src/config.js'
 import worker from '../worker/index.js'
 
 const APP_KEY = 'app_key_test_only'
@@ -47,6 +49,36 @@ async function withFetch(implementation, fn) {
 
 const relayResponse = (body = { ok: true, issue: { number: 7, url: 'https://github.com/wnr-code/quran-cgs/issues/7' } }, status = 201) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+
+test('report client: calls QuranKu backend without any relay credential', async () => {
+  const originalFetch = globalThis.fetch
+  const locationDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'location')
+  const requests = []
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin: 'https://quran.cgs.my.id' } })
+  globalThis.fetch = async (url, init) => {
+    requests.push({ url: String(url), init, body: JSON.parse(init.body) })
+    return relayResponse()
+  }
+  try {
+    const result = await submitReport({
+      type: 'bug',
+      title: 'Gagal membuka halaman',
+      description: 'Jelaskan langkah masalahnya.',
+      metadata: { route: '/quran' }
+    })
+    assert.equal(result.ok, true)
+    assert.equal(requests[0].url, 'https://quran.cgs.my.id/api/report')
+    assert.equal(requests[0].body.type, 'bug')
+    assert.equal(requests[0].body.platform, 'web')
+    assert.equal(requests[0].body.app_version, APP.version)
+    assert.match(requests[0].body.client_request_key, /^[a-f0-9]{32}$/)
+    assert.ok(!JSON.stringify(requests[0].init.headers).includes('app-key'))
+  } finally {
+    globalThis.fetch = originalFetch
+    if (locationDescriptor) Object.defineProperty(globalThis, 'location', locationDescriptor)
+    else delete globalThis.location
+  }
+})
 
 test('report: proxy server-side to fixed QuranKu app identity without exposing app key', async () => {
   const env = baseEnv()

@@ -38,6 +38,22 @@ opsional. Jenis yang didukung: `bug`, `error`, `crash`, `feature_request`, `secu
 `performance`, dan `other`. Jangan sertakan token, data pribadi, atau isi database
 pengguna dalam laporan.
 
+Kode aplikasi dapat memakai `submitReport` dari `src/api/report-api.js`. Contoh:
+
+```js
+await submitReport({
+  type: 'bug',
+  title: 'Gagal membuka halaman',
+  description: 'Jelaskan langkah yang menyebabkan masalah.',
+  metadata: { route: location.pathname }
+})
+```
+
+Fungsi membuat kunci permintaan unik, mengisi versi/platform, lalu memanggil backend
+QuranKu. Belum ada formulir laporan atau pengiriman crash otomatis di antarmuka; panggil
+fungsi ini dari alur laporan yang diinginkan. Minta persetujuan pengguna sebelum
+mengirim informasi diagnostik.
+
 ## 4. Papan kebaikan
 Ikuti [INFAQ.md](INFAQ.md): isi secret infaq dan daftarkan webhook. Tabel D1 dibuat otomatis. Binding D1 `DB` sudah ada di `wrangler.toml`.
 
