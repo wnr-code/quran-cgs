@@ -1,6 +1,6 @@
 name: Laporan Bug Klien
 description: Laporkan masalah atau kesalahan pada QuranKu
-title: "[BUG] "
+title: "[MASALAH] "
 labels:
   - bug
   - client-report
@@ -26,8 +26,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Versi aplikasi atau nomor build
-      placeholder: Contoh: 1.4.2 atau build 2026-12-11
+      label: Versi aplikasi
+      placeholder: Contoh: 1.4.2 (build 2026-12-11)
     validations:
       required: true
 
