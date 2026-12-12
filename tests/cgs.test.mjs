@@ -619,3 +619,43 @@ test('webhook: rute mudah diperiksa (405/204, alias) dan setiap panggilan tercat
   assert.equal(diag.last_webhook.event, '')
   assert.ok(!JSON.stringify(diag.last_webhook).includes('z-9'), 'challenge tidak disimpan')
 })
+
+test('QR: isi kode sama persis dengan qr_string CGS (didekode ulang)', async () => {
+  const { qrModel } = await import('../src/components/qr-code.js')
+  const jsQR = (await import('jsqr')).default
+  /** Rasterisasi matriks QR menjadi RGBA, lalu dekode ulang seperti aplikasi bank. */
+  const decode = (text, level) => {
+    const model = qrModel(text, level)
+    assert.ok(model, 'QR harus bisa dibuat')
+    const margin = 4
+    const scale = 6
+    const total = model.count + margin * 2
+    const px = total * scale
+    const data = new Uint8ClampedArray(px * px * 4).fill(255)
+    for (let row = 0; row < model.count; row++) {
+      for (let col = 0; col < model.count; col++) {
+        if (!model.isDark(row, col)) continue
+        for (let y = 0; y < scale; y++) {
+          for (let x = 0; x < scale; x++) {
+            const px0 = ((row + margin) * scale + y) * px + (col + margin) * scale + x
+            data[px0 * 4] = 0
+            data[px0 * 4 + 1] = 0
+            data[px0 * 4 + 2] = 0
+          }
+        }
+      }
+    }
+    return jsQR(data, px, px)?.data || ''
+  }
+
+  // Payload contoh dari CGS, termasuk QRIS yang panjang (EMVCo asli bisa >300 karakter).
+  const samples = [
+    '00020101021226670016COM.GOOGLE.PLAY1235802ID5910QURANKU.ID6007JAKARTA6304ABCD',
+    '00020101021126610014COM.GOOGLE.PLAY4240303UMI51440014ID.CO.QRIS.WWW0215ID10200123456780303UMI5204481453033605802ID5910QURANKU.ID6007JAKARTA61051234062070703A0163041A2B'
+  ]
+  for (const text of samples) {
+    for (const level of ['M', 'H']) assert.equal(decode(text, level), text, `level ${level} harus terbaca persis`)
+  }
+  // Level H dipakai di layar (ada logo QRIS di tengah) agar tetap terbaca.
+  assert.ok(qrModel(samples[1], 'H').count > qrModel(samples[1], 'M').count, 'level H lebih rapat modulnya')
+})

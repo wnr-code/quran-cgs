@@ -33,6 +33,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.2",
+    "jsqr": "^1.4.0",
     "opentype.js": "^2.0.0",
     "puppeteer-core": "^25.18.1",
     "quran-json": "^3.1.2",

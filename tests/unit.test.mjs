@@ -899,16 +899,28 @@ test('halaman infaq: tombol Infaq tidak dimatikan & akad tetap bisa dibuka saat 
 test('halaman infaq: QR dirender di halaman sendiri, halaman CGS hanya bila tidak ada QR', () => {
   const page = readFileSync('src/pages/infaq.js', 'utf8')
   // Instruksi bayar utama = QR inline dari CGS, digambar lokal (tanpa permintaan jaringan).
-  assert.match(page, /import \{ qrSvg \} from '\.\.\/components\/qr-code\.js'/)
+  assert.match(page, /import \{ qrPng, qrSvg \} from '\.\.\/components\/qr-code\.js'/)
   assert.match(page, /const cardQr = /)
   assert.match(page, /if \(pending\.qr\) \{/)
-  assert.match(page, /qrSvg\(qr\)/)
+  assert.match(page, /qrSvg\(qr, \{ level: 'H'/)
   // Perpindahan ke halaman CGS hanya terjadi bila tidak ada QR (metode handoff gateway).
   assert.match(page, /data-cgs-open=/)
   assert.match(page, /if \(pending\.checkoutUrl\) \{/)
   assert.doesNotMatch(page, /if \(res\.checkout_url\) return openCheckout/)
   // Tidak ada iframe penyedia di halaman.
   assert.doesNotMatch(page, /<iframe/)
+  // Detail wajib: tombol unduh QRIS tersedia di kartu inline.
+  assert.match(page, /data-qr-download=/)
+  assert.match(page, /qrPng\(qr, \{ size: 1024, level: 'H'/)
+  assert.match(page, /downloadImage\(name, blob, 'image\/png'\)/)
+  // QRIS jadi mode utama (inline); metode lain tetap bisa dibuka, tidak dikunci.
+  assert.match(page, /const qrisMode = qrisAvailable && !showAllMethods/)
+  assert.match(page, /data-methods-more/)
+  // Tema kartu mengikuti QuranKu.
+  assert.match(page, /infaq-pay-badge/)
+  assert.match(page, /infaq-qris-logo/)
+  assert.match(page, /BRIDGE CGS PAY/)
+  assert.match(page, /POWERED BY CGS PAY BRIDGE • QURANKU DIGITAL/)
 })
 
 test('halaman infaq: dinding doa anonim tanpa nama, nominal, podium, atau tab periode', () => {
