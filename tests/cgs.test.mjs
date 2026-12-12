@@ -49,9 +49,9 @@ const noNetwork = async () => {
 }
 
 const sign = (secret, ts, raw) => `sha256=${createHmac('sha256', secret).update(`${ts}.${raw}`).digest('hex')}`
-function webhook(env, payload, { ts = Math.floor(Date.now() / 1000), secret = SECRET, eventId = 'cgs_evt_1', headers = {} } = {}) {
+function webhook(env, payload, { ts = Math.floor(Date.now() / 1000), secret = SECRET, eventId = 'cgs_evt_1', headers = {}, path = '/api/cgs/webhook' } = {}) {
   const raw = JSON.stringify(payload)
-  return call(env, '/api/cgs/webhook', {
+  return call(env, path, {
     method: 'POST',
     body: raw,
     headers: { 'content-type': 'application/json', 'X-CGS-Event-Id': eventId, 'X-CGS-Delivery-Id': 'dlv_1', 'X-CGS-Timestamp': String(ts), 'X-CGS-Signature': sign(secret, ts, raw), ...headers }
@@ -580,4 +580,42 @@ test('QR: qr_string divalidasi (kontrol/terlalu panjang ditolak) dan digambar lo
   assert.equal(qrSvg('x'.repeat(2100)), '')
   // Ukuran dibatasi agar tidak merusak tata letak di layar kecil.
   assert.match(qrSvg(QRIS, { size: 5000 }), /width="400"/)
+})
+
+test('webhook: rute mudah diperiksa (405/204, alias) dan setiap panggilan tercatat', async () => {
+  const env = baseEnv()
+  // Peramban (GET) tidak lagi mendapat 404: rute ini ada, hanya metodenya salah.
+  const probe = await call(env, '/api/cgs/webhook')
+  assert.equal(probe.status, 405)
+  const probeBody = await probe.json()
+  assert.equal(probeBody.endpoint, 'cgs_webhook')
+  assert.equal(probeBody.allow, 'POST')
+  assert.match(probeBody.build, /^cgs-routes-/)
+
+  // HEAD untuk pemeriksaan uptime/rute tanpa membaca body.
+  const head = await call(env, '/api/cgs/webhook', { method: 'HEAD' })
+  assert.equal(head.status, 204)
+  assert.equal(head.headers.get('x-cgs-endpoint'), 'cgs_webhook')
+
+  // Alias yang dipakai contoh dokumentasi CGS tetap menerima callback bertanda tangan.
+  const payload = { id: 'cgs_evt_test_2', event: 'webhook.test', data: { challenge: 'z-9' } }
+  const alias = await webhook(env, payload, { eventId: 'cgs_evt_test_2', path: '/api/webhooks/cgs' })
+  assert.equal(alias.status, 200)
+  assert.equal((await alias.json()).challenge, 'z-9')
+
+  // `webhook.test` yang gagal tanda tangan tetap tercatat sebagai bukti request sampai.
+  await webhook(env, payload, { eventId: 'cgs_evt_test_2', secret: 'salah' })
+  const hit = JSON.parse(env.DB._db.prepare("SELECT v FROM meta WHERE k = 'cgs:last_webhook'").get().v)
+  assert.equal(hit.status, 401)
+  assert.equal(hit.path, '/api/cgs/webhook', 'path permintaan terakhir tercatat')
+  assert.equal(hit.signed, true)
+
+  // Diagnosa menyebut build + bukti callback terakhir (tanpa isi body).
+  const diag = await (await call({ ...env, TRAKTEER_WEBHOOK_TOKEN: 'tok' }, '/api/cgs/diag?token=tok')).json()
+  assert.match(diag.build, /^cgs-routes-/)
+  assert.equal(diag.last_webhook.status, 401)
+  assert.equal(diag.last_webhook.signed, true)
+  // Tanda tangan salah ditolak sebelum body di-parse, jadi jenis event memang belum diketahui.
+  assert.equal(diag.last_webhook.event, '')
+  assert.ok(!JSON.stringify(diag.last_webhook).includes('z-9'), 'challenge tidak disimpan')
 })

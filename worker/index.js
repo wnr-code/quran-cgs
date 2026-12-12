@@ -15,6 +15,7 @@ import { onRequestPost as cgsWebhookPost } from '../functions/api/cgs-webhook.js
 import { onRequestGet as cgsDiagGet } from '../functions/api/cgs-diag.js'
 import { onRequestGet as cgsMethodsGet } from '../functions/api/cgs-methods.js'
 import { onRequestPost as reportPost } from '../functions/api/report.js'
+import { DEPLOY_MARKER } from '../functions/lib/cgs.js'
 
 const json = (obj, status) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } })
 
@@ -77,10 +78,33 @@ const app = {
         }
         // CGS Pay (infaq). Callback diverifikasi dengan HMAC CGS_WH_SECRET; create/status memakai
         // CGS_APP_API_KEY yang hanya ada di sisi Worker.
+        // Callback CGS: POST (utama); PUT/PATCH diterima bila bertanda tangan (beberapa pengirim
+        // memakai keduanya); HEAD/OPTIONS untuk memastikan rute benar-benar ter-deploy.
+        // Alias `/api/webhooks/cgs` mengikuti contoh di dokumentasi CGS.
+        if (p === '/api/cgs/webhook' || p === '/api/cgs/webhooks' || p === '/api/webhooks/cgs') {
+          if (m === 'POST' || m === 'PUT' || m === 'PATCH') return await cgsWebhookPost({ ...base, params: {} })
+          if (m === 'HEAD' || m === 'OPTIONS') {
+            return new Response(null, {
+              status: 204,
+              headers: { 'cache-control': 'no-store', 'x-cgs-endpoint': 'cgs_webhook', 'x-cgs-build': DEPLOY_MARKER }
+            })
+          }
+          // Bukan 404: rute ini ADA, hanya metodenya salah. Memudahkan pemeriksaan dari peramban.
+          return json(
+            {
+              ok: false,
+              error: 'method_not_allowed',
+              endpoint: 'cgs_webhook',
+              allow: 'POST',
+              build: DEPLOY_MARKER,
+              hint: 'Endpoint webhook aktif. CGS mengirim POST bertanda tangan ke alamat ini.'
+            },
+            405
+          )
+        }
         const cgs = {
           'POST /api/cgs/infaq/create': cgsCreatePost,
           'GET /api/cgs/infaq/status': cgsStatusGet,
-          'POST /api/cgs/webhook': cgsWebhookPost,
           'GET /api/cgs/methods': cgsMethodsGet,
           'GET /api/cgs/diag': cgsDiagGet
         }[`${m} ${p}`]

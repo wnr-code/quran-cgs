@@ -3,7 +3,7 @@
 // Verifikasi: tanda tangan HMAC-SHA256 atas `${timestamp}.${body mentah}` dengan CGS_WH_SECRET,
 // dibandingkan waktu-konstan sebelum JSON di-parse. Callback ganda dijawab 204; kegagalan
 // sementara dijawab non-2xx agar CGS mengirim ulang.
-import { cleanText, ensureSchema } from '../lib/db.js'
+import { cleanText, ensureSchema, metaSet } from '../lib/db.js'
 import { CURRENCY, cgsConfigured, decodeJson, equalHex, hmacHex, readRawBody, sha256Hex } from '../lib/cgs.js'
 
 const MAX_SKEW_SECONDS = 300
@@ -14,7 +14,43 @@ const metaValue = (payment, key) => {
   return meta[key] ?? payment?.[key] ?? null
 }
 
-export async function onRequestPost({ request, env }) {
+/**
+ * Catat panggilan terakhir (tanpa isi pesan) supaya `/api/cgs/diag` bisa membedakan
+ * "CGS tidak pernah sampai ke Worker" dari "sampai tapi ditolak".
+ */
+async function recordHit(env, info) {
+  try {
+    if (!env?.DB) return
+    await ensureSchema(env.DB)
+    await metaSet(env.DB, 'cgs:last_webhook', JSON.stringify({ at: Date.now(), ...info }))
+  } catch {
+    /* pencatatan tidak boleh menggagalkan callback */
+  }
+}
+
+export async function onRequestPost(ctx) {
+  const { request, env, waitUntil } = ctx
+  const hit = {}
+  let res
+  try {
+    res = await handle(ctx, hit)
+  } catch {
+    res = replay('server_error', 500)
+  }
+  const info = {
+    status: res.status,
+    method: request.method,
+    path: new URL(request.url).pathname,
+    signed: Boolean(request.headers.get('x-cgs-signature')),
+    event_id: (request.headers.get('x-cgs-event-id') || '').slice(0, 80),
+    event: hit.event || ''
+  }
+  if (typeof waitUntil === 'function') waitUntil(recordHit(env, info))
+  else await recordHit(env, info)
+  return res
+}
+
+async function handle({ request, env }, hit = {}) {
   if (!env?.CGS_WH_SECRET) return replay('not_configured', 503)
 
   let raw
@@ -47,6 +83,7 @@ export async function onRequestPost({ request, env }) {
 
   // Verifikasi dari dasbor CGS ("Tes webhook"): wajib dijawab 200 + challenge apa adanya,
   // dan TIDAK boleh menandai donasi apa pun sebagai lunas.
+  hit.event = typeof payload?.event === 'string' ? payload.event.slice(0, 40) : ''
   if (payload?.event === 'webhook.test') {
     const challenge = typeof payload?.data?.challenge === 'string' ? payload.data.challenge : typeof payload?.challenge === 'string' ? payload.challenge : ''
     return new Response(JSON.stringify({ ok: true, event: 'webhook.test', challenge, message: 'QuranKu menerima tes webhook CGS.' }), {
