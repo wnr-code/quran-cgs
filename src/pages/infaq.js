@@ -9,9 +9,9 @@ import { pageHeader, skeleton } from '../components/page-layout.js'
 import { icon } from '../components/icons.js'
 import { getDonors } from '../api/donors-api.js'
 import { cgsAttemptFromUrl, clearCgsAttemptFromUrl, createCgsInfaq, getCgsInfaqStatus, getCgsMethods, qrOf } from '../api/cgs-infaq-api.js'
-import { qrSvg } from '../components/qr-code.js'
+import { qrPng, qrSvg } from '../components/qr-code.js'
 import { confirmDialog, openSheet } from '../components/modal.js'
-import { $, esc, openExternal, sleep, toast } from '../utils/helpers.js'
+import { $, downloadImage, esc, openExternal, sleep, toast } from '../utils/helpers.js'
 import { formatDateTime } from '../utils/format.js'
 import { Capacitor } from '@capacitor/core'
 
@@ -195,6 +195,9 @@ export default function infaq(root) {
   /** @type {Array<{id:string,label:string,description:string,group:string,min:number|null,max:number|null}>} */
   let methods = []
   let methodId = ''
+  /** QRIS tersedia → mode QRIS inline (metode lain disembunyikan di balik tautan kecil). */
+  let qrisAvailable = false
+  let showAllMethods = false
   /** @type {{id:string, amount:number|null, qr?:string, checkoutUrl?:string, expiresAt?:string|null}|null} upaya bayar yang sedang dipantau */
   let pending = null
   let pollToken = 0
@@ -214,16 +217,22 @@ export default function infaq(root) {
   }
 
   function renderMethods() {
-    const one = methods.length === 1
-    methodsBox.hidden = methods.length === 0
+    // Mode QRIS: hanya QRIS yang tampil (pembayaran inline). Metode lain tetap dapat dipilih
+    // lewat tautan kecil agar daftar CGS tidak "dikunci" ke satu metode.
+    const others = methods.filter((m) => m.id !== 'qris')
+    const qrisMode = qrisAvailable && !showAllMethods
+    const visible = qrisMode ? methods.filter((m) => m.id === 'qris') : methods
+    const one = visible.length === 1
+    methodsBox.hidden = visible.length === 0
     methodsDownEl.hidden = true
     // Satu metode aktif: tampil sebagai keterangan "terdeteksi otomatis", bukan pilihan palsu.
     methodAutoEl.hidden = !one
     methodListEl.classList.toggle('is-single', one)
-    methodListEl.innerHTML = methods
-      .map((m) => {
-        const limits = limitHint(m)
-        return `<label class="infaq-method-item${one ? ' is-single' : ''}">
+    methodListEl.innerHTML =
+      visible
+        .map((m) => {
+          const limits = limitHint(m)
+          return `<label class="infaq-method-item${one ? ' is-single' : ''}">
           ${one ? '' : `<input type="radio" name="infaq-method" value="${esc(m.id)}" data-method${m.id === methodId ? ' checked' : ''} />`}
           <span class="infaq-method-text">
             <b>${esc(methodLabel(m))}${one ? `<span class="infaq-method-check">${icon('check')}</span>` : ''}</b>
@@ -231,8 +240,11 @@ export default function infaq(root) {
             ${limits ? `<small class="infaq-method-limit">${esc(limits)}</small>` : ''}
           </span>
         </label>`
-      })
-      .join('')
+        })
+        .join('') +
+      (qrisMode && others.length
+        ? `<button type="button" class="infaq-method-more" data-methods-more>${icon('info')}Metode lain (${others.length})</button>`
+        : '')
     payBtn.innerHTML = `${icon('heart')}Infaq via ${esc(selectedLabel())}`
     methodNoteEl.hidden = true
   }
@@ -251,6 +263,8 @@ export default function infaq(root) {
   function showMethodsDown(text) {
     methods = []
     methodId = ''
+    qrisAvailable = false
+    showAllMethods = false
     methodsBox.hidden = true
     methodsDownEl.hidden = false
     if (text) methodsDownText.textContent = text
@@ -277,7 +291,14 @@ export default function infaq(root) {
       return
     }
     methodsDownEl.hidden = true
-    if (!methods.some((m) => m.id === methodId)) methodId = methods[0].id
+    qrisAvailable = methods.some((m) => m.id === 'qris')
+    if (qrisAvailable) {
+      // Default QRIS: satu-satunya metode yang bisa dibayar sepenuhnya di halaman ini.
+      methodId = 'qris'
+    } else if (!methods.some((m) => m.id === methodId)) {
+      methodId = methods[0].id
+      showAllMethods = true
+    }
     if (!busy) payBtn.disabled = false
     renderMethods()
   }
@@ -377,29 +398,42 @@ export default function infaq(root) {
   }
 
   /**
-   * Instruksi bayar QR dirender DI DALAM halaman QuranKu (`qr_string` dari CGS).
-   * Tidak ada perpindahan ke halaman penyedia; status tetap dipantau ke server QuranKu.
+   * Kartu QRIS inline: QR dari `qr_string` CGS digambar di halaman ini, dengan tampilan
+   * mengikuti tema QuranKu (krem–zamrud–emas). Tidak ada perpindahan ke halaman penyedia.
+   * Level koreksi galat H supaya QR tetap terbaca walau ada logo QRIS di tengah.
    */
   const cardQr = ({ id, amount, qr, expiresAt, total }) => {
-    const svg = qrSvg(qr)
+    const svg = qrSvg(qr, { level: 'H', dark: '#0b3d2e', size: 280 })
     if (!svg) return cardPreparing()
-    const label = esc(selectedLabel())
     const fee = Number(total) > 0 && Number(total) !== Number(amount) ? `<p class="infaq-qr-fee">Perkiraan total di penyedia: <b>${rupiah(total)}</b></p>` : ''
-    statusCard(`<p class="eyebrow">${icon('gift')}Selesaikan pembayaran</p>
-      <h3>${rupiah(amount)}</h3>
-      <p class="infaq-qr-method">${esc(pendingLabel())} · CGS Pay</p>
-      <div class="infaq-qr" data-qr>${svg}</div>
-      <p class="infaq-qr-hint">Pindai kode ini dengan aplikasi bank atau e-wallet, lalu periksa status di bawah. Tetap di halaman ini — status diperbarui otomatis setelah penyedia mengonfirmasi.</p>
-      ${fee}
-      <p class="infaq-qr-expiry" data-qr-expiry>${esc(expiryText(expiresAt))}</p>
-      <div class="btn-row">
-        <button type="button" class="btn sm" data-cgs-check="${esc(id)}">${icon('refresh')}Periksa status</button>
-        <button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Batal</button>
-      </div>
-      <details class="infaq-qr-more"><summary>Tidak bisa memindai?</summary>
-        <p>Simpan tangkapan layar kode ini lalu pindai dari aplikasi bank/e-wallet di perangkat lain. Nominal sudah terisi otomatis, jadi jangan mengubahnya.</p>
-        <p class="infaq-qr-code">${esc(qr)}</p>
-      </details>`)
+    statusCard(
+      `<div class="infaq-pay-theme">
+        <span class="infaq-pay-badge">BRIDGE CGS PAY</span>
+        <h3 class="infaq-pay-title">Infaq &amp; Dukungan Operasional</h3>
+        <p class="infaq-pay-sub">Dukung pengembangan aplikasi QuranKu bebas iklan &amp; fitur dakwah</p>
+        <div class="infaq-qr-frame">
+          <div class="infaq-qr" data-qr>
+            ${svg}
+            <span class="infaq-qris-logo" aria-hidden="true">QRIS</span>
+          </div>
+        </div>
+        <p class="infaq-qr-amount">${rupiah(amount)}</p>
+        <p class="infaq-qr-method">${esc(pendingLabel())} · CGS Pay</p>
+        <button type="button" class="infaq-pay-cta" data-qr-download="${esc(id)}">${icon('download')}Unduh QRIS</button>
+        <div class="infaq-qr-actions">
+          <button type="button" class="btn sm" data-cgs-check="${esc(id)}">${icon('refresh')}Periksa status</button>
+          <button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Batal</button>
+        </div>
+        <p class="infaq-qr-hint">Pindai dengan aplikasi bank atau e-wallet. Tetap di halaman ini — status diperbarui otomatis setelah penyedia mengonfirmasi.</p>
+        ${fee}
+        <p class="infaq-qr-expiry" data-qr-expiry>${esc(expiryText(expiresAt))}</p>
+        <details class="infaq-qr-more"><summary>Tidak bisa memindai?</summary>
+          <p>Ketuk <b>Unduh QRIS</b> lalu buka gambarnya di aplikasi bank/e-wallet. Nominal sudah terisi otomatis, jadi jangan mengubahnya.</p>
+          <p class="infaq-qr-code">${esc(qr)}</p>
+        </details>
+        <footer class="infaq-pay-foot"><span>pay.cgs.my.id</span><small>POWERED BY CGS PAY BRIDGE • QURANKU DIGITAL</small></footer>
+      </div>`
+    )
   }
 
   /** Metode tanpa QR (handoff gateway): satu-satunya kondisi untuk membuka halaman CGS. */
@@ -427,6 +461,29 @@ export default function infaq(root) {
       <p>${text}</p>
       <p>Belum ada dana yang tercatat. Anda dapat mencoba lagi kapan saja.</p>
       <div class="btn-row"><button type="button" class="btn sm" data-cgs-dismiss>Tutup</button></div>`)
+
+  /**
+   * Simpan QRIS sebagai PNG (Galeri di Android, unduhan biasa di peramban).
+   * Gambar hanya berisi kode QR + margin putih agar tetap bisa dipindai aplikasi bank.
+   */
+  async function downloadQris() {
+    const qr = pending?.qr
+    if (!qr) return toast('Instruksi QRIS belum tersedia.')
+    const amount = Number(pending.amount) || 0
+    const name = `qris-quranku-${amount > 0 ? amount : 'infaq'}.png`
+    let blob = null
+    try {
+      blob = await qrPng(qr, { size: 1024, level: 'H', dark: '#0b3d2e' })
+    } catch {}
+    if (!blob) return toast('Gagal membuat gambar QRIS. Coba lagi.')
+    let result = 'failed'
+    try {
+      result = await downloadImage(name, blob, 'image/png')
+    } catch {}
+    if (result === 'saved') toast('QRIS disimpan di Galeri (Pictures/QuranKu).')
+    else if (result === 'downloaded') toast('QRIS diunduh. Buka gambarnya di aplikasi bank/e-wallet.')
+    else toast('Gagal menyimpan QRIS. Coba lagi.')
+  }
 
   function setBusy(on) {
     busy = on
@@ -667,6 +724,15 @@ export default function infaq(root) {
       // Menutup kartu bukan bukti bayar: hentikan pemantauan, status tetap di server.
       clearPending()
       clearStatus()
+      return
+    }
+    if (t.closest('[data-qr-download]')) {
+      void downloadQris()
+      return
+    }
+    if (t.closest('[data-methods-more]')) {
+      showAllMethods = true
+      renderMethods()
       return
     }
     const open = t.closest('[data-cgs-open]')

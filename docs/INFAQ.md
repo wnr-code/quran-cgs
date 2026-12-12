@@ -4,6 +4,21 @@ Infaq adalah donasi sukarela; tidak ada barang, fitur, atau konten yang dijual. 
 sendiri (`/infaq`). Pembayaran diproses **CGS Pay** (`https://pay.cgs.my.id`); dana diterima oleh
 Aep (WNR Code) selaku pengelola QuranKu — CGS Pay hanya memproses pembayaran dan bukan penerima dana.
 
+**Mode QRIS inline (default).** Bila CGS melaporkan `qris` aktif, halaman menampilkan **satu kartu QRIS**
+bergaya QuranKu (krem–zamrud–emas): badge *BRIDGE CGS PAY*, judul, bingkai ganda emas, QR dengan logo
+QRIS di tengah, nominal, metode, tombol **Unduh QRIS**, *Periksa status*, dan *Batal*, plus footer
+`pay.cgs.my.id`. **Tidak ada pengalihan halaman** untuk jalur ini. Metode lain (bila akun CGS punya)
+tetap bisa dibuka lewat tautan kecil *Metode lain (n)* — daftar tidak dikunci ke QRIS.
+
+- **QR harus persis.** `qr_string` dari CGS dipakai apa adanya; tes `QR: isi kode sama persis dengan
+  qr_string CGS` merasterisasi matriks QR dan mendekodenya kembali (jsQR) untuk memastikan isinya sama
+  karakter per karakter, pada level koreksi galat M maupun H.
+- **Unduh QRIS.** Tombol unduh membuat PNG 1024 px **tanpa logo/tulisan di dalam gambar** (hanya QR +
+  margin putih) agar tetap bisa dipindai aplikasi bank; di Android file masuk Galeri
+  (`Pictures/QuranKu`) lewat `downloadImage`, di peramban menjadi unduhan biasa.
+- Logo QRIS di tengah hanya lapisan tampilan (bukan bagian kode); karena itu QR dirender dengan
+  koreksi galat **H** (~30%) sehingga tetap terbaca.
+
 **Pembayaran tetap di halaman QuranKu.** Respons create CGS membawa
 `payment_instructions.qr_string`; Worker menyimpannya (`cgs_payment_attempts.qr_string`) dan halaman
 menggambar QR itu sendiri dengan `qrcode-generator` (di perangkat, tanpa permintaan jaringan). Donatur
