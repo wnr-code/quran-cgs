@@ -137,6 +137,26 @@ Galat yang paling sering muncul:
 | `external_reference_conflict` | `external_reference` sudah dipakai aplikasi lain | Upaya baru memakai rujukan baru; tekan tombol infaq sekali lagi. |
 | `amount_requires_rounding` | Nominal tidak sesuai satuan provider | Dialog pembulatan muncul; setujui untuk memakai nominal akhir. |
 
+### Webhook menjawab 404 (atau "Tes webhook" gagal)
+
+`not_found` berasal dari router Worker: artinya permintaan **tidak cocok dengan rute mana pun**. Urutan
+pemeriksaan (10 detik, tanpa membuka log):
+
+1. Buka `https://quran.cgs.my.id/api/cgs/webhook` di peramban. Harus muncul **JSON 405** berisi
+   `endpoint: "cgs_webhook"`, `allow: "POST"`, dan `build`. Kalau yang muncul `not_found`, berarti domain itu
+   **tidak dilayani build terbaru** (atau Worker lain memegang domain tersebut) — periksa Custom Domain/Route
+   `quran.cgs.my.id` di dashboard Cloudflare dan deploy ulang Worker `quran-cgs`.
+2. Bandingkan `build` dengan `build` pada `https://quran.cgs.my.id/api/cgs/methods` (endpoint publik).
+   Keduanya harus sama dan sesuai commit terakhir.
+3. Jalankan ulang **Tes webhook**, lalu buka `/api/cgs/diag?token=…` → `last_webhook`. Bila `null`, tidak ada
+   permintaan yang mencapai handler (masalah rute/domain/deploy). Bila `{"status":401,"signed":true}`, rute OK
+   tetapi secret salah → periksa `CGS_WH_SECRET` (pakai nilai `whSecret` apa adanya, termasuk prefix).
+4. `405`/`204` pada langkah 1 bukan error: rute ada dan menunggu `POST`. `HEAD` dijawab `204` dengan header
+   `x-cgs-endpoint` dan `x-cgs-build`.
+
+Rute yang diterima: `POST /api/cgs/webhook` (utama), alias `POST /api/webhooks/cgs` dan `POST /api/cgs/webhooks`.
+`PUT`/`PATCH` bertanda tangan juga diproses, sehingga salah metode tidak menjadi 404 yang membingungkan.
+
 ### Rollback ke Trakteer
 
 Hapus secret `CGS_APP_API_KEY` (dan `CGS_DONATION_INGEST`). Konfigurasi yang belum lengkap akan terlihat sebagai

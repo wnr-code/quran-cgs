@@ -5,7 +5,7 @@
 // API key, whSecret, nama, pesan donatur, atau isi callback. Butuh token: CGS_DIAG_TOKEN
 // (disarankan) atau TRAKTEER_WEBHOOK_TOKEN yang sudah ada; tanpa token, jawabannya 404.
 import { ensureSchema, json, metaGet } from '../lib/db.js'
-import { CGS_BASE, CHECKOUT_HOSTS, cgsConfigured } from '../lib/cgs.js'
+import { CGS_BASE, CHECKOUT_HOSTS, cgsConfigured, DEPLOY_MARKER } from '../lib/cgs.js'
 
 const notFound = () => new Response(JSON.stringify({ ok: false, error: 'not_found' }), { status: 404, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
 
@@ -49,6 +49,8 @@ export async function onRequestGet({ request, env }) {
       cgs_mode: cgsConfigured(env)
     },
     last_error: null,
+    last_webhook: null,
+    build: DEPLOY_MARKER,
     methods: null,
     recent: []
   }
@@ -56,6 +58,13 @@ export async function onRequestGet({ request, env }) {
   try {
     const row = await metaGet(env.DB, 'cgs:last_error')
     if (row) out.last_error = JSON.parse(row.v)
+  } catch {}
+
+  // Bukti terakhir bahwa callback CGS benar-benar sampai ke Worker ini.
+  // null = belum pernah ada permintaan yang mencapai handler webhook.
+  try {
+    const row = await metaGet(env.DB, 'cgs:last_webhook')
+    if (row) out.last_webhook = JSON.parse(row.v)
   } catch {}
 
   // Daftar metode yang benar-benar aktif di aplikasi QuranKu menurut CGS (sumber kebenaran).

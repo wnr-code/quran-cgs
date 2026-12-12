@@ -38,6 +38,10 @@ Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari
   `checkout_url` CGS ditolak `502 checkout_unavailable`.
 - **Kolom nama:** opsional (maks 60), disimpan di `cgs_payment_attempts.donor_name` sebagai catatan pengelola dan
   menjadi bagian `description` CGS; Papan Kebaikan tetap anonim dan nama tidak dikembalikan ke peramban.
+- **Diagnosa rute webhook:** `GET /api/cgs/webhook` menjawab 405 berisi `endpoint`/`allow`/`build` (bukan 404),
+  `HEAD` menjawab 204 dengan header `x-cgs-endpoint`, alias `/api/webhooks/cgs` diterima, dan setiap panggilan
+  webhook tercatat di `meta` sebagai `cgs:last_webhook` (status, path, signed, event) yang tampil di
+  `/api/cgs/diag`. `build` juga muncul di `/api/cgs/methods` untuk membandingkan versi deploy.
 - **Tes webhook dari dasbor CGS:** `event: "webhook.test"` dijawab 200 `{event, challenge, message}` tanpa menyentuh
   donasi; `event.id` body wajib sama dengan `X-CGS-Event-Id`; event lain dijawab 400.
 - **Pengamanan double-count selama transisi:** selama `CGS_APP_API_KEY` terpasang, `POST /api/trakteer-webhook`
