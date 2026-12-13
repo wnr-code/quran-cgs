@@ -32,8 +32,9 @@ Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari
   unduhan identik dengan tampilan. Tanpa pengalihan halaman. Daftar metode **tidak** terbuka di halaman:
   formulir menampilkan satu baris ringkas (metode terpilih + **Ubah**) dan popup dari bawah berisi daftar
   resmi CGS Pay. **Semua instruksi pembayaran** (menunggu, halaman CGS untuk virtual account, menyiapkan,
-  lunas, berakhir) juga tampil sebagai lembar bawah lewat `payStatusSheet` — tidak ada kartu status
-  bertumpuk di halaman; akad dan konfirmasi memakai lembar yang sama. Isi QR diverifikasi ulang dengan jsQR
+  lunas, berakhir) juga tampil sebagai lembar bawah lewat `payStatusSheet`. Tidak ada kartu status di
+  halaman sama sekali: bila popup ditutup saat pembayaran belum selesai, tombol bayar menjadi
+  **Lanjutkan pembayaran** dan membuka lagi popup tersebut. Akad dan konfirmasi memakai lembar yang sama. Isi QR diverifikasi ulang dengan jsQR
   (level M & H) dan jumlah modulnya dicocokkan dengan `qr_string`.
 - **QR dibayar di halaman QuranKu:** `payment_instructions.qr_string` disimpan di D1 (`qr_string`) dan digambar
   di halaman dengan `qrcode-generator`; status tetap dari `/api/cgs/infaq/status`. Halaman CGS hanya dibuka
@@ -49,8 +50,9 @@ Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari
   unduhan identik dengan tampilan. Tanpa pengalihan halaman. Daftar metode **tidak** terbuka di halaman:
   formulir menampilkan satu baris ringkas (metode terpilih + **Ubah**) dan popup dari bawah berisi daftar
   resmi CGS Pay. **Semua instruksi pembayaran** (menunggu, halaman CGS untuk virtual account, menyiapkan,
-  lunas, berakhir) juga tampil sebagai lembar bawah lewat `payStatusSheet` — tidak ada kartu status
-  bertumpuk di halaman; akad dan konfirmasi memakai lembar yang sama. Isi QR diverifikasi ulang dengan jsQR
+  lunas, berakhir) juga tampil sebagai lembar bawah lewat `payStatusSheet`. Tidak ada kartu status di
+  halaman sama sekali: bila popup ditutup saat pembayaran belum selesai, tombol bayar menjadi
+  **Lanjutkan pembayaran** dan membuka lagi popup tersebut. Akad dan konfirmasi memakai lembar yang sama. Isi QR diverifikasi ulang dengan jsQR
   (level M & H) dan jumlah modulnya dicocokkan dengan `qr_string`.
 - **QR dibayar di halaman QuranKu:** `payment_instructions.qr_string` disimpan di D1 (`qr_string`) dan digambar
   di halaman dengan `qrcode-generator`; status tetap dari `/api/cgs/infaq/status`. Halaman CGS hanya dibuka

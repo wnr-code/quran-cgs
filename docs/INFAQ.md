@@ -31,8 +31,8 @@ tidak dikunci ke QRIS.
 **Instruksi pembayaran selalu berupa popup.** Semua langkah tampil sebagai lembar dari bawah yang sama
 dengan kartu QRIS — *Menunggu pembayaran*, *Lanjutkan pembayaran* (metode virtual account/transfer yang
 membutuhkan halaman CGS), *Menyiapkan pembayaran*, *Infaq diterima*, dan *Pembayaran tidak selesai*.
-Tidak ada kartu status yang menumpuk di halaman; setelah popup ditutup, muncul kartu ringkas
-*Pembayaran belum selesai* dengan tombol melanjutkan.
+Tidak ada kartu status di halaman sama sekali: setelah popup ditutup, tombol bayar berubah menjadi
+**Lanjutkan pembayaran** dan menekannya membuka lagi popup yang sama (QRIS, halaman CGS, atau menunggu).
 
 **Pembayaran tetap di halaman QuranKu.** Respons create CGS membawa
 `payment_instructions.qr_string`; Worker menyimpannya (`cgs_payment_attempts.qr_string`) dan halaman
