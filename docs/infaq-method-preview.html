@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pratinjau pemilih metode infaq — QuranKu</title>
+<link rel="stylesheet" href="../src/styles/tokens.css" />
+<link rel="stylesheet" href="../src/styles/main.css" />
+<style>
+  body { max-width: 430px; margin: 0 auto; padding: 16px 16px 40px; background: var(--bg); }
+  h1 { font-size: 1.15rem; margin: 0 0 4px; }
+  .lead { margin: 0 0 14px; font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
+  .demo-label { margin: 22px 0 8px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--muted); }
+  .demo-sheet { border-radius: 26px; border: 1px solid var(--border); background: var(--surface);
+    box-shadow: 0 14px 34px rgba(11, 61, 46, 0.16); overflow: hidden; }
+  .demo-sheet .sheet-head { padding: 12px 18px; }
+  .demo-sheet .sheet-body { padding: 14px 16px 18px; }
+  .demo-sheet .sheet-grip { margin: 10px auto 4px; }
+</style></head>
+<body>
+  <h1>Pemilih metode pembayaran</h1>
+  <p class="lead">Daftar metode tidak lagi terbuka di halaman. Formulir hanya menampilkan satu baris ringkas; menekan
+    <b>Ubah</b> membuka lembar dari bawah (gaya Android) yang sama dengan kartu QRIS.</p>
+
+  <p class="demo-label">1 · Formulir infaq (ringkas)</p>
+  <section class="card infaq-form-card">
+    <form class="infaq-form">
+      <p class="infaq-section-label">Nominal infaq</p>
+      <div class="infaq-amounts">
+        <button type="button" class="infaq-amount" aria-pressed="false">Rp10.000</button>
+        <button type="button" class="infaq-amount" aria-pressed="true">Rp25.000</button>
+        <button type="button" class="infaq-amount" aria-pressed="false">Rp50.000</button>
+        <button type="button" class="infaq-amount" aria-pressed="false">Rp100.000</button>
+      </div>
+      <label class="infaq-field">Nominal lain (Rp)
+        <input type="number" value="25000" />
+      </label>
+      <div class="infaq-method">
+        <p class="infaq-section-label">Metode pembayaran</p>
+        <button type="button" class="infaq-picker">
+          <span class="infaq-picker-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6h17M3.5 10.5h17M3.5 15h17M9 19.5h11.5"/></svg>
+          </span>
+          <span class="infaq-picker-text">
+            <b>QRIS</b>
+            <small>Siapkan app yang mendukung scan QRIS</small>
+          </span>
+          <span class="infaq-picker-act">Ubah
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4.5 7.5 7.5L9 19.5"/></svg>
+          </span>
+        </button>
+      </div>
+      <button type="button" class="btn btn-primary btn-block infaq-pay">Infaq Rp25.000 · QRIS</button>
+    </form>
+  </section>
+
+  <p class="demo-label">2 · Popup dari bawah</p>
+  <div class="demo-sheet">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <header class="sheet-head"><h2>Pilih metode pembayaran</h2></header>
+    <div class="sheet-body">
+      <div class="method-sheet">
+        <p class="method-sheet-hint">Daftar resmi dari CGS Pay. QRIS dipindai tanpa meninggalkan aplikasi; metode lain membuka halaman pembayaran penyedia.</p>
+        <div class="method-sheet-list">
+          <button type="button" class="method-opt" aria-checked="true">
+            <span class="method-opt-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>
+            <span class="method-opt-text"><b>QRIS <span class="method-opt-tag">Di aplikasi</span></b><small>Siapkan app yang mendukung scan QRIS</small><small>Rp1.500 – Rp10.000.000</small></span>
+          </button>
+          <button type="button" class="method-opt" aria-checked="false">
+            <span class="method-opt-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>
+            <span class="method-opt-text"><b>GoPay</b><small>Siapkan app Gopay atau Scanner QRIS</small></span>
+          </button>
+          <button type="button" class="method-opt" aria-checked="false">
+            <span class="method-opt-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>
+            <span class="method-opt-text"><b>Transfer Bank</b><small>Virtual Account dari Bank Online</small><small>Minimal Rp10.000</small></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:14px">Sumber: <code>src/pages/infaq.js</code> (<code>openMethodSheet</code>) dan <code>src/styles/main.css</code> (<code>.infaq-picker</code>, <code>.method-opt</code>).</p>
+</body></html>

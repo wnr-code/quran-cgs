@@ -136,6 +136,7 @@ export default function infaq(root) {
     </section>
     <section class="card infaq-form-card">
       <form class="infaq-form" data-infaq-form novalidate>
+        <p class="infaq-section-label">Nominal infaq</p>
         <div class="infaq-amounts" role="group" aria-label="Pilih nominal infaq">
           ${INFAQ_PRESETS.map((n) => `<button type="button" class="infaq-amount" data-amount="${n}" aria-pressed="false">${rupiah(n)}</button>`).join('')}
         </div>
@@ -151,8 +152,15 @@ export default function infaq(root) {
           <small>Tampil di Papan Kebaikan tanpa nama &amp; nominal. Mohon tidak menulis data pribadi.</small>
         </label>
         <div class="infaq-method" data-methods hidden>
-          <p class="infaq-method-label">Metode pembayaran <span class="infaq-method-auto" data-method-auto hidden>terdeteksi otomatis</span></p>
-          <div class="infaq-method-list" data-method-list role="radiogroup" aria-label="Metode pembayaran"></div>
+          <p class="infaq-section-label">Metode pembayaran</p>
+          <button type="button" class="infaq-picker" data-method-open aria-haspopup="dialog">
+            <span class="infaq-picker-ic" aria-hidden="true">${icon('flow')}</span>
+            <span class="infaq-picker-text">
+              <b data-method-name>Metode pembayaran</b>
+              <small data-method-sub>Daftar resmi CGS Pay</small>
+            </span>
+            <span class="infaq-picker-act">Ubah${icon('forward')}</span>
+          </button>
           <p class="infaq-method-note" data-method-note hidden></p>
         </div>
         <div class="infaq-methods-down" data-methods-down hidden>
@@ -186,9 +194,9 @@ export default function infaq(root) {
   const nameInput = $('[data-name-input]', root)
   const payBtn = $('[data-infaq-pay]', root)
   const methodsBox = $('[data-methods]', root)
-  const methodListEl = $('[data-method-list]', root)
   const methodNoteEl = $('[data-method-note]', root)
-  const methodAutoEl = $('[data-method-auto]', root)
+  const methodNameEl = $('[data-method-name]', root)
+  const methodSubEl = $('[data-method-sub]', root)
   const methodsDownEl = $('[data-methods-down]', root)
   const methodsDownText = $('[data-methods-down-text]', root)
   let alive = true
@@ -197,9 +205,8 @@ export default function infaq(root) {
   /** @type {Array<{id:string,label:string,description:string,group:string,min:number|null,max:number|null}>} */
   let methods = []
   let methodId = ''
-  /** QRIS tersedia → mode QRIS inline (metode lain disembunyikan di balik tautan kecil). */
+  /** QRIS tersedia → QRIS jadi pilihan awal; metode lain tetap ada di popup pilih metode. */
   let qrisAvailable = false
-  let showAllMethods = false
   /** @type {{id:string, amount:number|null, qr?:string, checkoutUrl?:string, expiresAt?:string|null}|null} upaya bayar yang sedang dipantau */
   let pending = null
   let pollToken = 0
@@ -218,37 +225,64 @@ export default function infaq(root) {
     return found ? methodLabel(found) : selectedLabel()
   }
 
+  /** Ringkasan metode terpilih — daftar lengkap ada di popup, bukan terbuka di halaman. */
   function renderMethods() {
-    // Mode QRIS: hanya QRIS yang tampil (pembayaran inline). Metode lain tetap dapat dipilih
-    // lewat tautan kecil agar daftar CGS tidak "dikunci" ke satu metode.
-    const others = methods.filter((m) => m.id !== 'qris')
-    const qrisMode = qrisAvailable && !showAllMethods
-    const visible = qrisMode ? methods.filter((m) => m.id === 'qris') : methods
-    const one = visible.length === 1
-    methodsBox.hidden = visible.length === 0
+    const current = currentMethod()
+    methodsBox.hidden = methods.length === 0
     methodsDownEl.hidden = true
-    // Satu metode aktif: tampil sebagai keterangan "terdeteksi otomatis", bukan pilihan palsu.
-    methodAutoEl.hidden = !one
-    methodListEl.classList.toggle('is-single', one)
-    methodListEl.innerHTML =
-      visible
-        .map((m) => {
-          const limits = limitHint(m)
-          return `<label class="infaq-method-item${one ? ' is-single' : ''}">
-          ${one ? '' : `<input type="radio" name="infaq-method" value="${esc(m.id)}" data-method${m.id === methodId ? ' checked' : ''} />`}
-          <span class="infaq-method-text">
-            <b>${esc(methodLabel(m))}${one ? `<span class="infaq-method-check">${icon('check')}</span>` : ''}</b>
-            ${m.description ? `<small>${esc(m.description)}</small>` : ''}
-            ${limits ? `<small class="infaq-method-limit">${esc(limits)}</small>` : ''}
-          </span>
-        </label>`
-        })
-        .join('') +
-      (qrisMode && others.length
-        ? `<button type="button" class="infaq-method-more" data-methods-more>${icon('info')}Metode lain (${others.length})</button>`
-        : '')
-    payBtn.innerHTML = `${icon('heart')}Infaq via ${esc(selectedLabel())}`
+    methodNameEl.textContent = selectedLabel() || 'Metode pembayaran'
+    methodSubEl.textContent = current?.description || limitHint(current) || 'Daftar resmi CGS Pay'
     methodNoteEl.hidden = true
+    updatePayLabel()
+  }
+
+  /** Label tombol bayar mengikuti nominal dan metode yang benar-benar dipilih. */
+  function updatePayLabel() {
+    const amount = currentAmount()
+    const label = methods.length ? selectedLabel() : ''
+    payBtn.innerHTML = `${icon('heart')}Infaq${amount > 0 ? ` ${esc(rupiah(amount))}` : ''}${label ? ` · ${esc(label)}` : ''}`
+  }
+
+  // ---------- Popup pilih metode (lembar dari bawah, sama seperti kartu QRIS) ----------
+  /** @type {{close:Function}|null} */
+  let methodSheet = null
+  function openMethodSheet() {
+    if (!methods.length) return toast('Daftar metode belum tersedia. Coba lagi sebentar lagi.')
+    if (methodSheet) return
+    const list = methods
+      .map((m) => {
+        const on = m.id === methodId
+        const limits = limitHint(m)
+        return `<button type="button" class="method-opt" data-pick="${esc(m.id)}" role="radio" aria-checked="${on ? 'true' : 'false'}">
+          <span class="method-opt-radio" aria-hidden="true">${icon('check')}</span>
+          <span class="method-opt-text">
+            <b>${esc(methodLabel(m))}${m.id === 'qris' ? '<span class="method-opt-tag">Di aplikasi</span>' : ''}</b>
+            ${m.description ? `<small>${esc(m.description)}</small>` : ''}
+            ${limits ? `<small>${esc(limits)}</small>` : ''}
+          </span>
+        </button>`
+      })
+      .join('')
+    methodSheet = openSheet({
+      title: 'Pilih metode pembayaran',
+      content: `<div class="method-sheet">
+        <p class="method-sheet-hint">Daftar resmi dari CGS Pay. QRIS dipindai tanpa meninggalkan aplikasi; metode lain membuka halaman pembayaran penyedia.</p>
+        <div class="method-sheet-list" role="radiogroup" aria-label="Metode pembayaran">${list}</div>
+      </div>`,
+      onOpen(body, close) {
+        for (const el of body.querySelectorAll('[data-pick]')) {
+          el.onclick = () => {
+            const next = el.dataset.pick
+            if (methods.some((m) => m.id === next)) methodId = next
+            renderMethods()
+            close()
+          }
+        }
+      },
+      onClose() {
+        methodSheet = null
+      }
+    })
   }
 
   /** Keterangan batas nominal metode (dipakai di kartu pilihan). */
@@ -266,7 +300,6 @@ export default function infaq(root) {
     methods = []
     methodId = ''
     qrisAvailable = false
-    showAllMethods = false
     methodsBox.hidden = true
     methodsDownEl.hidden = false
     if (text) methodsDownText.textContent = text
@@ -294,13 +327,9 @@ export default function infaq(root) {
     }
     methodsDownEl.hidden = true
     qrisAvailable = methods.some((m) => m.id === 'qris')
-    if (qrisAvailable) {
-      // Default QRIS: satu-satunya metode yang bisa dibayar sepenuhnya di halaman ini.
-      methodId = 'qris'
-    } else if (!methods.some((m) => m.id === methodId)) {
-      methodId = methods[0].id
-      showAllMethods = true
-    }
+    // QRIS jadi pilihan awal (bisa dibayar penuh di aplikasi); metode lain tetap tersedia di popup.
+    if (qrisAvailable) methodId = 'qris'
+    else if (!methods.some((m) => m.id === methodId)) methodId = methods[0].id
     if (!busy) payBtn.disabled = false
     renderMethods()
   }
@@ -314,7 +343,10 @@ export default function infaq(root) {
     const picked = page.querySelector('[data-amount][aria-pressed="true"]')
     return Math.round(Number(typed !== '' ? typed : picked ? picked.dataset.amount : 0))
   }
-  amountInput.addEventListener('input', () => markPreset(amountInput.value))
+  amountInput.addEventListener('input', () => {
+    markPreset(amountInput.value)
+    updatePayLabel()
+  })
 
   // ---------- Akad & persetujuan ----------
   function renderAkadStatus() {
@@ -762,14 +794,10 @@ export default function infaq(root) {
     if (preset) {
       amountInput.value = preset.dataset.amount
       markPreset(preset.dataset.amount)
+      updatePayLabel()
       return
     }
-    const picked = t.closest('[data-method]')
-    if (picked) {
-      methodId = picked.value
-      payBtn.innerHTML = `${icon('heart')}Infaq via ${esc(selectedLabel())}`
-      return
-    }
+    if (t.closest('[data-method-open]')) return openMethodSheet()
     if (t.closest('[data-akad-open]')) return openAkad()
     if (t.closest('[data-akad-reset]')) {
       setAkadConsent(false)
@@ -789,11 +817,6 @@ export default function infaq(root) {
     }
     if (t.closest('[data-qr-open]')) {
       void openPaySheet()
-      return
-    }
-    if (t.closest('[data-methods-more]')) {
-      showAllMethods = true
-      renderMethods()
       return
     }
     const open = t.closest('[data-cgs-open]')
