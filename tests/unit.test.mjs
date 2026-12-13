@@ -1001,14 +1001,49 @@ test('halaman infaq: dinding doa anonim tanpa nama, nominal, podium, atau tab pe
   const rm = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce) {\n  .infaq-page .doa-item'))
   assert.ok(rm.startsWith('@media'), 'aturan reduced-motion untuk dinding doa ada')
   assert.match(rm.slice(0, 220), /\.infaq-page \.doa-item\.is-new \{\s*animation: none;/)
-  // Tidak memakai marquee/auto-scroll: teks doa tidak boleh bergerak terus-menerus.
-  assert.doesNotMatch(css, /doaMarquee|doaFloat|marquee/)
+  // Papan doa bergulir pelan dari bawah ke atas dan berhenti hanya bila diketuk (permintaan pemilik aplikasi).
+  assert.match(page, /data-marquee/)
+  assert.match(page, /data-track/)
+  assert.match(css, /@keyframes doa-scroll \{/)
+  assert.match(css, /animation: doa-scroll var\(--doa-dur/)
+  assert.match(css, /\.infaq-page \.doa-marquee\.is-paused \.doa-track \{\s*animation-play-state: paused;/)
+  // Dua salinan konten supaya -50% menyambung tanpa lompatan; salinan disembunyikan saat gerak dikurangi.
+  assert.match(page, /doa-dup/)
+  assert.match(css, /\.infaq-page \.doa-dup \{\s*display: none;/)
+  // Jeda dikendalikan kelas CSS, bukan timer/JS berulang.
   assert.doesNotMatch(page, /setInterval/)
-  // Blok dinding doa tidak boleh memakai animasi berulang (hanya sekali jalan per render).
-  const block = css.slice(css.indexOf('.infaq-page .doa-list {'), css.indexOf('.infaq-empty {'))
-  assert.ok(block.length > 200)
-  assert.doesNotMatch(block, /infinite|animation-play-state|auto/)
-  assert.match(block, /animation: doa-in 0\.5s ease both/)
+  assert.match(page, /is-paused/)
+  // Gerak dikurangi: gulir berhenti dan salinan duplikat disembunyikan.
+  const rmBlock = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce) {\n  .infaq-page .doa-item'))
+  assert.ok(rmBlock.startsWith('@media'), 'aturan reduced-motion untuk dinding doa ada')
+  assert.match(rmBlock.slice(0, 500), /\.infaq-page \.doa-track \{\s*animation: none;/)
+  assert.match(rmBlock.slice(0, 500), /\.infaq-page \.doa-item\.is-new \{\s*animation: none;/)
+  // Gulir hanya untuk 3 doa atau lebih; di bawah itu daftar statis (tanpa animasi berulang).
+  assert.match(page, /data\.doa\.length >= 3/)
+})
+
+test('infaq: berganti metode meninggalkan upaya lama (APK: QR metode lama muncul lagi)', () => {
+  const page = readFileSync('src/pages/infaq.js', 'utf8')
+  const css = readFileSync('src/styles/main.css', 'utf8')
+  // Upaya hanya dilanjutkan bila niatnya sama: nominal awal + metode.
+  assert.match(page, /if \(pending && matchesPending\(amount, methodId\)\) \{/)
+  assert.match(page, /function matchesPending\(amount, method\) \{/)
+  assert.match(page, /Number\(pending\.requested \|\| pending\.amount\)/)
+  assert.match(page, /requested: Number\(amount\) \|\| Number\(res\.amount\) \|\| 0,/)
+  // Memilih metode lain di popup langsung menutup upaya berjalan (bukan hanya mengganti label).
+  assert.match(page, /const changed = methods\.some\(\(m\) => m\.id === next\) && next !== methodId/)
+  assert.match(page, /if \(changed && pending && pending\.method !== methodId\) abandonPending\(\)/)
+  // Tombol Infaq dengan niat berbeda juga meninggalkan upaya lama sebelum membuat yang baru.
+  assert.match(page, /if \(pending\) abandonPending\(\)/)
+  // Peringatan di popup pilih metode + tombol batal di popup instruksi.
+  assert.match(page, /method-sheet-warn/)
+  assert.match(page, /data-cancel>Batalkan pembayaran/)
+  assert.match(page, /data-ps-cancel>Batalkan pembayaran/)
+  assert.match(css, /\.pay-cancel \{/)
+  // Label "Lanjutkan pembayaran" tidak menempel saat formulir sudah menunjuk metode lain.
+  assert.match(page, /function sameIntentAsForm\(\) \{/)
+  // Halaman bisa disegarkan sendiri tanpa menghapus data aplikasi.
+  assert.match(page, /data-reload aria-label="Muat ulang papan kebaikan"/)
 })
 
 test('akad infaq: penerima jelas, qabul dinyatakan, tanpa klaim imbalan, nafkah wajib diutamakan', () => {

@@ -59,6 +59,17 @@ Hasil yang diharapkan ditulis sebagai ✅/❌ di kolom terakhir.
 | 21 | Di Custom Tab, tekan **kembali** sistem (bukan ✕) sampai keluar | Aplikasi tetap terbuka di halaman `/infaq` | |
 | 22 | Matikan internet setelah popup QR terbuka, lalu tekan **Periksa status** | Pesan "tidak ada koneksi", bukan status lunas palsu | |
 
+## 6. Regresi laporan pemakaian APK
+
+| # | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| 23 | Buat QRIS, tutup popup, lalu **Batalkan pembayaran & pilih metode lain** | Popup tertutup, tombol kembali "Infaq Rp… · <metode>"; tidak perlu hapus data aplikasi | |
+| 24 | Buat QRIS, lalu tekan **Ubah** → pilih **BNI/BRIVA** | Popup peringatan "masih ada pembayaran berjalan" tampil; setelah memilih, label metode berubah dan tombol bukan lagi "Lanjutkan pembayaran" | |
+| 25 | Tekan tombol infaq setelah langkah 24 | Pembayaran **baru** memakai BNI/BRIVA (bukan QR QRIS lama) | |
+| 26 | Ulangi terbalik: mulai dari BRIVA, lalu ganti ke QRIS | QRIS baru muncul; tidak ada halaman BRIVA lama | |
+| 27 | Ketuk papan doa yang bergulir | Gulir berhenti; ketuk lagi → lanjut dari posisi yang sama. Coba juga Tab lalu Enter/Spasi | |
+| 28 | Tekan ikon panah di kepala kartu "Mutiara Doa & Ucapan" | Papan dimuat ulang tanpa menghapus data aplikasi | |
+
 ## Bila ada yang gagal
 
 Laporkan: nomor langkah, ponsel + versic Android + versi Chrome, `build` dari langkah 0, dan tangkapan layar.
