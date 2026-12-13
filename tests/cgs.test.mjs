@@ -330,12 +330,13 @@ test('create: pembatas laju per IP, tanpa menyimpan alamat IP mentah', async () 
         })
       ),
     async () => {
-      for (let i = 0; i < 7; i++) statuses.push((await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: `key-${i}`.padEnd(16, 'x') })).status)
+      for (let i = 0; i < 13; i++) statuses.push((await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: `key-${i}`.padEnd(16, 'x') })).status)
     }
   )
-  assert.deepEqual(statuses, [201, 201, 201, 201, 201, 201, 429])
+  // 12 upaya per IP per 10 menit (CGNAT: banyak pengguna sah berbagi satu IP).
+  assert.deepEqual(statuses, [201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 429])
   const rows = env.DB._db.prepare('SELECT ip_hash FROM cgs_payment_attempts').all()
-  assert.equal(rows.length, 6, 'permintaan yang ditolak tidak membuat baris')
+  assert.equal(rows.length, 12, 'permintaan yang ditolak tidak membuat baris')
   assert.match(rows[0].ip_hash, /^[a-f0-9]{24}$/)
   assert.ok(!JSON.stringify(rows).includes('1.2.3.4'), 'alamat IP mentah tidak disimpan')
   // IP lain punya kuota sendiri.

@@ -6,7 +6,7 @@ import { cleanText, ensureSchema, json } from '../lib/db.js'
 import { CGS_BASE, CURRENCY, MAX_IDR, RETURN_URL, cgsConfigured, fetchMethods, isCgsCheckoutUrl, isTerminalFailure, normalizeCreateResponse, readJsonBody, recordCgsError, sha256Hex } from '../lib/cgs.js'
 
 // Pembatas penyalahgunaan: satu IP tidak boleh membanjiri pembuatan pembayaran.
-const PER_IP = 6 // upaya per IP per 10 menit
+const PER_IP = 12 // upaya per IP per 10 menit (jaringan operator/CGNAT berbagi satu IP)
 const GLOBAL = 120 // upaya per jam, seluruh pengguna
 const PER_IP_WINDOW = 10 * 60 * 1000
 const GLOBAL_WINDOW = 60 * 60 * 1000
