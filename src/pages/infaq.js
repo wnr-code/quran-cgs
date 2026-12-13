@@ -9,7 +9,7 @@ import { pageHeader, skeleton } from '../components/page-layout.js'
 import { icon } from '../components/icons.js'
 import { getDonors } from '../api/donors-api.js'
 import { cgsAttemptFromUrl, clearCgsAttemptFromUrl, createCgsInfaq, getCgsInfaqStatus, getCgsMethods, qrOf } from '../api/cgs-infaq-api.js'
-import { qrPng, qrSvg } from '../components/qr-code.js'
+import { qrisCardAssets, qrisCardPng, qrisCardSvg } from '../components/qris-card.js'
 import { confirmDialog, openSheet } from '../components/modal.js'
 import { $, downloadImage, esc, openExternal, sleep, toast } from '../utils/helpers.js'
 import { formatDateTime } from '../utils/format.js'
@@ -130,9 +130,11 @@ const writePending = (v) => {
 
 export default function infaq(root) {
   root.innerHTML = `<div class="page infaq-page">${pageHeader('Infaq Pengembang')}
-    <section class="card infaq-hero ornament">${icon('heart', 'infaq-ic')}
-      <h2>Dukung Pengembangan QuranKu</h2>
-      <p class="np-sub">QuranKu tetap gratis, lengkap, dan tanpa iklan, baik Anda berinfaq maupun tidak. Tidak ada pelacak iklan atau analitik. Tentukan nominal dan pesan Anda di bawah; pembayaran diproses CGS Pay di halaman aman penyedia.</p>
+    <section class="infaq-hero ornament" aria-labelledby="infaq-title">${icon('heart', 'infaq-ic')}
+      <h2 id="infaq-title">Dukung Pengembangan QuranKu</h2>
+      <p class="np-sub">Gratis, lengkap, tanpa iklan dan tanpa pelacak. Tentukan nominal serta doa Anda — pembayaran QRIS diproses CGS Pay.</p>
+    </section>
+    <section class="card infaq-form-card">
       <form class="infaq-form" data-infaq-form novalidate>
         <div class="infaq-amounts" role="group" aria-label="Pilih nominal infaq">
           ${INFAQ_PRESETS.map((n) => `<button type="button" class="infaq-amount" data-amount="${n}" aria-pressed="false">${rupiah(n)}</button>`).join('')}
@@ -163,7 +165,7 @@ export default function infaq(root) {
         </div>
         <button type="submit" class="btn btn-primary btn-block infaq-pay" data-infaq-pay>${icon('heart')}Infaq</button>
       </form>
-      <button type="button" class="akad-link" data-akad-open>${icon('info')}Baca akad & tujuan infaq</button>
+      <button type="button" class="akad-link" data-akad-open>${icon('info')}Baca akad &amp; tujuan infaq</button>
       <p class="akad-status" data-akad-status hidden></p>
     </section>
     <div data-cgs-status></div>
@@ -397,44 +399,83 @@ export default function infaq(root) {
     return hh > 0 ? `Berlaku sekitar ${hh} jam ${mm} menit.` : `Berlaku sekitar ${mm} menit.`
   }
 
-  /**
-   * Kartu QRIS inline: QR dari `qr_string` CGS digambar di halaman ini, dengan tampilan
-   * mengikuti tema QuranKu (krem–zamrud–emas). Tidak ada perpindahan ke halaman penyedia.
-   * Level koreksi galat H supaya QR tetap terbaca walau ada logo QRIS di tengah.
-   */
-  const cardQr = ({ id, amount, qr, expiresAt, total }) => {
-    const svg = qrSvg(qr, { level: 'H', dark: '#0b3d2e', size: 280 })
-    if (!svg) return cardPreparing()
-    const fee = Number(total) > 0 && Number(total) !== Number(amount) ? `<p class="infaq-qr-fee">Perkiraan total di penyedia: <b>${rupiah(total)}</b></p>` : ''
-    statusCard(
-      `<div class="infaq-pay-theme">
-        <span class="infaq-pay-badge">BRIDGE CGS PAY</span>
-        <h3 class="infaq-pay-title">Infaq &amp; Dukungan Operasional</h3>
-        <p class="infaq-pay-sub">Dukung pengembangan aplikasi QuranKu bebas iklan &amp; fitur dakwah</p>
-        <div class="infaq-qr-frame">
-          <div class="infaq-qr" data-qr>
-            ${svg}
-            <span class="infaq-qris-logo" aria-hidden="true">QRIS</span>
-          </div>
-        </div>
-        <p class="infaq-qr-amount">${rupiah(amount)}</p>
-        <p class="infaq-qr-method">${esc(pendingLabel())} · CGS Pay</p>
-        <button type="button" class="infaq-pay-cta" data-qr-download="${esc(id)}">${icon('download')}Unduh QRIS</button>
-        <div class="infaq-qr-actions">
-          <button type="button" class="btn sm" data-cgs-check="${esc(id)}">${icon('refresh')}Periksa status</button>
-          <button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Batal</button>
-        </div>
-        <p class="infaq-qr-hint">Pindai dengan aplikasi bank atau e-wallet. Tetap di halaman ini — status diperbarui otomatis setelah penyedia mengonfirmasi.</p>
-        ${fee}
-        <p class="infaq-qr-expiry" data-qr-expiry>${esc(expiryText(expiresAt))}</p>
-        <details class="infaq-qr-more"><summary>Tidak bisa memindai?</summary>
-          <p>Ketuk <b>Unduh QRIS</b> lalu buka gambarnya di aplikasi bank/e-wallet. Nominal sudah terisi otomatis, jadi jangan mengubahnya.</p>
-          <p class="infaq-qr-code">${esc(qr)}</p>
-        </details>
-        <footer class="infaq-pay-foot"><span>pay.cgs.my.id</span><small>POWERED BY CGS PAY BRIDGE • QURANKU DIGITAL</small></footer>
-      </div>`
-    )
+  // ---------- Lembar pembayaran QRIS (popup dari bawah) ----------
+  /** @type {{close:Function, el:HTMLElement}|null} */
+  let paySheet = null
+  /** true saat popup ditutup karena pembayaran selesai/kedaluwarsa, bukan oleh pengguna. */
+  let quietClose = false
+
+  /** SVG kartu QRIS (tampilan aplikasi) — sumber yang sama dengan hasil unduhan. */
+  async function buildQrisCard({ forDownload = false } = {}) {
+    if (!pending?.qr) return ''
+    const assets = await qrisCardAssets()
+    return qrisCardSvg({
+      qr: pending.qr,
+      amount: Number(pending.amount) || 0,
+      method: pendingLabel(),
+      expiresAt: pending.expiresAt,
+      includeCta: true,
+      logo: assets.qris,
+      icon: assets.icon
+    })
   }
+
+  /**
+   * Tampilkan pembayaran QRIS sebagai popup dari bawah (gaya Android).
+   * Pembayaran tetap di aplikasi: QR dari CGS dirender lokal, status dipantau ke server sendiri.
+   */
+  async function openPaySheet() {
+    if (paySheet || !pending?.qr) return
+    const svg = await buildQrisCard()
+    if (!alive) return
+    if (!svg) return cardPreparing()
+    paySheet = openSheet({
+      title: 'Pembayaran QRIS',
+      wide: true,
+      content: `<div class="qr-sheet">
+        <div class="qr-sheet-card" data-qr-card>${svg}</div>
+        <button type="button" class="infaq-pay-cta" data-qr-download>${icon('download')}Unduh QRIS</button>
+        <div class="qr-sheet-actions">
+          <button type="button" class="btn sm" data-cgs-check>${icon('refresh')}Periksa status</button>
+          <button type="button" class="btn sm" data-close>${icon('close')}Tutup</button>
+        </div>
+        <p class="qr-sheet-hint">Pindai dengan aplikasi bank atau e-wallet. Status diperbarui otomatis — jangan menutup aplikasi bank sebelum pembayaran selesai.</p>
+        <p class="qr-sheet-expiry" data-qr-expiry>${esc(expiryText(pending.expiresAt))}</p>
+        <p class="qr-sheet-foot">pay.cgs.my.id · POWERED BY CGS PAY BRIDGE</p>
+      </div>`,
+      onOpen(body, close) {
+        body.querySelector('[data-qr-download]').onclick = (e) => void downloadQris(e.currentTarget)
+        body.querySelector('[data-cgs-check]').onclick = () => {
+          if (!pending) return
+          void pollAttempt(pending.id, { interval: 900, total: 30_000 })
+        }
+        body.querySelector('[data-close]').onclick = () => close()
+      },
+      onClose() {
+        paySheet = null
+        // Upaya tetap hidup: tampilkan kartu ringkas untuk melanjutkan (kecuali sudah berakhir).
+        if (!quietClose && pending?.qr) showResumeCard()
+      }
+    })
+  }
+
+  function closePaySheet() {
+    if (!paySheet) return
+    const handle = paySheet
+    paySheet = null
+    handle.close()
+  }
+
+  /** Kartu ringkas setelah popup ditutup: pembayaran belum selesai, bisa dibuka lagi. */
+  const showResumeCard = () =>
+    statusCard(`<p class="eyebrow">${icon('info')}Pembayaran belum selesai</p>
+      <h3>${pending?.amount ? rupiah(pending.amount) : 'QRIS'}</h3>
+      <p>Instruksi QRIS masih berlaku. Buka lagi untuk memindai atau mengunduh kodenya.</p>
+      <div class="btn-row">
+        <button type="button" class="btn sm btn-primary" data-qr-open>${icon('gift')}Buka QRIS</button>
+        <button type="button" class="btn sm" data-cgs-check="${esc(pending?.id || '')}">${icon('refresh')}Periksa status</button>
+        <button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Batal</button>
+      </div>`)
 
   /** Metode tanpa QR (handoff gateway): satu-satunya kondisi untuk membuka halaman CGS. */
   const cardPayPage = ({ id, amount, url }) =>
@@ -463,23 +504,35 @@ export default function infaq(root) {
       <div class="btn-row"><button type="button" class="btn sm" data-cgs-dismiss>Tutup</button></div>`)
 
   /**
-   * Simpan QRIS sebagai PNG (Galeri di Android, unduhan biasa di peramban).
-   * Gambar hanya berisi kode QR + margin putih agar tetap bisa dipindai aplikasi bank.
+   * Simpan kartu QRIS sebagai PNG (Galeri di Android, unduhan biasa di peramban).
+   * Isinya sama persis dengan kartu di layar + pita "SCAN UNTUK INFAQ / BAYAR".
    */
-  async function downloadQris() {
-    const qr = pending?.qr
-    if (!qr) return toast('Instruksi QRIS belum tersedia.')
+  async function downloadQris(btn = null) {
+    if (!pending?.qr) return toast('Instruksi QRIS belum tersedia.')
     const amount = Number(pending.amount) || 0
     const name = `qris-quranku-${amount > 0 ? amount : 'infaq'}.png`
+    if (btn) btn.disabled = true
     let blob = null
     try {
-      blob = await qrPng(qr, { size: 1024, level: 'H', dark: '#0b3d2e' })
+      const assets = await qrisCardAssets()
+      blob = await qrisCardPng({
+        qr: pending.qr,
+        amount,
+        method: pendingLabel(),
+        expiresAt: pending.expiresAt,
+        includeCta: true,
+        logo: assets.qris,
+        icon: assets.icon
+      })
     } catch {}
-    if (!blob) return toast('Gagal membuat gambar QRIS. Coba lagi.')
     let result = 'failed'
-    try {
-      result = await downloadImage(name, blob, 'image/png')
-    } catch {}
+    if (blob) {
+      try {
+        result = await downloadImage(name, blob, 'image/png')
+      } catch {}
+    }
+    if (btn) btn.disabled = false
+    if (!blob) return toast('Gagal membuat gambar QRIS. Coba lagi.')
     if (result === 'saved') toast('QRIS disimpan di Galeri (Pictures/QuranKu).')
     else if (result === 'downloaded') toast('QRIS diunduh. Buka gambarnya di aplikasi bank/e-wallet.')
     else toast('Gagal menyimpan QRIS. Coba lagi.')
@@ -580,9 +633,9 @@ export default function infaq(root) {
         return
       }
     }
-    // Instruksi utama: QR ditampilkan di halaman ini. Halaman CGS hanya bila tidak ada QR.
+    // Instruksi utama: QRIS tampil sebagai popup dari bawah. Halaman CGS hanya bila tidak ada QR.
     if (pending.qr) {
-      cardQr(pending)
+      void openPaySheet()
       await pollAttempt(pending.id, { interval: 4000, total: 10 * 60 * 1000 })
       return
     }
@@ -596,7 +649,11 @@ export default function infaq(root) {
   }
 
   function clearPending() {
+    // Tutup popup tanpa memunculkan kartu "belum selesai" (pembayaran sudah berakhir).
     pending = null
+    quietClose = true
+    closePaySheet()
+    quietClose = false
     pollToken++
     writePending(null)
   }
@@ -649,7 +706,7 @@ export default function infaq(root) {
           // Instruksi QR menyusul setelah 202: tampilkan tanpa meninggalkan halaman.
           pending = { ...pending, id, qr, expiresAt: s.expires_at || pending?.expiresAt || null }
           writePending({ ...pending, at: Date.now() })
-          cardQr(pending)
+          void openPaySheet()
         } else if (!opened && !qr && s.checkout_url) {
           // Metode tanpa QR: tawarkan halaman pembayaran CGS, jangan memindahkan pengguna paksa.
           opened = true
@@ -727,7 +784,11 @@ export default function infaq(root) {
       return
     }
     if (t.closest('[data-qr-download]')) {
-      void downloadQris()
+      void downloadQris(t.closest('[data-qr-download]'))
+      return
+    }
+    if (t.closest('[data-qr-open]')) {
+      void openPaySheet()
       return
     }
     if (t.closest('[data-methods-more]')) {
@@ -790,8 +851,8 @@ export default function infaq(root) {
       checkoutUrl: same && typeof saved.checkoutUrl === 'string' ? saved.checkoutUrl : '',
       expiresAt: same && typeof saved.expiresAt === 'string' ? saved.expiresAt : null
     }
-    // Upaya yang belum selesai ditampilkan sebagai instruksi (QR) lagi, bukan halaman penyedia.
-    if (pending.qr) cardQr(pending)
+    // Upaya yang belum selesai: kartu ringkas dengan tombol membuka QRIS lagi.
+    if (pending.qr) showResumeCard()
     else if (pending.checkoutUrl) cardPayPage({ id: resume, amount: pending.amount, url: pending.checkoutUrl })
     else cardWaiting(resume)
     void pollAttempt(resume, { interval: 2500, total: 10 * 60 * 1000 })

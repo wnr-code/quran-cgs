@@ -20,15 +20,17 @@ Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari
 - **Sumber kebenaran lunas:** hanya `POST /api/cgs/webhook` (`payment.paid`) yang tanda tangannya
   (`X-CGS-Signature = HMAC-SHA256(whSecret, timestamp + "." + body mentah)`) terverifikasi, dengan pencocokan
   `payment_id`/`order_id`/`external_reference`/`amount`/`currency` ke D1.
-- **Teruji lokal (`npm test`, 156 lulus):** validasi nominal dan kunci idempotensi, permintaan ulang tidak membuat
+- **Teruji lokal (`npm test`, 168 lulus):** validasi nominal dan kunci idempotensi, permintaan ulang tidak membuat
   pembayaran baru, `idempotency_conflict` 409, penolakan `checkout_url` di luar `https://pay.cgs.my.id/checkout/`,
   `202` saat QRIS belum siap, pembatas 6 upaya/IP/10 menit, tanda tangan salah/kedaluwarsa 401, event bukan `payment.paid` 422, nominal tidak cocok
   409, kiriman ulang 204 tanpa baris ganda, dan status publik tanpa pesan/nama/rahasia. Data uji memakai SQLite
   (mesin yang sama dengan D1).
-- **Kartu QRIS inline bertema QuranKu:** mode QRIS (badge CGS, bingkai emas, logo QRIS, nominal, tombol
-  **Unduh QRIS** 1024 px tanpa logo di dalam gambar, footer `pay.cgs.my.id`), tanpa pengalihan halaman;
-  metode lain via tautan *Metode lain (n)*. Isi QR diverifikasi ulang dengan jsQR (level M & H) agar sama
-  persis dengan `qr_string`.
+- **Kartu QRIS QuranKu dalam popup dari bawah:** templat penuh 1080×1620 (`src/components/qris-card.js`)
+  — header ikon + *QuranKu* + pil *AI-Quran Digital*, badge *BRIDGE CGS PAY*, bingkai ganda emas–zamrud,
+  logo QRIS di tengah, nominal, ajakan *SCAN UNTUK INFAQ / BAYAR*, footer `pay.cgs.my.id`, latar ornamen
+  bintang delapan. Tombol **Unduh QRIS** merasterisasi templat yang sama (PNG 2160×3240) sehingga hasil
+  unduhan identik dengan tampilan. Tanpa pengalihan halaman; metode lain via tautan *Metode lain (n)*.
+  Isi QR diverifikasi ulang dengan jsQR (level M & H) dan jumlah modulnya dicocokkan dengan `qr_string`.
 - **QR dibayar di halaman QuranKu:** `payment_instructions.qr_string` disimpan di D1 (`qr_string`) dan digambar
   di halaman dengan `qrcode-generator`; status tetap dari `/api/cgs/infaq/status`. Halaman CGS hanya dibuka
   lewat tombol bila metode tidak menghasilkan QR (CGS melarang iframe). Create tanpa QR **dan** tanpa
@@ -36,10 +38,12 @@ Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari
 - **Metode tidak dikunci ke QRIS:** `GET /api/cgs/methods` meneruskan `GET https://pay.cgs.my.id/api/v1/payment-methods`
   (cache 5 menit di tabel `meta`); halaman memilih metode dari daftar itu dan mengirim `payment_method`. Bila daftar
   tidak terbaca, tombol infaq dinonaktifkan dengan pesan “metode belum tersedia” — tidak ada ID tebakan.
-- **Kartu QRIS inline bertema QuranKu:** mode QRIS (badge CGS, bingkai emas, logo QRIS, nominal, tombol
-  **Unduh QRIS** 1024 px tanpa logo di dalam gambar, footer `pay.cgs.my.id`), tanpa pengalihan halaman;
-  metode lain via tautan *Metode lain (n)*. Isi QR diverifikasi ulang dengan jsQR (level M & H) agar sama
-  persis dengan `qr_string`.
+- **Kartu QRIS QuranKu dalam popup dari bawah:** templat penuh 1080×1620 (`src/components/qris-card.js`)
+  — header ikon + *QuranKu* + pil *AI-Quran Digital*, badge *BRIDGE CGS PAY*, bingkai ganda emas–zamrud,
+  logo QRIS di tengah, nominal, ajakan *SCAN UNTUK INFAQ / BAYAR*, footer `pay.cgs.my.id`, latar ornamen
+  bintang delapan. Tombol **Unduh QRIS** merasterisasi templat yang sama (PNG 2160×3240) sehingga hasil
+  unduhan identik dengan tampilan. Tanpa pengalihan halaman; metode lain via tautan *Metode lain (n)*.
+  Isi QR diverifikasi ulang dengan jsQR (level M & H) dan jumlah modulnya dicocokkan dengan `qr_string`.
 - **QR dibayar di halaman QuranKu:** `payment_instructions.qr_string` disimpan di D1 (`qr_string`) dan digambar
   di halaman dengan `qrcode-generator`; status tetap dari `/api/cgs/infaq/status`. Halaman CGS hanya dibuka
   lewat tombol bila metode tidak menghasilkan QR (CGS melarang iframe). Create tanpa QR **dan** tanpa

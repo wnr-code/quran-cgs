@@ -10,6 +10,7 @@ export function openSheet({ title = '', content = '', onOpen, onClose, wide = fa
   wrap.innerHTML = `
     <div class="sheet-backdrop" data-close></div>
     <section class="sheet ${wide ? 'sheet-wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="sheet-grip" aria-hidden="true"></div>
       <header class="sheet-head">
         <h2>${esc(title)}</h2>
         <button class="icon-btn" data-close aria-label="Tutup">${icon('close')}</button>

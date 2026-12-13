@@ -582,6 +582,26 @@ test('QR: qr_string divalidasi (kontrol/terlalu panjang ditolak) dan digambar lo
   assert.match(qrSvg(QRIS, { size: 5000 }), /width="400"/)
 })
 
+test('kartu QRIS: memakai QR qr_string yang sama (level H) dan templat lengkap', async () => {
+  const { qrisCardSvg } = await import('../src/components/qris-card.js')
+  const { qrModel } = await import('../src/components/qr-code.js')
+  const svg = qrisCardSvg({ qr: QRIS, amount: 12000, method: 'QRIS', logo: 'data:image/png;base64,AAA', icon: '' })
+  assert.match(svg, /^<svg [^>]*viewBox="0 0 1080 1620"/)
+  // Modul QR di kartu = modul dari qr_string yang sama (level H, ada logo QRIS di tengah).
+  const model = qrModel(QRIS, 'H')
+  let dark = 0
+  for (let r = 0; r < model.count; r++) for (let c = 0; c < model.count; c++) if (model.isDark(r, c)) dark++
+  const qrPath = /<path d="([^"]*)" fill="#0b3d2e"\/>/.exec(svg)?.[1] || ''
+  assert.equal((qrPath.match(/z/g) || []).length, dark, 'jumlah modul gelap harus sama dengan qr_string')
+  // Templat: header, badge, logo QRIS (data URI), nominal, CTA, footer.
+  for (const part of ['QuranKu', 'AI-Quran Digital', 'BRIDGE CGS PAY', 'Rp12.000', 'SCAN UNTUK INFAQ / BAYAR', 'pay.cgs.my.id', 'POWERED BY CGS PAY BRIDGE']) {
+    assert.ok(svg.includes(part), `kartu harus memuat ${part}`)
+  }
+  assert.match(svg, /<image href="data:image\/png;base64,AAA"/)
+  // Tanpa QR yang sah tidak ada kartu (jangan pernah menggambar QR kosong).
+  assert.equal(qrisCardSvg({ qr: '' }), '')
+})
+
 test('webhook: rute mudah diperiksa (405/204, alias) dan setiap panggilan tercatat', async () => {
   const env = baseEnv()
   // Peramban (GET) tidak lagi mendapat 404: rute ini ada, hanya metodenya salah.
