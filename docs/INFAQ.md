@@ -28,6 +28,12 @@ tidak dikunci ke QRIS.
 - **Unduh QRIS.** Di Android file masuk Galeri (`Pictures/QuranKu`) lewat `downloadImage`, di peramban
   menjadi unduhan biasa; nama berkas `qris-quranku-<nominal>.png`.
 
+**Instruksi pembayaran selalu berupa popup.** Semua langkah tampil sebagai lembar dari bawah yang sama
+dengan kartu QRIS — *Menunggu pembayaran*, *Lanjutkan pembayaran* (metode virtual account/transfer yang
+membutuhkan halaman CGS), *Menyiapkan pembayaran*, *Infaq diterima*, dan *Pembayaran tidak selesai*.
+Tidak ada kartu status yang menumpuk di halaman; setelah popup ditutup, muncul kartu ringkas
+*Pembayaran belum selesai* dengan tombol melanjutkan.
+
 **Pembayaran tetap di halaman QuranKu.** Respons create CGS membawa
 `payment_instructions.qr_string`; Worker menyimpannya (`cgs_payment_attempts.qr_string`) dan halaman
 menggambar QR itu sendiri dengan `qrcode-generator` (di perangkat, tanpa permintaan jaringan). Donatur
