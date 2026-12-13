@@ -3588,102 +3588,7 @@ body.has-player {
   grid-column: 1 / -1;
   justify-self: start;
 }
-/* ---------- Kartu QRIS inline (tema QuranKu: krem, zamrud, emas) ---------- */
-.infaq-pay-theme {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  text-align: center;
-  padding: 6px 2px 2px;
-  background:
-    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--gold) 10%, transparent) 0%, transparent 60%),
-    transparent;
-}
-.infaq-pay-badge {
-  display: inline-block;
-  padding: 4px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--gold);
-  background: var(--forest, #0b3d2e);
-  color: #f7f3e8;
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-}
-.infaq-pay-title {
-  margin: 0;
-  font-size: 1.32rem;
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--text);
-}
-.infaq-pay-sub {
-  margin: 0;
-  max-width: 30ch;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-/* Bingkai ganda seperti kartu QRIS cetak: garis emas luar, garis zamrud dalam. */
-.infaq-qr-frame {
-  width: 100%;
-  max-width: 340px;
-  margin-top: 4px;
-  padding: 10px;
-  border-radius: 28px;
-  border: 2px solid var(--gold);
-  background: color-mix(in srgb, var(--ivory, #f7f3e8) 70%, var(--surface));
-  box-shadow: 0 10px 26px rgba(11, 61, 46, 0.1);
-}
-.infaq-qr {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 10px;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--emerald, #0f6b4f) 35%, transparent);
-  /* Panel QR selalu putih: kontras modul harus tetap tinggi di tema gelap sekalipun. */
-  background: #ffffff;
-}
-.infaq-qr .qr-svg {
-  width: 100%;
-  max-width: 268px;
-  height: auto;
-  display: block;
-}
-/* Logo QRIS di tengah. Level koreksi galat QR dibuat H agar tetap terbaca. */
-.infaq-qris-logo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid color-mix(in srgb, var(--emerald, #0f6b4f) 18%, transparent);
-  box-shadow: 0 2px 8px rgba(11, 61, 46, 0.16);
-  color: #1657c9;
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  pointer-events: none;
-}
-.infaq-qr-amount {
-  margin: 2px 0 0;
-  font-size: 1.5rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-.infaq-qr-method {
-  margin: 0;
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--accent-ink, var(--gold));
-}
+/* ---------- Ajakan unduh QRIS di dalam popup (kartu digambar sebagai SVG) ---------- */
 .infaq-pay-cta {
   display: flex;
   align-items: center;
@@ -3691,7 +3596,7 @@ body.has-player {
   gap: 10px;
   width: 100%;
   max-width: 340px;
-  margin-top: 4px;
+  margin-top: 2px;
   padding: 14px 18px;
   border-radius: 999px;
   border: 2px solid var(--gold);
@@ -3704,6 +3609,7 @@ body.has-player {
   text-transform: uppercase;
   cursor: pointer;
   box-shadow: 0 8px 20px rgba(11, 61, 46, 0.22);
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 .infaq-pay-cta svg {
   width: 18px;
@@ -3712,64 +3618,11 @@ body.has-player {
 .infaq-pay-cta:active {
   transform: translateY(1px);
 }
-.infaq-qr-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+.infaq-pay-cta[disabled] {
+  opacity: 0.6;
+  cursor: default;
 }
-.infaq-qr-hint,
-.infaq-qr-expiry,
-.infaq-qr-fee {
-  margin: 0;
-  font-size: 0.76rem;
-  color: var(--muted);
-}
-.infaq-qr-hint {
-  max-width: 34ch;
-}
-.infaq-qr-expiry {
-  font-variant-numeric: tabular-nums;
-}
-.infaq-qr-more {
-  width: 100%;
-  font-size: 0.76rem;
-  color: var(--muted);
-  text-align: left;
-}
-.infaq-qr-more summary {
-  cursor: pointer;
-  font-weight: 600;
-  text-align: center;
-}
-.infaq-qr-code {
-  margin: 6px 0 0;
-  padding: 8px;
-  border-radius: 10px;
-  background: var(--surface-2);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.66rem;
-  line-height: 1.35;
-  word-break: break-all;
-  user-select: all;
-}
-.infaq-pay-foot {
-  width: 100%;
-  margin-top: 6px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  display: grid;
-  gap: 2px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--text);
-}
-.infaq-pay-foot small {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-}
+
 /* Tautan kecil untuk membuka metode lain saat QRIS dipakai sebagai mode utama. */
 .infaq-method-more {
   justify-self: start;
