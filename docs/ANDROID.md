@@ -150,6 +150,16 @@ Jangan commit keystore atau password. Contoh konfigurasi ada di `android/keystor
 
 Agar tidak perlu memilih JKS secara manual setiap rilis, simpan upload keystore yang sudah terdaftar dan nilainya sebagai GitHub Actions Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Workflow memakai key tersebut untuk menandatangani APK/AAB release dan mengunggah AAB bertanda tangan sebagai artefak `quranku-play-store-aab-signed`. Tanpa seluruh secret, build release dilewati dan hanya APK debug yang tersedia (tidak ada AAB unsigned). Simpan juga salinan terenkripsi keystore secara aman; jangan bagikan password atau isi keystore di chat/repository.
 
+## Checkout Infaq (CGS) di APK
+
+Halaman Infak memakai UI bersama; yang berbeda hanya cara membuka halaman pembayaran CGS. Tombol
+**Buka halaman pembayaran** memanggil `Browser.open` sehingga checkout muncul sebagai **Chrome Custom Tab** di
+atas aplikasi — WebView QuranKu tidak berpindah ke `pay.cgs.my.id`, dan CGS tidak pernah dibingkai `iframe`.
+Bila Custom Tab gagal dibuka, muncul lembar berisi tautan yang bisa diketuk. Setelah pembayaran, CGS kembali ke
+`https://quran.cgs.my.id/infaq?cgs_attempt=<id>` (App Link `/infaq`) dan aplikasi hanya **memeriksa status** ke
+server; lunas tetap hanya dari callback bertanda tangan. Di peramban/PWA/TWA tautan dibuka sebagai tab baru
+dengan alasan yang sama. Uji perangkat: [`docs/UJI-INFAQ-ANDROID.md`](UJI-INFAQ-ANDROID.md).
+
 ## API dan CORS Android
 
 Di Capacitor, origin aplikasi adalah `https://localhost`. Pemanggilan same-app `/api/*` diarahkan dari WebView ke origin resmi QuranKu, sedangkan aset `/data/*` dan resource lokal tetap dibaca dari bundle. Worker hanya menambahkan header CORS untuk origin yang terdaftar secara eksplisit, termasuk `https://localhost`; bukan wildcard. PWA dan origin resmi tetap menggunakan jalur yang sama seperti sebelumnya. Perubahan URL API Android harus mempertahankan allowlist sempit ini.

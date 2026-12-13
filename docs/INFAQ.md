@@ -95,7 +95,7 @@ Papan Kebaikan tetap menampilkan doa tanpa nama; nama donatur tidak pernah dikem
 | `POST /api/cgs/webhook` | CGS → Worker | callback `payment.paid`, HMAC `X-CGS-Signature` |
 
 `checkout_url` hanya diterima bila `origin === https://pay.cgs.my.id` dan `pathname` diawali `/checkout/`. Nominal
-maksimum 10.000.000. Pembuatan pembayaran dibatasi **6 upaya per IP per 10 menit** dan **120 per jam** (sidik jari IP
+maksimum 10.000.000. Pembuatan pembayaran dibatasi **12 upaya per IP per 10 menit** (percobaan ulang dengan kunci idempotensi yang sama tidak dihitung) dan **120 per jam** (sidik jari IP
 disimpan, alamat IP mentah tidak); lebih dari itu dijawab `429 rate_limited`. Pembulatan (`rounding: "up"`) hanya dikirim setelah pengguna menyetujui, dan nominal akhir
 ditampilkan sebelum halaman pembayaran dibuka.
 
@@ -122,12 +122,16 @@ Cloudflare → Worker `quran-cgs` → Settings → Variables and Secrets (jenis 
 |---|---|---|
 | `CGS_APP_API_KEY` | ya | API key aplikasi CGS (`cgs_live_…`) |
 | `CGS_WH_SECRET` | ya | Webhook secret CGS (`cgs_whsec_…`) |
-| `CGS_DONATION_INGEST` | opsional | `on` untuk juga menyalin donasi CGS ke Papan Kebaikan (baca peringatan di bawah) |
+| `CGS_DONATION_INGEST` | var (`wrangler.toml`) | `on` = donasi CGS ikut dicatat ke Papan Kebaikan (aktif sejak keputusan 2026-11; lihat "Transisi") |
 
 ```bash
 npx wrangler secret put CGS_APP_API_KEY
 npx wrangler secret put CGS_WH_SECRET
 ```
+
+`CGS_DONATION_INGEST` **bukan** rahasia, jadi nilainya ada di `wrangler.toml` (`[vars]`) dan ikut ter-deploy.
+Bila di dasbor Cloudflare pernah dibuat **secret** dengan nama yang sama, hapus secret itu lebih dulu — Cloudflare
+menolak dua binding bernama sama. Setelah deploy, `/api/cgs/diag` harus menampilkan `donation_ingest: true`.
 
 Lalu:
 
@@ -144,10 +148,18 @@ webhook/Public API Trakteer dengan ID berbeda. Selama `CGS_APP_API_KEY` terpasan
 
 - `POST /api/trakteer-webhook` dijawab `{ ok: true, skipped: "cgs_mode" }` tanpa menulis donasi;
 - cron `syncSupports` (Public API Trakteer) tidak dijalankan;
-- callback CGS **tidak** menyalin donasi ke tabel `donations` kecuali `CGS_DONATION_INGEST=on`.
+- callback CGS menyalin donasi ke tabel `donations` selama `CGS_DONATION_INGEST=on` — **aktif** di
+  `wrangler.toml` sejak keputusan 2026-11, jadi Papan Kebaikan hidup dari CGS.
 
-Akibatnya Papan Kebaikan berhenti bertambah selama transisi. Bila papan ingin hidup dari CGS saja, set
-`CGS_DONATION_INGEST=on` **dan** pastikan dua pengaman Trakteer di atas tetap mati agar tidak ada baris ganda.
+Dengan begitu papan tetap bertambah dan doa yang ditulis donatur di formulir ikut tampil (nama disimpan sebagai
+catatan pengelola, papan tetap menampilkan "Hamba Allah"). Tidak ada baris ganda karena dua pengaman Trakteer di
+atas mati selama `CGS_APP_API_KEY` terpasang. **Saat rollback**, hapus juga `CGS_DONATION_INGEST` (lihat
+"Rollback ke Trakteer") — kalau tidak, jalur lama dan CGS bisa mencatat donasi yang sama.
+
+### Uji perangkat (wajib sebelum rilis)
+
+Emulator tidak mewakili Chrome sungguhan. Checklist 22 langkah (PWA, tab baru, Custom Tab APK, kembali lewat
+App Link, lunas, Papan Kebaikan, kasus tepi) ada di [`docs/UJI-INFAQ-ANDROID.md`](UJI-INFAQ-ANDROID.md).
 
 ### Diagnosa cepat
 
@@ -199,7 +211,9 @@ Rute yang diterima: `POST /api/cgs/webhook` (utama), alias `POST /api/webhooks/c
 
 ### Rollback ke Trakteer
 
-Hapus secret `CGS_APP_API_KEY` (dan `CGS_DONATION_INGEST`). Konfigurasi yang belum lengkap akan terlihat sebagai
+Hapus secret `CGS_APP_API_KEY` **dan** baris `CGS_DONATION_INGEST` di `wrangler.toml` (selama kunci CGS tidak ada,
+webhook Trakteer dan cron `syncSupports` hidup lagi — dengan ingest masih `on` satu donasi bisa tercatat dua kali).
+Konfigurasi yang belum lengkap akan terlihat sebagai
 `503 not_configured` pada `/api/cgs/infaq/create`. Rute `/api/infaq/*` dan `POST /api/trakteer-webhook` tetap ada
 dan aktif kembali otomatis, sehingga rollback tidak perlu deploy ulang.
 
@@ -375,7 +389,7 @@ Pita tipis berisi teks berjalan (petunjuk bila pembayaran blank; ketuk untuk mem
 - **Akad diperbarui** (kanal pembayaran CGS Pay, transparansi pembulatan) sehingga versi akad berubah dan donatur
   menyetujui ulang sekali.
 - **Tanpa penghitungan ganda.** Karena penyedia di balik CGS masih Trakteer, webhook Trakteer dan cron
-  `syncSupports` otomatis berhenti bila `CGS_APP_API_KEY` terpasang; Papan Kebaikan hanya bertambah dari CGS bila
-  `CGS_DONATION_INGEST=on`.
+  `syncSupports` otomatis berhenti bila `CGS_APP_API_KEY` terpasang; Papan Kebaikan bertambah dari callback CGS
+  (`CGS_DONATION_INGEST=on` di `wrangler.toml`).
 - Uji: `tests/cgs.test.mjs` (create/status/webhook/transisi) dan `tests/e2e/infaq.mjs` (formulir → checkout halaman
   penuh → kembali → status PAID dengan respons CGS tiruan).

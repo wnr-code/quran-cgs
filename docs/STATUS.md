@@ -26,10 +26,8 @@ Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari
 - **Nominal pembayaran langsung lunas.** `cardPaid(pending.amount)` dulu membaca state yang sudah dikosongkan
   (TypeError bila CGS menjawab `PAID` saat create); nominal kini disimpan lebih dulu.
 - **Unduh QRIS** memakai snapshot `qr` sehingga perubahan status di tengah proses tidak membuat unduhan gagal.
-- **Belum diubah (perlu keputusan):** Papan Kebaikan tidak bertambah selama transisi kecuali
-  `CGS_DONATION_INGEST=on`; batas 6 upaya/IP/10 menit bisa terasa ketat di jaringan operator (CGNAT).
-
-
+- **Keputusan 2026-11:** `CGS_DONATION_INGEST=on` di `wrangler.toml` sehingga Papan Kebaikan bertambah dari
+  callback CGS dan doa donatur ikut tampil; batas upaya naik dari 6 ke **12 per IP per 10 menit** (CGNAT).
 - **Alur baru:** nominal + pesan diisi di halaman `/infaq` → `POST /api/cgs/infaq/create` (Worker memegang
   `CGS_APP_API_KEY`) → `checkout_url` CGS dibuka sebagai **halaman penuh** (Custom Tab di APK, tab baru di
   peramban/PWA/TWA), bukan iframe → kembali lewat `https://quran.cgs.my.id/infaq?cgs_attempt=…` →
@@ -39,7 +37,7 @@ Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari
   `payment_id`/`order_id`/`external_reference`/`amount`/`currency` ke D1.
 - **Teruji lokal (`npm test`, 170 lulus):** validasi nominal dan kunci idempotensi, permintaan ulang tidak membuat
   pembayaran baru, `idempotency_conflict` 409, penolakan `checkout_url` di luar `https://pay.cgs.my.id/checkout/`,
-  `202` saat QRIS belum siap, pembatas 6 upaya/IP/10 menit, tanda tangan salah/kedaluwarsa 401, event bukan `payment.paid` 422, nominal tidak cocok
+  `202` saat QRIS belum siap, pembatas 12 upaya/IP/10 menit, tanda tangan salah/kedaluwarsa 401, event bukan `payment.paid` 422, nominal tidak cocok
   409, kiriman ulang 204 tanpa baris ganda, dan status publik tanpa pesan/nama/rahasia. Data uji memakai SQLite
   (mesin yang sama dengan D1).
 - **Kartu QRIS QuranKu dalam popup dari bawah:** templat penuh 1080×1620 (`src/components/qris-card.js`)
@@ -85,7 +83,8 @@ Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari
   donasi; `event.id` body wajib sama dengan `X-CGS-Event-Id`; event lain dijawab 400.
 - **Pengamanan double-count selama transisi:** selama `CGS_APP_API_KEY` terpasang, `POST /api/trakteer-webhook`
   menjawab `{ ok: true, skipped: "cgs_mode" }` dan cron `syncSupports` berhenti. Donasi CGS **tidak** disalin ke
-  `donations` kecuali `CGS_DONATION_INGEST=on`, sehingga Papan Kebaikan tidak menghitung uang yang sama dua kali.
+  `donations` kecuali `CGS_DONATION_INGEST=on` (kini **on** di `wrangler.toml`), sehingga Papan Kebaikan tidak
+  menghitung uang yang sama dua kali; hapus nilai itu bila rollback ke Trakteer.
 - **Belum teruji:** CGS Pay sungguhan (pembuatan pembayaran, callback, pembulatan nominal) dan D1 produksi. Halaman
   checkout baru diuji di peramban dengan respons CGS tiruan.
 
