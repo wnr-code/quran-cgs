@@ -938,6 +938,27 @@ test('halaman infaq: QRIS tampil di popup dari bawah, kartu sama dengan hasil un
   assert.match(card, /POWERED BY CGS PAY BRIDGE \u2022 QURANKU DIGITAL/)
 })
 
+test('halaman infaq: instruksi & hasil pembayaran tampil sebagai popup dari bawah', () => {
+  const page = readFileSync('src/pages/infaq.js', 'utf8')
+  const css = readFileSync('src/styles/main.css', 'utf8')
+  // Satu pembangun lembar untuk semua status: menunggu, halaman CGS, lunas, berakhir.
+  assert.match(page, /function payStatusSheet\(\{ title, html, actions = '', bind \}\)/)
+  assert.match(page, /const cardWaiting = \(\) =>\n    payStatusSheet\(\{/)
+  assert.match(page, /const cardPayPage = \(\{ amount, url \}\) =>\n    payStatusSheet\(\{/)
+  assert.match(page, /const cardPreparing = \(\) =>\n    payStatusSheet\(\{/)
+  assert.match(page, /const cardPaid = \(amount\) =>\n    payStatusSheet\(\{/)
+  assert.match(page, /const cardEnded = \(text\) =>\n    payStatusSheet\(\{/)
+  // Tidak ada lagi kartu status pembayaran yang ditulis langsung ke halaman.
+  assert.doesNotMatch(page, /statusCard\(`<p class="eyebrow">\$\{icon\('info'\)\}Lanjutkan pembayaran/)
+  assert.doesNotMatch(page, /statusCard\(`<p class="eyebrow">\$\{icon\('check'\)\}Terima kasih/)
+  // Tombol aksi besar di dalam lembar + gaya yang menyertainya.
+  assert.match(page, /class="btn btn-primary btn-block" data-ps-open=/)
+  assert.match(page, /class="btn btn-primary btn-block" data-ps-check/)
+  assert.match(css, /\.pay-status-actions \{/)
+  assert.match(css, /\.pay-status-amount \{/)
+  assert.match(css, /\.pay-status-ok \{/)
+})
+
 test('halaman infaq: pilih metode lewat popup dari bawah, bukan daftar terbuka', () => {
   const page = readFileSync('src/pages/infaq.js', 'utf8')
   const css = readFileSync('src/styles/main.css', 'utf8')

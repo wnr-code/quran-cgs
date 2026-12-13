@@ -138,7 +138,7 @@ await step('Formulir infaq: nominal & pesan diisi di aplikasi, tanpa halaman sem
 
 await step('Bayar: nominal & pesan dikirim ke server, QR tampil di halaman QuranKu (tanpa pindah ke CGS)', async () => {
   await submitInfaq({ amount: 25000, message: 'Semoga berkah ' + uniq })
-  await page.waitForSelector('.infaq-status .infaq-qr .qr-svg', T)
+  await page.waitForSelector('.sheet-wrap.open .qr-sheet-card svg', T)
   assert.equal(new URL(page.url()).hostname, new URL(BASE).hostname, 'pembayaran tetap di halaman QuranKu')
   assert.equal(created.length, 1)
   assert.equal(created[0].amount, 25000)
@@ -147,18 +147,19 @@ await step('Bayar: nominal & pesan dikirim ke server, QR tampil di halaman Quran
   assert.match(created[0].client_request_key, /^[A-Za-z0-9_-]{16,128}$/)
   assert.equal(created[0].rounding, undefined, 'tanpa persetujuan, nominal tidak dibulatkan')
   assert.equal((await browser.pages()).length, pagesBefore, 'tetap satu tab')
-  const qrPanel = await page.$eval('[data-cgs-status]', (e) => e.textContent.replace(/\s+/g, ' '))
-  assert.match(qrPanel, /Rp25\.000/)
-  assert.match(qrPanel, /Pindai kode ini/)
+  // Instruksi QRIS tampil sebagai popup dari bawah, bukan kartu di halaman.
+  const qrPanel = await page.$eval('.sheet-wrap .qr-sheet', (e) => e.textContent.replace(/\s+/g, ' '))
+  assert.match(qrPanel, /Pindai dengan aplikasi bank/)
+  assert.equal(await page.$('[data-cgs-status] .infaq-status'), null, 'tidak ada kartu QRIS di halaman')
   await page.screenshot({ path: `${SHOTS}/15-infaq-qr.png` })
 })
 
 await step('Status: setelah penyedia mengonfirmasi, infaq tercatat tanpa meninggalkan halaman', async () => {
   // `PAID` hanya datang dari server (webhook bertanda tangan), bukan dari halaman penyedia.
   paid = true
-  await tap('[data-cgs-check]')
-  await page.waitForFunction(() => document.querySelector('[data-cgs-status]')?.textContent.includes('tercatat'), T)
-  const card = await page.$eval('[data-cgs-status]', (e) => e.textContent.replace(/\s+/g, ' '))
+  await tap('.sheet-wrap [data-cgs-check]')
+  await page.waitForFunction(() => document.querySelector('.sheet-wrap .pay-status')?.textContent.includes('tercatat'), T)
+  const card = await page.$eval('.sheet-wrap .pay-status', (e) => e.textContent.replace(/\s+/g, ' '))
   assert.match(card, /Rp25\.000/)
   await page.screenshot({ path: `${SHOTS}/15-infaq-terbayar.png` })
 })
@@ -200,7 +201,7 @@ await step('Persetujuan akad: cukup sekali, bisa dibatalkan', async () => {
 
   // 2) Setuju → tersimpan, status tampil, pembayaran langsung dibuat (QR di halaman ini).
   await submitInfaq({ amount: 10000 })
-  await page.waitForSelector('.infaq-status .infaq-qr .qr-svg', T)
+  await page.waitForSelector('.sheet-wrap.open .qr-sheet-card svg', T)
   assert.equal(new URL(page.url()).hostname, new URL(BASE).hostname)
   assert.equal(created.length, 2)
   const consent = await page.evaluate(() => JSON.parse(localStorage.getItem('quranku:akad-infaq') || 'null'))
@@ -212,7 +213,7 @@ await step('Persetujuan akad: cukup sekali, bisa dibatalkan', async () => {
 
   // 3) Klik lagi → tidak ada akad.
   await submitInfaq({ amount: 50000 })
-  await page.waitForSelector('.infaq-status .infaq-qr .qr-svg', T)
+  await page.waitForSelector('.sheet-wrap.open .qr-sheet-card svg', T)
   assert.equal(created.length, 3)
   await page.reload({ waitUntil: 'domcontentloaded' })
   await page.waitForSelector('[data-infaq-form]', T)

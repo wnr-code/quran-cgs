@@ -17,7 +17,7 @@
 </style></head>
 <body>
   <h1>Pemilih metode pembayaran</h1>
-  <p class="lead">Daftar metode tidak lagi terbuka di halaman. Formulir hanya menampilkan satu baris ringkas; menekan
+  <p class="lead">Daftar metode & semua instruksi pembayaran tidak lagi terbuka di halaman. Formulir hanya menampilkan satu baris ringkas; menekan
     <b>Ubah</b> membuka lembar dari bawah (gaya Android) yang sama dengan kartu QRIS.</p>
 
   <p class="demo-label">1 · Formulir infaq (ringkas)</p>
@@ -76,5 +76,26 @@
       </div>
     </div>
   </div>
+  <p class="demo-label">3 · Popup instruksi pembayaran (BNI VA / transfer bank)</p>
+  <div class="demo-sheet">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <header class="sheet-head"><h2>Lanjutkan pembayaran</h2></header>
+    <div class="sheet-body">
+      <div class="pay-status">
+        <p class="pay-status-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          Pembayaran di luar aplikasi
+        </p>
+        <p class="pay-status-amount">Rp10.000</p>
+        <p class="pay-status-text">Metode <b>BNI VA</b> memerlukan halaman pembayaran CGS Pay. Kode QR tidak tersedia untuk metode ini, jadi pembayaran dilanjutkan di halaman aman penyedia.</p>
+        <div class="pay-status-actions">
+          <button type="button" class="btn btn-primary btn-block">Buka halaman pembayaran</button>
+          <button type="button" class="btn btn-block">Periksa status</button>
+          <button type="button" class="btn btn-block">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <p class="lead" style="margin-top:14px">Sumber: <code>src/pages/infaq.js</code> (<code>openMethodSheet</code>) dan <code>src/styles/main.css</code> (<code>.infaq-picker</code>, <code>.method-opt</code>).</p>
 </body></html>
