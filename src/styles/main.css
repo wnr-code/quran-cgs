@@ -3281,8 +3281,8 @@ body.has-player {
   text-align: center;
 }
 .qr-sheet-card {
-  width: 100%;
-  max-width: 340px;
+  /* Rasio kartu 1080:1620 — lebar dibatasi agar tingginya maksimal 54vh. */
+  width: min(340px, 100%, calc(54vh * 0.6667));
   border-radius: 22px;
   overflow: hidden;
   background: #fdfaf0;
@@ -3292,7 +3292,6 @@ body.has-player {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 54vh;
 }
 .qr-sheet .infaq-pay-cta {
   max-width: 340px;
