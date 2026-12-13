@@ -188,6 +188,54 @@ test('create: penyedia lambat siap → 202 tanpa URL, checkout menyusul lewat st
   assert.equal(row.provider_checkout_ready, 0)
 })
 
+test('create: penyedia masih menyiapkan (202 tanpa instruksi) → id disimpan, QR menyusul lewat status', async () => {
+  const env = baseEnv()
+  let attemptId = ''
+  await withFetch(
+    async () => jsonResponse({ ...checkout({ provider_checkout_ready: false, checkout_url: '' }) }, 202),
+    async () => {
+      const r = await post(env, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('h') })
+      assert.equal(r.status, 202, 'sesi yang masih disiapkan bukan kegagalan')
+      const body = await r.json()
+      assert.equal(body.ok, true)
+      assert.equal(body.provider_checkout_ready, false)
+      assert.equal(body.qr, null)
+      assert.equal(body.checkout_url, null)
+      attemptId = body.attempt_id
+    }
+  )
+  // Tanpa ini, QR tidak akan pernah bisa menyusul karena status tidak tahu payment_id CGS.
+  const row = env.DB._db.prepare('SELECT cgs_payment_id, status, provider_checkout_ready FROM cgs_payment_attempts WHERE attempt_id = ?').get(attemptId)
+  assert.equal(row.cgs_payment_id, 'pay_1')
+  assert.equal(row.status, 'PENDING')
+  assert.equal(row.provider_checkout_ready, 0)
+
+  // Status menanyakan CGS; respons tanpa order_id/currency tetap diterima (bukan mismatch palsu).
+  await withFetch(
+    async (url) => {
+      assert.match(url, /\/api\/v1\/payments\/pay_1$/)
+      return jsonResponse({ payment_id: 'pay_1', status: 'PENDING', provider_checkout_ready: true, payment_instructions: { qr_string: QRIS } })
+    },
+    async () => {
+      const s = await (await call(env, `/api/cgs/infaq/status?attempt_id=${attemptId}`)).json()
+      assert.equal(s.status, 'PENDING')
+      assert.equal(s.qr, QRIS, 'QR muncul setelah penyedia siap')
+      assert.equal(s.checkout_url, null)
+    }
+  )
+
+  // Respons yang benar-benar tidak memberi instruksi apa pun tetap ditolak (bukan QR kosong).
+  const env2 = baseEnv()
+  await withFetch(
+    async () => jsonResponse(checkout({ checkout_url: '', provider_checkout_ready: true }), 201),
+    async () => {
+      const r = await post(env2, '/api/cgs/infaq/create', { payment_method: 'qris', amount: 10000, client_request_key: reqKey('i') })
+      assert.equal(r.status, 502)
+      assert.equal((await r.json()).error, 'checkout_unavailable')
+    }
+  )
+})
+
 test('status: hanya field publik, PAID hanya dari callback', async () => {
   const env = baseEnv()
   const a = await makeAttempt(env)

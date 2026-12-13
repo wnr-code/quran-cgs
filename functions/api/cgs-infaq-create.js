@@ -191,6 +191,37 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: 'payment_terminal', attempt_id: attemptId, status: localStatus }, 409)
   }
 
+  // Sesi yang masih disiapkan penyedia (HTTP 202 / provider_checkout_ready:false tanpa instruksi
+  // apa pun) BUKAN kegagalan: simpan id pembayaran agar QR bisa menyusul lewat /status.
+  const preparing = !payment.qr && !payment.checkoutUrl && (upstream.status === 202 || data?.provider_checkout_ready === false)
+  if (preparing) {
+    const now = Date.now()
+    await env.DB.prepare(
+      `UPDATE cgs_payment_attempts
+          SET cgs_payment_id = ?, cgs_order_id = ?, amount = ?, status = 'PENDING', expires_at = ?,
+              provider_checkout_ready = 0, checkout_url = NULL, qr_string = '', updated_at = ?
+        WHERE attempt_id = ? AND request_hash = ? AND status IN ('CREATING', 'PENDING') AND provider_checkout_ready = 0`
+    )
+      .bind(payment.paymentId, payment.orderId, payment.amount, payment.expiresAt, now, attemptId, requestHash)
+      .run()
+    return json(
+      {
+        ok: true,
+        attempt_id: attemptId,
+        payment_id: payment.paymentId,
+        order_id: payment.orderId,
+        status: 'PENDING',
+        requested_amount: payment.requestedAmount,
+        amount: payment.amount,
+        provider_checkout_ready: false,
+        qr: null,
+        checkout_url: null,
+        expires_at: payment.expiresAt
+      },
+      202
+    )
+  }
+
   // Instruksi aman wajib ada: QR inline (utama) atau halaman checkout CGS (cadangan).
   // URL provider (Trakteer/Xendit/Midtrans) tidak pernah dipakai langsung dari sini.
   const hasQr = Boolean(payment.qr)

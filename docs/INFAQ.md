@@ -64,13 +64,23 @@ Papan Kebaikan tetap menampilkan doa tanpa nama; nama donatur tidak pernah dikem
    `https://pay.cgs.my.id/api/v1/payments/create` (`payment_method: <id dari daftar metode>`,
    `idempotency-key: quranku-<attempt_id>`, `external_reference: QK-<32 hex>`), menyimpan baris di
    `cgs_payment_attempts`, lalu mengembalikan `checkout_url`.
-3. **Bila CGS memberi QR** (`payment_instructions.qr_string`): QR digambar di kartu status halaman Infaq,
-   lengkap dengan nominal, batas kedaluwarsa, tombol *Periksa status*, dan detail teks QR. Pengguna tidak
-   berpindah halaman; `pending` (termasuk QR) disimpan di `localStorage` agar QR bisa ditampilkan lagi
-   setelah aplikasi ditutup.
-   **Bila tidak ada QR**: satu tombol *Buka halaman pembayaran* membuka `checkout_url` CGS sebagai halaman
-   penuh (`location.assign` di peramban, Custom Tab di APK), melalui aksi pengguna — bukan navigasi otomatis.
-   **Tidak pernah `iframe`** — CGS menolak dibingkai. `return_url` = `https://quran.cgs.my.id/infaq?cgs_attempt=<id>`.
+3. **Bila CGS memberi QR** (`payment_instructions.qr_string`): QR ditampilkan sebagai popup kartu QRIS
+   (lihat bagian kartu di atas). Pengguna tidak berpindah halaman; `pending` (termasuk QR) disimpan di
+   `localStorage` agar bisa dibuka lagi setelah aplikasi ditutup.
+   **Bila CGS masih menyiapkan sesi** (HTTP `202`, atau `provider_checkout_ready:false` tanpa instruksi):
+   Worker menyimpan `payment_id` lalu menjawab `202`; halaman menampilkan popup *Menyiapkan pembayaran* dan
+   meminta `GET /api/cgs/infaq/status` sampai QR/halaman checkout tersedia.
+   **Bila tidak ada QR**: tombol *Buka halaman pembayaran* membuka `checkout_url` CGS — **Custom Tab** di APK,
+   **tab baru** di peramban/PWA/TWA (jendela aplikasi tidak berpindah origin). Bila peramban memblokir tab
+   baru, muncul lembar berisi tautan yang bisa diketuk. **Tidak pernah `iframe`** — CGS menolak dibingkai.
+   `return_url` = `https://quran.cgs.my.id/infaq?cgs_attempt=<id>`.
+
+   | Klien | Perilaku tombol *Buka halaman pembayaran* |
+   |---|---|
+   | APK Capacitor (Play Store) | `Browser.open` → **Chrome Custom Tab** di atas aplikasi; WebView aplikasi tidak berpindah. Gagal → lembar tautan manual. |
+   | Chrome/PWA di Android | Tab baru (Chrome), aplikasi tetap terbuka. |
+   | TWA (`bubblewrap`) | `window.open(_blank)` dari dalam TWA dibuka Chrome sebagai **Custom Tab**; jendela TWA tidak dinavigasi ke `pay.cgs.my.id` (kalau dinavigasi, TWA kehilangan status *trusted* dan menampilkan address bar). |
+   | Peramban desktop | Tab baru. |
 4. Kembali dari penyedia (App Link `/infaq` atau halaman dimuat ulang) → aplikasi memeriksa
    `GET /api/cgs/infaq/status?attempt_id=…` sampai `PAID` / `EXPIRED` / `FAILED`. Upaya yang belum selesai juga
    disimpan di `localStorage` (`quranku:cgs-pending`, 30 menit) supaya bisa dilanjutkan.
@@ -356,8 +366,8 @@ Pita tipis berisi teks berjalan (petunjuk bila pembayaran blank; ketuk untuk mem
   100.000 atau isian 1.000–10.000.000) dan kolom doa/ucapan (maks 280 karakter, opsional).
 - **Pembayaran QRIS dibuat di server.** `POST /api/cgs/infaq/create` memanggil `pay.cgs.my.id/api/v1/payments/create`
   dengan `Authorization: Bearer` dari secret Worker. Kunci API tidak pernah sampai ke peramban/APK.
-- **Halaman penuh, bukan bingkai.** `checkout_url` dibuka dengan `location.assign` di web dan Custom Tab
-  (`Browser.open`) di APK; CGS menolak dibingkai. Kembali lewat `return_url`
+- **Halaman penuh, bukan bingkai.** `checkout_url` dibuka sebagai Custom Tab (`Browser.open`) di APK dan
+  **tab baru** di peramban/PWA/TWA; CGS menolak dibingkai. Kembali lewat `return_url`
   `https://quran.cgs.my.id/infaq?cgs_attempt=<id>` (App Link `/infaq` sudah aktif).
 - **Lunas hanya dari callback.** `POST /api/cgs/webhook` memverifikasi `X-CGS-Signature`
   (`HMAC-SHA256(whSecret, timestamp + "." + body mentah)`), ±300 detik, mencocokkan payment/order/rujukan/nominal/
