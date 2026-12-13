@@ -896,31 +896,45 @@ test('halaman infaq: tombol Infaq tidak dimatikan & akad tetap bisa dibuka saat 
   assert.match(readFileSync('src/api/cgs-infaq-api.js', 'utf8'), /payment_method: paymentMethod/)
 })
 
-test('halaman infaq: QR dirender di halaman sendiri, halaman CGS hanya bila tidak ada QR', () => {
+test('halaman infaq: QRIS tampil di popup dari bawah, kartu sama dengan hasil unduhan', () => {
   const page = readFileSync('src/pages/infaq.js', 'utf8')
-  // Instruksi bayar utama = QR inline dari CGS, digambar lokal (tanpa permintaan jaringan).
-  assert.match(page, /import \{ qrPng, qrSvg \} from '\.\.\/components\/qr-code\.js'/)
-  assert.match(page, /const cardQr = /)
-  assert.match(page, /if \(pending\.qr\) \{/)
-  assert.match(page, /qrSvg\(qr, \{ level: 'H'/)
+  const card = readFileSync('src/components/qris-card.js', 'utf8')
+  const css = readFileSync('src/styles/main.css', 'utf8')
+  // Kartu QRIS dibangun satu modul (tampilan + unduhan), bukan markup inline terpisah.
+  assert.match(page, /import \{ qrisCardAssets, qrisCardPng, qrisCardSvg \} from '\.\.\/components\/qris-card\.js'/)
+  assert.match(page, /async function openPaySheet\(\)/)
+  assert.match(page, /openSheet\(\{/)
+  assert.doesNotMatch(page, /const cardQr = /)
+  assert.doesNotMatch(page, /qrSvg\(qr, \{ level: 'H'/)
+  // Popup bergeser dari bawah: qr-sheet bergaya bottom sheet dengan pegangan.
+  assert.match(page, /class="qr-sheet"/)
+  assert.match(page, /qr-sheet-card/)
+  assert.match(css, /\.qr-sheet-card svg \{/)
+  assert.match(css, /\.sheet-grip \{/)
+  assert.match(css, /\.qr-sheet-hint \{/)
+  assert.match(css, /\.qr-sheet-expiry \{/)
   // Perpindahan ke halaman CGS hanya terjadi bila tidak ada QR (metode handoff gateway).
   assert.match(page, /data-cgs-open=/)
   assert.match(page, /if \(pending\.checkoutUrl\) \{/)
   assert.doesNotMatch(page, /if \(res\.checkout_url\) return openCheckout/)
-  // Tidak ada iframe penyedia di halaman.
   assert.doesNotMatch(page, /<iframe/)
-  // Detail wajib: tombol unduh QRIS tersedia di kartu inline.
-  assert.match(page, /data-qr-download=/)
-  assert.match(page, /qrPng\(qr, \{ size: 1024, level: 'H'/)
-  assert.match(page, /downloadImage\(name, blob, 'image\/png'\)/)
+  // "Unduh QRIS" tetap di dalam aplikasi dan memakai templat yang sama.
+  assert.match(page, /data-qr-download/)
+  assert.match(page, /qrisCardPng\(\{/)
+  assert.match(page, /includeCta: true/)
+  assert.match(card, /qrModel\(qr, 'H'\)/)
+  assert.match(card, /export async function qrisCardPng/)
   // QRIS jadi mode utama (inline); metode lain tetap bisa dibuka, tidak dikunci.
   assert.match(page, /const qrisMode = qrisAvailable && !showAllMethods/)
   assert.match(page, /data-methods-more/)
-  // Tema kartu mengikuti QuranKu.
-  assert.match(page, /infaq-pay-badge/)
-  assert.match(page, /infaq-qris-logo/)
-  assert.match(page, /BRIDGE CGS PAY/)
-  assert.match(page, /POWERED BY CGS PAY BRIDGE • QURANKU DIGITAL/)
+  // Kartu mengikuti templat QuranKu: header, badge, logo QRIS, CTA, footer, ornamen.
+  assert.match(card, /AI-Quran Digital/)
+  assert.match(card, /BRIDGE CGS PAY/)
+  assert.match(card, /public\/brand\/qris-logo\.png|'\/brand\/qris-logo\.png'/)
+  assert.match(card, /qkOrnament/)
+  assert.match(card, /SCAN UNTUK INFAQ \/ BAYAR/)
+  assert.match(card, /pay\.cgs\.my\.id/)
+  assert.match(card, /POWERED BY CGS PAY BRIDGE \u2022 QURANKU DIGITAL/)
 })
 
 test('halaman infaq: dinding doa anonim tanpa nama, nominal, podium, atau tab periode', () => {

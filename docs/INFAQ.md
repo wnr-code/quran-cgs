@@ -4,20 +4,27 @@ Infaq adalah donasi sukarela; tidak ada barang, fitur, atau konten yang dijual. 
 sendiri (`/infaq`). Pembayaran diproses **CGS Pay** (`https://pay.cgs.my.id`); dana diterima oleh
 Aep (WNR Code) selaku pengelola QuranKu — CGS Pay hanya memproses pembayaran dan bukan penerima dana.
 
-**Mode QRIS inline (default).** Bila CGS melaporkan `qris` aktif, halaman menampilkan **satu kartu QRIS**
-bergaya QuranKu (krem–zamrud–emas): badge *BRIDGE CGS PAY*, judul, bingkai ganda emas, QR dengan logo
-QRIS di tengah, nominal, metode, tombol **Unduh QRIS**, *Periksa status*, dan *Batal*, plus footer
-`pay.cgs.my.id`. **Tidak ada pengalihan halaman** untuk jalur ini. Metode lain (bila akun CGS punya)
+**Mode QRIS (default).** Bila CGS melaporkan `qris` aktif, halaman menampilkan **popup dari bawah**
+(gaya lembar Android) berisi kartu QRIS bergaya QuranKu (krem–zamrud–emas dengan ornamen bintang
+delapan): header ikon + *QuranKu* + pil *AI-Quran Digital*, badge *BRIDGE CGS PAY*, judul, bingkai ganda
+emas–zamrud, QR dengan **logo QRIS di tengah**, nominal, tombol **Unduh QRIS**, *Periksa status*, dan
+*Tutup*, plus footer `pay.cgs.my.id`. Popup ditutup → kartu ringkas *Pembayaran belum selesai* dengan
+tombol **Buka QRIS**. **Tidak ada pengalihan halaman** untuk jalur ini. Metode lain (bila akun CGS punya)
 tetap bisa dibuka lewat tautan kecil *Metode lain (n)* — daftar tidak dikunci ke QRIS.
 
+- **Satu templat, dua kegunaan.** `src/components/qris-card.js` membangun kartu sebagai SVG 1080×1620
+  (`qrisCardSvg`). Popup menampilkan SVG itu apa adanya; **Unduh QRIS** merasterisasinya (`qrisCardPng`,
+  skala 2× → 2160×3240) sehingga hasil unduhan **sama persis** dengan yang dilihat donatur — header, logo
+  QRIS, nominal, ajakan *SCAN UNTUK INFAQ / BAYAR*, footer, dan ornamen ikut tercetak.
 - **QR harus persis.** `qr_string` dari CGS dipakai apa adanya; tes `QR: isi kode sama persis dengan
   qr_string CGS` merasterisasi matriks QR dan mendekodenya kembali (jsQR) untuk memastikan isinya sama
-  karakter per karakter, pada level koreksi galat M maupun H.
-- **Unduh QRIS.** Tombol unduh membuat PNG 1024 px **tanpa logo/tulisan di dalam gambar** (hanya QR +
-  margin putih) agar tetap bisa dipindai aplikasi bank; di Android file masuk Galeri
-  (`Pictures/QuranKu`) lewat `downloadImage`, di peramban menjadi unduhan biasa.
+  karakter per karakter, pada level koreksi galat M maupun H. Tes `kartu QRIS: …` memastikan jumlah modul
+  gelap di kartu sama dengan matriks `qr_string` tersebut.
 - Logo QRIS di tengah hanya lapisan tampilan (bukan bagian kode); karena itu QR dirender dengan
-  koreksi galat **H** (~30%) sehingga tetap terbaca.
+  koreksi galat **H** (~30%) sehingga tetap terbaca. Logo & ikon disisipkan sebagai data URI karena SVG
+  yang dirasterisasi lewat `<img>` tidak memuat berkas eksternal.
+- **Unduh QRIS.** Di Android file masuk Galeri (`Pictures/QuranKu`) lewat `downloadImage`, di peramban
+  menjadi unduhan biasa; nama berkas `qris-quranku-<nominal>.png`.
 
 **Pembayaran tetap di halaman QuranKu.** Respons create CGS membawa
 `payment_instructions.qr_string`; Worker menyimpannya (`cgs_payment_attempts.qr_string`) dan halaman
