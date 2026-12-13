@@ -213,8 +213,9 @@ export default function infaq(root) {
   // Waktu doa terbaru yang sudah pernah tampil. Dipakai sekali untuk menyorot doa baru;
   // bukan penanda "sudah bayar", hanya hiasan tampilan.
   let seenLatest = 0
-  /** Sidik isi papan doa: render ulang hanya bila isinya berubah, supaya posisi gulir tidak direset. */
-  let doaSig = ''
+  /** Sidik isi papan doa: render ulang hanya bila isinya berubah, supaya posisi gulir tidak direset.
+   *  `null` = belum pernah dirender (papan kosong juga harus menggantikan kerangka pemuatan). */
+  let doaSig = null
   let intent = null
 
   // ---------- Metode pembayaran ----------
@@ -932,7 +933,7 @@ export default function infaq(root) {
       const markNew = seenLatest > 0 && latest > seenLatest
       seenLatest = Math.max(seenLatest, latest)
       const sig = data.doa.map((r) => `${r.at}:${r.message.length}:${r.message.slice(0, 12)}`).join('|')
-      if (sig === doaSig) return
+      if (doaSig !== null && sig === doaSig) return
       doaSig = sig
       const card = (r, i, dup = false) =>
         `<article class="doa-item${dup ? ' doa-dup' : ''}${markNew && r.at > 0 && r.at === latest ? ' is-new' : ''}" style="--i:${Math.min(i, 6)}"${dup ? ' aria-hidden="true"' : ''}><blockquote class="doa-msg">${esc(r.message)}</blockquote><small class="doa-meta">Hamba Allah · ${formatDateTime(r.at)}</small></article>`

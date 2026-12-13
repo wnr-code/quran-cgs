@@ -1020,6 +1020,9 @@ test('halaman infaq: dinding doa anonim tanpa nama, nominal, podium, atau tab pe
   assert.match(rmBlock.slice(0, 500), /\.infaq-page \.doa-item\.is-new \{\s*animation: none;/)
   // Gulir hanya untuk 3 doa atau lebih; di bawah itu daftar statis (tanpa animasi berulang).
   assert.match(page, /data\.doa\.length >= 3/)
+  // Papan kosong tetap menggantikan kerangka pemuatan: sidik awal null, bukan string kosong.
+  assert.match(page, /let doaSig = null/)
+  assert.match(page, /if \(doaSig !== null && sig === doaSig\) return/)
 })
 
 test('infaq: berganti metode meninggalkan upaya lama (APK: QR metode lama muncul lagi)', () => {
