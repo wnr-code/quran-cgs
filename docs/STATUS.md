@@ -13,10 +13,27 @@ Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari
 
 ## Infaq: CGS Pay (menggantikan popup Trakteer)
 
+### Audit Infaq (perbaikan terakhir)
+
+- **Sesi yang masih disiapkan.** Respons CGS `202` / `provider_checkout_ready:false` tanpa instruksi dulu
+  dijawab `502 checkout_unavailable` dan `payment_id` tidak disimpan, sehingga QR tidak pernah bisa menyusul.
+  Sekarang id/order/nominal disimpan (`status='PENDING'`), Worker menjawab `202`, dan
+  `/api/cgs/infaq/status` menanyakan instruksi ke CGS sampai QR/halaman checkout tersedia.
+- **Mismatch palsu.** Pemeriksaan identitas di `/status` tidak lagi menolak respons yang tidak mengirim
+  `order_id`, `amount`, atau `currency` (dulu `payment_mismatch` 502 terus-menerus).
+- **Kunci idempotensi.** Kunci dikunci ulang selama isi permintaan sama (10 menit), jadi menekan Infaq lagi
+  setelah timeout tidak membuat pembayaran/QR kedua; kunci direset setelah upaya tercatat atau ditolak.
+- **Nominal pembayaran langsung lunas.** `cardPaid(pending.amount)` dulu membaca state yang sudah dikosongkan
+  (TypeError bila CGS menjawab `PAID` saat create); nominal kini disimpan lebih dulu.
+- **Unduh QRIS** memakai snapshot `qr` sehingga perubahan status di tengah proses tidak membuat unduhan gagal.
+- **Belum diubah (perlu keputusan):** Papan Kebaikan tidak bertambah selama transisi kecuali
+  `CGS_DONATION_INGEST=on`; batas 6 upaya/IP/10 menit bisa terasa ketat di jaringan operator (CGNAT).
+
+
 - **Alur baru:** nominal + pesan diisi di halaman `/infaq` → `POST /api/cgs/infaq/create` (Worker memegang
-  `CGS_APP_API_KEY`) → `checkout_url` CGS dibuka sebagai **halaman penuh** (`location.assign`; Custom Tab di APK),
-  bukan iframe → kembali lewat `https://quran.cgs.my.id/infaq?cgs_attempt=…` → `GET /api/cgs/infaq/status` sampai
-  `PAID`.
+  `CGS_APP_API_KEY`) → `checkout_url` CGS dibuka sebagai **halaman penuh** (Custom Tab di APK, tab baru di
+  peramban/PWA/TWA), bukan iframe → kembali lewat `https://quran.cgs.my.id/infaq?cgs_attempt=…` →
+  `GET /api/cgs/infaq/status` sampai `PAID`.
 - **Sumber kebenaran lunas:** hanya `POST /api/cgs/webhook` (`payment.paid`) yang tanda tangannya
   (`X-CGS-Signature = HMAC-SHA256(whSecret, timestamp + "." + body mentah)`) terverifikasi, dengan pencocokan
   `payment_id`/`order_id`/`external_reference`/`amount`/`currency` ke D1.

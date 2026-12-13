@@ -558,26 +558,33 @@ export default function infaq(root) {
     return false
   }
 
-  /** Metode tanpa QR (handoff gateway): satu-satunya kondisi untuk membuka halaman CGS. */
-  const cardPayPage = ({ amount, url }) =>
-    payStatusSheet({
+  /**
+   * Metode tanpa QR (handoff gateway): satu-satunya kondisi untuk membuka halaman CGS.
+   * Di APK: Chrome Custom Tab (bukan WebView aplikasi). Di peramban/TWA: tab baru, sehingga
+   * jendela aplikasi QuranKu tidak ikut berpindah ke domain checkout.
+   */
+  const cardPayPage = ({ amount, url }) => {
+    const native = Capacitor.isNativePlatform()
+    const open = native
+      ? `<button type="button" class="btn btn-primary btn-block" data-ps-open>${icon('gift')}Buka halaman pembayaran</button>`
+      : `<a class="btn btn-primary btn-block" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('gift')}Buka halaman pembayaran</a>`
+    return payStatusSheet({
       title: 'Lanjutkan pembayaran',
       html: `<p class="pay-status-label">${icon('info')}Pembayaran di luar aplikasi</p>
         <p class="pay-status-amount">${rupiah(amount)}</p>
-        <p class="pay-status-text">Metode <b>${esc(pendingLabel())}</b> memerlukan halaman pembayaran CGS Pay. Kode QR tidak tersedia untuk metode ini, jadi pembayaran dilanjutkan di halaman aman penyedia.</p>`,
-      actions: `<button type="button" class="btn btn-primary btn-block" data-ps-open="${esc(url)}">${icon('gift')}Buka halaman pembayaran</button>
+        <p class="pay-status-text">Metode <b>${esc(pendingLabel())}</b> memerlukan halaman pembayaran CGS Pay. Kode QR tidak tersedia untuk metode ini, jadi pembayaran dilanjutkan di halaman aman penyedia${
+          native ? ' (tab Chrome di atas aplikasi)' : ' (tab baru; aplikasi tetap terbuka)'
+        }.</p>`,
+      actions: `${open}
         <button type="button" class="btn btn-block" data-ps-check>${icon('refresh')}Periksa status</button>
         <button type="button" class="btn btn-block" data-ps-cancel>${icon('close')}Batal</button>`,
       bind(body) {
-        const open = body.querySelector('[data-ps-open]')
-        if (!open) return
-        open.onclick = () => {
-          const target = open.dataset.psOpen || ''
-          // Hanya URL CGS yang sudah lolos validasi server yang bisa sampai ke sini.
-          if (/^https:\/\//.test(target)) void openCheckout(target)
-        }
+        const button = body.querySelector('[data-ps-open]')
+        if (!button) return
+        button.onclick = () => void openCheckout(url)
       }
     })
+  }
 
   const cardPreparing = () =>
     payStatusSheet({
@@ -608,7 +615,9 @@ export default function infaq(root) {
    * Isinya sama persis dengan kartu di layar + pita "SCAN UNTUK INFAQ / BAYAR".
    */
   async function downloadQris(btn = null) {
-    if (!pending?.qr) return toast('Instruksi QRIS belum tersedia.')
+    // Snapshot dulu: `pending` bisa dikosongkan (mis. status berubah) selama aset dimuat.
+    const qr = pending?.qr || ''
+    if (!qr) return toast('Instruksi QRIS belum tersedia.')
     const amount = Number(pending.amount) || 0
     const name = `qris-quranku-${amount > 0 ? amount : 'infaq'}.png`
     if (btn) btn.disabled = true
@@ -616,10 +625,10 @@ export default function infaq(root) {
     try {
       const assets = await qrisCardAssets()
       blob = await qrisCardPng({
-        qr: pending.qr,
+        qr,
         amount,
         method: pendingLabel(),
-        expiresAt: pending.expiresAt,
+        expiresAt: pending?.expiresAt || null,
         includeCta: true,
         logo: assets.qris,
         icon: assets.icon
@@ -643,6 +652,20 @@ export default function infaq(root) {
     payBtn.disabled = on
   }
 
+  // Kunci idempotensi dipertahankan selama isi permintaan sama, supaya menekan Infaq lagi
+  // setelah jaringan putus TIDAK membuat pembayaran/QR kedua di penyedia.
+  const REQUEST_KEY_TTL = 10 * 60 * 1000
+  let requestKey = { sig: '', key: '', at: 0 }
+  function keyFor(payload) {
+    const sig = JSON.stringify([payload.amount, payload.paymentMethod, payload.name || '', payload.message || '', payload.rounding || ''])
+    const now = Date.now()
+    if (requestKey.sig !== sig || now - requestKey.at > REQUEST_KEY_TTL) requestKey = { sig, key: newRequestKey(), at: now }
+    return requestKey.key
+  }
+  const clearRequestKey = () => {
+    requestKey = { sig: '', key: '', at: 0 }
+  }
+
   /**
    * Buat pembayaran lalu buka halaman CGS.
    * `rounding` hanya dikirim setelah pengguna menyetujui pembulatan (kunci/upaya baru).
@@ -659,19 +682,22 @@ export default function infaq(root) {
       return
     }
     setBusy(true)
+    const payload = { amount, message, name, paymentMethod: method || methodId, rounding }
     let res
     try {
       res = await createCgsInfaq({
         amount,
         message,
         name,
-        paymentMethod: method || methodId,
-        clientRequestKey: newRequestKey(),
+        paymentMethod: payload.paymentMethod,
+        clientRequestKey: keyFor(payload),
         rounding: rounding || undefined,
         roundingConsent: rounding ? true : undefined
       })
     } catch (e) {
       setBusy(false)
+      // Gangguan jaringan: kunci disimpan agar percobaan ulang bersifat idempoten.
+      if (e.code !== 'timeout' && e.code !== 'offline' && e.code !== 'cgs_unavailable') clearRequestKey()
       if (e.code === 'amount_requires_rounding' && !rounding) {
         const lanjut = await confirmDialog(
           `Nominal ${rupiah(amount)} perlu dibulatkan ke atas mengikuti satuan QRIS penyedia. Lanjutkan? Nominal akhir ditampilkan di halaman pembayaran sebelum Anda membayar.`,
@@ -717,6 +743,7 @@ export default function infaq(root) {
       expiresAt: typeof res.expires_at === 'string' ? res.expires_at : null
     }
     writePending({ ...pending, at: Date.now() })
+    clearRequestKey()
     // Selama upaya berjalan, tombol utama menjadi "Lanjutkan pembayaran".
     updatePayLabel()
 
@@ -767,13 +794,26 @@ export default function infaq(root) {
 
   /** Halaman penuh — CGS menolak iframe; di aplikasi dipakai Custom Tab (bukan WebView sematan). */
   async function openCheckout(url) {
+    // Hanya URL CGS yang sudah lolos validasi server yang boleh dibuka.
+    if (!/^https:\/\//.test(String(url || ''))) return
     if (!Capacitor.isNativePlatform()) {
-      if (pending?.id) cardWaiting()
-      location.assign(url)
+      // Web/PWA/TWA: buka tab baru (di TWA menjadi Custom Tab) supaya aplikasi tidak berpindah
+      // ke domain checkout. Bila peramban memblokir popup, pengguna memakai tautan di lembar status.
+      const opened = window.open(url, '_blank', 'noopener,noreferrer')
+      if (opened) {
+        if (pending?.id) cardWaiting()
+        return
+      }
+      showManualCheckout(url)
       return
     }
     if (await openExternal(url)) return cardWaiting()
     // Custom Tab gagal dibuka: jangan memindahkan WebView aplikasi, beri tautan yang bisa diketuk.
+    showManualCheckout(url)
+  }
+
+  /** Tautan checkout yang bisa diketuk sendiri (Custom Tab / tab baru gagal dibuka otomatis). */
+  function showManualCheckout(url) {
     payStatusSheet({
       title: 'Halaman pembayaran',
       html: `<p class="pay-status-label">${icon('info')}Tautan manual</p>

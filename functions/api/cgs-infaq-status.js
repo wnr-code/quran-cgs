@@ -36,12 +36,13 @@ export async function onRequestGet({ request, env }) {
         const cgs = await response.json()
         // Cocokkan identitas & nominal: jangan menulis status dari respons yang tidak cocok.
         // `payment_id` bisa bernama `id` pada sebagian respons status; keduanya diterima.
-        if (
-          String(cgs.payment_id || cgs.id || '') !== String(row.cgs_payment_id) ||
-          cgs.order_id !== row.cgs_order_id ||
-          Number(cgs.amount) !== Number(row.amount) ||
-          cgs.currency !== row.currency
-        ) {
+        // Medan opsional (order_id/amount/currency) hanya dibandingkan bila penyedia mengirimnya —
+        // kalau tidak, jangan menolak instruksi yang sah.
+        const samePayment = String(cgs.payment_id || cgs.id || '') === String(row.cgs_payment_id)
+        const sameOrder = !cgs.order_id || !row.cgs_order_id || cgs.order_id === row.cgs_order_id
+        const sameAmount = cgs.amount === undefined || cgs.amount === null || row.amount === null || Number(cgs.amount) === Number(row.amount)
+        const sameCurrency = !cgs.currency || String(cgs.currency).toUpperCase() === String(row.currency).toUpperCase()
+        if (!samePayment || !sameOrder || !sameAmount || !sameCurrency) {
           return json({ ok: false, error: 'payment_mismatch' }, 502)
         }
         const now = Date.now()

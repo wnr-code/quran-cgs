@@ -944,7 +944,7 @@ test('halaman infaq: instruksi & hasil pembayaran tampil sebagai popup dari bawa
   // Satu pembangun lembar untuk semua status: menunggu, halaman CGS, lunas, berakhir.
   assert.match(page, /function payStatusSheet\(\{ title, html, actions = '', bind \}\)/)
   assert.match(page, /const cardWaiting = \(\) =>\n    payStatusSheet\(\{/)
-  assert.match(page, /const cardPayPage = \(\{ amount, url \}\) =>\n    payStatusSheet\(\{/)
+  assert.match(page, /const cardPayPage = \(\{ amount, url \}\) => \{/)
   assert.match(page, /const cardPreparing = \(\) =>\n    payStatusSheet\(\{/)
   assert.match(page, /const cardPaid = \(amount\) =>\n    payStatusSheet\(\{/)
   assert.match(page, /const cardEnded = \(text\) =>\n    payStatusSheet\(\{/)
@@ -954,7 +954,7 @@ test('halaman infaq: instruksi & hasil pembayaran tampil sebagai popup dari bawa
   assert.doesNotMatch(page, /data-cgs-status/)
   assert.match(page, /function reopenPending\(\)/)
   // Tombol aksi besar di dalam lembar + gaya yang menyertainya.
-  assert.match(page, /class="btn btn-primary btn-block" data-ps-open=/)
+  assert.match(page, /class="btn btn-primary btn-block" data-ps-open>/)
   assert.match(page, /class="btn btn-primary btn-block" data-ps-check/)
   assert.match(css, /\.pay-status-actions \{/)
   assert.match(css, /\.pay-status-amount \{/)
@@ -1594,10 +1594,19 @@ test('infaq CGS: nominal divalidasi lokal dan tautan kembali dibaca dari ?cgs_at
   const id = 'a'.repeat(32)
   assert.equal(cgsAttemptFromUrl(`https://quran.cgs.my.id/infaq?cgs_attempt=${id}`), id)
   assert.equal(cgsAttemptFromUrl('https://quran.cgs.my.id/infaq?cgs_attempt=bukan-id'), '')
-  // Tidak ada lagi halaman sematan: alur memakai halaman penuh CGS, bukan iframe.
+  // Tidak ada lagi halaman sematan: alur memakai halaman checkout CGS, bukan iframe.
   const page = readFileSync('src/pages/infaq.js', 'utf8')
   assert.doesNotMatch(page, /<iframe|trakteer\.id|Lanteraku/i, 'Trakteer/iframe sudah tidak dipakai')
-  assert.match(page, /location\.assign\(url\)/, 'checkout dibuka sebagai halaman penuh')
+  // APK: Chrome Custom Tab. Peramban/TWA: tab baru — jendela aplikasi tidak berpindah ke domain
+  // checkout (TWA akan kehilangan status trusted bila dinavigasi ke origin lain).
+  assert.match(page, /await openExternal\(url\)/, 'APK memakai Custom Tab')
+  assert.match(page, /window\.open\(url, '_blank', 'noopener,noreferrer'\)/, 'web/TWA memakai tab baru')
+  assert.doesNotMatch(page, /location\.assign\(url\)/, 'tidak menavigasi jendela aplikasi ke CGS')
+  assert.match(page, /target="_blank" rel="noopener noreferrer"/, 'tautan checkout asli bisa diketuk')
+  // Kunci idempotensi dipakai ulang saat percobaan ulang berisi permintaan yang sama.
+  assert.match(page, /clientRequestKey: keyFor\(payload\)/)
+  assert.match(page, /function keyFor\(payload\) \{/)
+  assert.match(page, /clearRequestKey\(\)/)
 })
 
 test('Capacitor API routing: API same-app goes to Worker, bundled data and third-party APIs stay local', async () => {
