@@ -66,14 +66,16 @@ export const rupiahCard = (n) => `Rp${Number(n || 0).toLocaleString('id-ID')}`
 /** Ornamen geometris islami (bintang delapan) sebagai pola latar luar kartu QR. */
 function ornamentDefs() {
   return `
-    <pattern id="qkOrnament" width="150" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(0)">
-      <g fill="none" stroke="${CARD_COLORS.gold}" stroke-width="1.4" opacity="0.5">
-        <path d="M75 12 88 45 120 58 88 71 75 104 62 71 30 58 62 45Z"/>
-        <path d="M75 34 82 52 100 58 82 64 75 82 68 64 50 58 68 52Z" opacity="0.7"/>
+    <pattern id="qkOrnament" width="216" height="216" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="${CARD_COLORS.gold}" stroke-width="1.6" opacity="0.45">
+        <path d="M108 16 126 62 172 80 126 98 108 144 90 98 44 80 90 62Z"/>
+        <path d="M108 46 118 70 142 80 118 90 108 114 98 90 74 80 98 70Z" opacity="0.6"/>
       </g>
-      <g fill="none" stroke="${CARD_COLORS.emerald}" stroke-width="1" opacity="0.22">
-        <circle cx="0" cy="0" r="26"/><circle cx="150" cy="0" r="26"/>
-        <circle cx="0" cy="150" r="26"/><circle cx="150" cy="150" r="26"/>
+      <g fill="none" stroke="${CARD_COLORS.emerald}" stroke-width="1.1" opacity="0.16">
+        <path d="M0 108a108 108 0 0 1 108 108"/>
+        <path d="M216 108a108 108 0 0 0-108 108"/>
+        <path d="M0 0a108 108 0 0 1 108 108"/>
+        <path d="M216 0a108 108 0 0 0-108 108"/>
       </g>
     </pattern>`
 }
@@ -152,9 +154,9 @@ export function qrisCardSvg({
   })()
   const metaLine = [esc(method), 'CGS Pay', expiry].filter(Boolean).join(' · ')
 
-  const ctaY = 1392
-  const ctaW = 560
-  const ctaH = 98
+  const ctaY = 1350
+  const ctaW = 520
+  const ctaH = 94
   const ctaX = (width - ctaW) / 2
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Kartu QRIS infaq QuranKu">
@@ -173,7 +175,7 @@ export function qrisCardSvg({
   </defs>
 
   <rect width="${width}" height="${height}" fill="url(#qkBg)"/>
-  <rect width="${width}" height="${height}" fill="url(#qkOrnament)" opacity="0.55"/>
+  <rect width="${width}" height="${height}" fill="url(#qkOrnament)" opacity="0.34"/>
 
   <!-- Header -->
   <g clip-path="url(#qkIconClip)">${iconMark}</g>
@@ -183,8 +185,8 @@ export function qrisCardSvg({
   <line x1="176" y1="214" x2="${width - 176}" y2="214" stroke="${C.gold}" stroke-width="1.4" opacity="0.55"/>
 
   <!-- Judul -->
-  <text x="${width / 2}" y="300" font-family="${FONT}" font-size="60" font-weight="800" fill="${C.forest}" text-anchor="middle" letter-spacing="-1">Infaq &amp; Dukungan Operasional</text>
-  <text x="${width / 2}" y="352" font-family="${FONT}" font-size="27" font-weight="500" fill="#2f5c4a" text-anchor="middle">Dukung pengembangan aplikasi QuranKu bebas iklan &amp; fitur dakwah</text>
+  <text x="${width / 2}" y="300" font-family="${FONT}" font-size="50" font-weight="800" fill="${C.forest}" text-anchor="middle" letter-spacing="-1">Infaq &amp; Dukungan Operasional</text>
+  <text x="${width / 2}" y="352" font-family="${FONT}" font-size="25" font-weight="500" fill="#2f5c4a" text-anchor="middle">Dukung pengembangan aplikasi QuranKu bebas iklan &amp; fitur dakwah</text>
 
   <!-- Badge kanal -->
   <rect x="${(width - 320) / 2}" y="396" width="320" height="54" rx="27" fill="${C.forest}" stroke="${C.gold}" stroke-width="2"/>
@@ -200,21 +202,21 @@ export function qrisCardSvg({
   ${logoMark}
 
   <!-- Nominal -->
-  <text x="${width / 2}" y="1322" font-family="${FONT}" font-size="58" font-weight="800" fill="${C.ink}" text-anchor="middle" letter-spacing="-1">${esc(rupiahCard(amount))}</text>
-  <text x="${width / 2}" y="1364" font-family="${FONT}" font-size="24" font-weight="600" fill="${C.muted}" text-anchor="middle" letter-spacing="1.4">${metaLine}</text>
+  <text x="${width / 2}" y="1290" font-family="${FONT}" font-size="56" font-weight="800" fill="${C.ink}" text-anchor="middle" letter-spacing="-1">${esc(rupiahCard(amount))}</text>
+  <text x="${width / 2}" y="1328" font-family="${FONT}" font-size="23" font-weight="600" fill="${C.muted}" text-anchor="middle" letter-spacing="1.4">${metaLine}</text>
 
   ${
     includeCta
       ? `<rect x="${ctaX}" y="${ctaY}" width="${ctaW}" height="${ctaH}" rx="${ctaH / 2}" fill="url(#qkCta)" stroke="${C.gold}" stroke-width="3"/>
-  ${scanIcon(ctaX + 44, ctaY + (ctaH - 40) / 2, 40, C.ivory)}
-  <text x="${ctaX + 100}" y="${ctaY + ctaH / 2 + 11}" font-family="${FONT}" font-size="30" font-weight="800" fill="#fdfaf1" letter-spacing="1.6">SCAN UNTUK INFAQ / BAYAR</text>`
+  ${scanIcon(ctaX + 34, ctaY + (ctaH - 34) / 2, 34, C.ivory)}
+  <text x="${ctaX + 82}" y="${ctaY + ctaH / 2 + 9}" font-family="${FONT}" font-size="26" font-weight="800" fill="#fdfaf1" letter-spacing="1">SCAN UNTUK INFAQ / BAYAR</text>`
       : ''
   }
 
   <!-- Footer -->
-  <line x1="300" y1="1530" x2="${width - 300}" y2="1530" stroke="${C.gold}" stroke-width="1.2" opacity="0.5"/>
-  <text x="${width / 2}" y="1574" font-family="${FONT}" font-size="27" font-weight="700" fill="${C.ink}" text-anchor="middle">pay.cgs.my.id</text>
-  <text x="${width / 2}" y="1606" font-family="${FONT}" font-size="17" font-weight="700" fill="${C.muted}" text-anchor="middle" letter-spacing="2.6">POWERED BY CGS PAY BRIDGE • QURANKU DIGITAL</text>
+  <line x1="300" y1="1496" x2="${width - 300}" y2="1530" stroke="${C.gold}" stroke-width="1.2" opacity="0.5"/>
+  <text x="${width / 2}" y="1538" font-family="${FONT}" font-size="27" font-weight="700" fill="${C.ink}" text-anchor="middle">pay.cgs.my.id</text>
+  <text x="${width / 2}" y="1572" font-family="${FONT}" font-size="17" font-weight="700" fill="${C.muted}" text-anchor="middle" letter-spacing="2.6">POWERED BY CGS PAY BRIDGE • QURANKU DIGITAL</text>
 </svg>`
 }
 
