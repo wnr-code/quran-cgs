@@ -176,7 +176,6 @@ export default function infaq(root) {
       <button type="button" class="akad-link" data-akad-open>${icon('info')}Baca akad &amp; tujuan infaq</button>
       <p class="akad-status" data-akad-status hidden></p>
     </section>
-    <div data-cgs-status></div>
     <div class="infaq-stats" data-stats hidden></div>
     <section class="card"><p class="eyebrow">${icon('heart')} Mutiara Doa & Ucapan</p>
       <p class="doa-ayat">“Perumpamaan orang yang menginfakkan hartanya di jalan Allah seperti sebutir biji yang menumbuhkan tujuh tangkai, pada setiap tangkai seratus biji.” <small>QS. Al-Baqarah: 261</small></p>
@@ -187,7 +186,6 @@ export default function infaq(root) {
   const doaEl = $('[data-doa]', root)
   const statsEl = $('[data-stats]', root)
   const akadStatus = $('[data-akad-status]', root)
-  const statusEl = $('[data-cgs-status]', root)
   const form = $('[data-infaq-form]', root)
   const amountInput = $('[data-amount-input]', root)
   const messageInput = $('[data-message-input]', root)
@@ -238,6 +236,10 @@ export default function infaq(root) {
 
   /** Label tombol bayar mengikuti nominal dan metode yang benar-benar dipilih. */
   function updatePayLabel() {
+    if (pending) {
+      payBtn.innerHTML = `${icon('refresh')}Lanjutkan pembayaran`
+      return
+    }
     const amount = currentAmount()
     const label = methods.length ? selectedLabel() : ''
     payBtn.innerHTML = `${icon('heart')}Infaq${amount > 0 ? ` ${esc(rupiah(amount))}` : ''}${label ? ` · ${esc(label)}` : ''}`
@@ -359,11 +361,9 @@ export default function infaq(root) {
   }
 
   function mulaiInfaq() {
-    // Satu pembayaran aktif pada satu waktu: hindari dua QR untuk nominal yang sama.
-    if (pending && (pending.qr || pending.checkoutUrl)) {
-      statusEl.scrollIntoView({ block: 'center', behavior: 'smooth' })
-      toast('Selesaikan atau batalkan pembayaran yang sedang berjalan lebih dulu.')
-      return
+    // Satu pembayaran aktif pada satu waktu: buka lagi popup instruksinya (tanpa kartu di halaman).
+    if (pending && (pending.qr || pending.checkoutUrl || pending.id)) {
+      if (reopenPending()) return
     }
     const amount = currentAmount()
     const bad = amountProblem(amount, currentMethod())
@@ -407,14 +407,6 @@ export default function infaq(root) {
     })
   }
 
-  // ---------- Status pembayaran ----------
-  const statusCard = (html, { paid = false } = {}) => {
-    statusEl.innerHTML = `<section class="card infaq-status${paid ? ' is-paid' : ''}" role="status" aria-live="polite">${html}</section>`
-  }
-  const clearStatus = () => {
-    statusEl.innerHTML = ''
-  }
-
   // ---------- Lembar status pembayaran (popup dari bawah, bukan kartu di halaman) ----------
   /** @type {{close:Function}|null} */
   let statusSheet = null
@@ -442,7 +434,6 @@ export default function infaq(root) {
         for (const el of body.querySelectorAll('[data-ps-cancel]')) {
           el.onclick = () => {
             clearPending()
-            clearStatus()
             close()
           }
         }
@@ -456,8 +447,8 @@ export default function infaq(root) {
       },
       onClose() {
         statusSheet = null
-        // Upaya tetap hidup: tampilkan kartu ringkas agar bisa dilanjutkan (kecuali sudah berakhir).
-        if (!quietStatus && pending && (pending.qr || pending.checkoutUrl)) showResumeCard()
+        // Upaya tetap hidup: tombol bayar berubah jadi "Lanjutkan pembayaran" (kecuali sudah berakhir).
+        if (!quietStatus && pending) updatePayLabel()
       }
     })
   }
@@ -536,8 +527,8 @@ export default function infaq(root) {
       },
       onClose() {
         paySheet = null
-        // Upaya tetap hidup: tampilkan kartu ringkas untuk melanjutkan (kecuali sudah berakhir).
-        if (!quietClose && pending?.qr) showResumeCard()
+        // Upaya tetap hidup: tombol bayar berubah jadi "Lanjutkan pembayaran" (kecuali sudah berakhir).
+        if (!quietClose && pending) updatePayLabel()
       }
     })
   }
@@ -549,21 +540,22 @@ export default function infaq(root) {
     handle.close()
   }
 
-  /** Kartu ringkas setelah popup ditutup: pembayaran belum selesai, bisa dibuka lagi. */
-  const showResumeCard = () => {
-    const hasQr = !!pending?.qr
-    statusCard(`<p class="eyebrow">${icon('info')}Pembayaran belum selesai</p>
-      <h3>${pending?.amount ? rupiah(pending.amount) : hasQr ? 'QRIS' : 'Pembayaran'}</h3>
-      <p>${hasQr ? 'Instruksi QRIS masih berlaku. Buka lagi untuk memindai atau mengunduh kodenya.' : 'Halaman pembayaran CGS Pay belum diselesaikan. Buka lagi untuk melanjutkan.'}</p>
-      <div class="btn-row">
-        ${
-          hasQr
-            ? `<button type="button" class="btn sm btn-primary" data-qr-open>${icon('gift')}Buka QRIS</button>`
-            : `<button type="button" class="btn sm btn-primary" data-cgs-open="${esc(pending?.checkoutUrl || '')}">${icon('gift')}Lanjutkan pembayaran</button>`
-        }
-        <button type="button" class="btn sm" data-cgs-check="${esc(pending?.id || '')}">${icon('refresh')}Periksa status</button>
-        <button type="button" class="btn sm" data-cgs-dismiss>${icon('close')}Batal</button>
-      </div>`)
+  /** Buka lagi popup pembayaran yang sedang berjalan (QRIS, halaman CGS, atau menunggu). */
+  function reopenPending() {
+    if (!pending) return false
+    if (pending.qr) {
+      void openPaySheet()
+      return true
+    }
+    if (pending.checkoutUrl) {
+      cardPayPage({ amount: pending.amount, url: pending.checkoutUrl })
+      return true
+    }
+    if (pending.id) {
+      cardWaiting()
+      return true
+    }
+    return false
   }
 
   /** Metode tanpa QR (handoff gateway): satu-satunya kondisi untuk membuka halaman CGS. */
@@ -725,10 +717,14 @@ export default function infaq(root) {
       expiresAt: typeof res.expires_at === 'string' ? res.expires_at : null
     }
     writePending({ ...pending, at: Date.now() })
+    // Selama upaya berjalan, tombol utama menjadi "Lanjutkan pembayaran".
+    updatePayLabel()
 
     if (res.status === 'PAID') {
+      // Nominal dibaca SEBELUM clearPending() mengosongkan `pending`.
+      const paidAmount = Number(res.amount || pending.amount) || 0
       clearPending()
-      cardPaid(pending.amount)
+      cardPaid(paidAmount)
       load(true)
       return
     }
@@ -737,7 +733,6 @@ export default function infaq(root) {
       const lanjut = await confirmDialog(`Nominal akhir dari penyedia: ${rupiah(res.amount)}. Lanjutkan ke pembayaran?`, { ok: 'Lanjut bayar' })
       if (!lanjut) {
         clearPending()
-        clearStatus()
         return
       }
     }
@@ -767,6 +762,7 @@ export default function infaq(root) {
     quietClose = false
     pollToken++
     writePending(null)
+    updatePayLabel()
   }
 
   /** Halaman penuh — CGS menolak iframe; di aplikasi dipakai Custom Tab (bukan WebView sematan). */
@@ -830,7 +826,7 @@ export default function infaq(root) {
         }
       }
       // Batas waktu QR ikut diperbarui agar tidak terlihat "beku".
-      const expiryEl = statusEl.querySelector('[data-qr-expiry]')
+      const expiryEl = paySheet?.el?.querySelector('[data-qr-expiry]')
       if (pending?.qr && expiryEl) expiryEl.textContent = expiryText(pending.expiresAt)
       if (Date.now() > deadline) {
         // Biarkan instruksi QR tetap terlihat; hanya perbarui bila memang belum ada instruksi.
@@ -887,38 +883,13 @@ export default function infaq(root) {
       toast('Persetujuan dibatalkan. Akad akan tampil lagi saat Anda berinfaq.')
       return
     }
-    if (t.closest('[data-cgs-dismiss]')) {
-      // Menutup kartu bukan bukti bayar: hentikan pemantauan, status tetap di server.
-      clearPending()
-      closeStatusSheet()
-      clearStatus()
-      return
-    }
     if (t.closest('[data-qr-download]')) {
       void downloadQris(t.closest('[data-qr-download]'))
       return
     }
-    if (t.closest('[data-qr-open]')) {
-      void openPaySheet()
-      return
-    }
-    const open = t.closest('[data-cgs-open]')
-    if (open) {
-      const url = open.dataset.cgsOpen || ''
-      // Hanya URL CGS yang pernah lolos validasi server yang bisa sampai ke sini.
-      if (!/^https:\/\//.test(url)) return
-      return openCheckout(url)
-    }
     if (t.closest('[data-methods-retry]')) {
       methodsDownText.textContent = 'Membaca ulang daftar metode…'
       return loadMethods()
-    }
-    const check = t.closest('[data-cgs-check]')
-    if (check) {
-      pending = pending || { id: check.dataset.cgsCheck, amount: null }
-      writePending({ ...pending, at: Date.now() })
-      cardWaiting()
-      return pollAttempt(pending.id, { interval: 1200, total: 45_000 })
     }
     if (t.closest('[data-reload]')) {
       doaEl.innerHTML = skeleton(3)
@@ -937,10 +908,10 @@ export default function infaq(root) {
   const onVisible = () => {
     if (document.visibilityState !== 'visible' || !alive) return
     load(true)
-    if (pending) {
-      cardWaiting()
-      void pollAttempt(pending.id, { interval: 1500, total: 60_000 })
-    }
+    if (!pending) return
+    // Kembali dari aplikasi bank: buka lagi popup instruksinya, jangan menutup popup yang masih terbuka.
+    if (!paySheet && !statusSheet) reopenPending()
+    void pollAttempt(pending.id, { interval: 1500, total: 60_000 })
   }
   document.addEventListener('visibilitychange', onVisible)
 
@@ -957,17 +928,17 @@ export default function infaq(root) {
       checkoutUrl: same && typeof saved.checkoutUrl === 'string' ? saved.checkoutUrl : '',
       expiresAt: same && typeof saved.expiresAt === 'string' ? saved.expiresAt : null
     }
-    // Upaya yang belum selesai: kartu ringkas dengan tombol membuka QRIS lagi.
-    if (pending.qr) showResumeCard()
-    else if (pending.checkoutUrl) cardPayPage({ amount: pending.amount, url: pending.checkoutUrl })
-    else cardWaiting()
+    // Upaya yang belum selesai: popup instruksinya dibuka lagi (tanpa kartu di halaman).
+    if (fromUrl) reopenPending()
+    else updatePayLabel()
     void pollAttempt(resume, { interval: 2500, total: 10 * 60 * 1000 })
   }
 
   return () => {
     alive = false
-    clearStatus()
     sheet && sheet.close()
+    closeStatusSheet()
+    closePaySheet()
     document.removeEventListener('visibilitychange', onVisible)
   }
 }

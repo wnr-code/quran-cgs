@@ -914,7 +914,7 @@ test('halaman infaq: QRIS tampil di popup dari bawah, kartu sama dengan hasil un
   assert.match(css, /\.qr-sheet-hint \{/)
   assert.match(css, /\.qr-sheet-expiry \{/)
   // Perpindahan ke halaman CGS hanya terjadi bila tidak ada QR (metode handoff gateway).
-  assert.match(page, /data-cgs-open=/)
+  assert.match(page, /const cardPayPage = \(\{ amount, url \}\) =>/)
   assert.match(page, /if \(pending\.checkoutUrl\) \{/)
   assert.doesNotMatch(page, /if \(res\.checkout_url\) return openCheckout/)
   assert.doesNotMatch(page, /<iframe/)
@@ -949,8 +949,10 @@ test('halaman infaq: instruksi & hasil pembayaran tampil sebagai popup dari bawa
   assert.match(page, /const cardPaid = \(amount\) =>\n    payStatusSheet\(\{/)
   assert.match(page, /const cardEnded = \(text\) =>\n    payStatusSheet\(\{/)
   // Tidak ada lagi kartu status pembayaran yang ditulis langsung ke halaman.
-  assert.doesNotMatch(page, /statusCard\(`<p class="eyebrow">\$\{icon\('info'\)\}Lanjutkan pembayaran/)
-  assert.doesNotMatch(page, /statusCard\(`<p class="eyebrow">\$\{icon\('check'\)\}Terima kasih/)
+  // Tidak ada lagi kartu status yang ditulis ke halaman: semuanya lewat lembar bawah.
+  assert.doesNotMatch(page, /statusCard\(/)
+  assert.doesNotMatch(page, /data-cgs-status/)
+  assert.match(page, /function reopenPending\(\)/)
   // Tombol aksi besar di dalam lembar + gaya yang menyertainya.
   assert.match(page, /class="btn btn-primary btn-block" data-ps-open=/)
   assert.match(page, /class="btn btn-primary btn-block" data-ps-check/)
