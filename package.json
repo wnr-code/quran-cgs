@@ -1,7 +1,7 @@
 {
   "name": "quranku",
   "private": true,
-  "version": "1.4.62",
+  "version": "1.4.63",
   "description": "QuranKu — Al-Qur'an digital (PWA + Capacitor Android)",
   "license": "MIT",
   "author": "WNR Code (https://github.com/wnr-code)",
