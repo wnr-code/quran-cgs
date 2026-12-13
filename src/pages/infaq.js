@@ -177,13 +177,15 @@ export default function infaq(root) {
       <p class="akad-status" data-akad-status hidden></p>
     </section>
     <div class="infaq-stats" data-stats hidden></div>
-    <section class="card"><p class="eyebrow">${icon('heart')} Mutiara Doa & Ucapan</p>
+    <section class="card"><div class="doa-head"><p class="eyebrow">${icon('heart')} Mutiara Doa &amp; Ucapan</p><button type="button" class="doa-reload" data-reload aria-label="Muat ulang papan kebaikan">${icon('refresh')}</button></div>
       <p class="doa-ayat">“Perumpamaan orang yang menginfakkan hartanya di jalan Allah seperti sebutir biji yang menumbuhkan tujuh tangkai, pada setiap tangkai seratus biji.” <small>QS. Al-Baqarah: 261</small></p>
-      <div data-doa>${skeleton(4)}</div></section>
+      <div data-doa>${skeleton(4)}</div>
+      <p class="doa-marquee-hint" data-marquee-hint hidden>Ketuk papan doa untuk menjeda atau melanjutkan gulir.</p></section>
     <p class="hint pad">Nama & nominal tidak ditampilkan demi menjaga keikhlasan. Hanya doa/ucapan yang Anda tulis di formulir infaq yang dibagikan di sini (boleh dikosongkan). Papan diperbarui otomatis setelah pembayaran dikonfirmasi penyedia.</p>
   </div>`
   const page = root.firstElementChild
   const doaEl = $('[data-doa]', root)
+  const doaHintEl = $('[data-marquee-hint]', root)
   const statsEl = $('[data-stats]', root)
   const akadStatus = $('[data-akad-status]', root)
   const form = $('[data-infaq-form]', root)
@@ -211,6 +213,8 @@ export default function infaq(root) {
   // Waktu doa terbaru yang sudah pernah tampil. Dipakai sekali untuk menyorot doa baru;
   // bukan penanda "sudah bayar", hanya hiasan tampilan.
   let seenLatest = 0
+  /** Sidik isi papan doa: render ulang hanya bila isinya berubah, supaya posisi gulir tidak direset. */
+  let doaSig = ''
   let intent = null
 
   // ---------- Metode pembayaran ----------
@@ -235,8 +239,19 @@ export default function infaq(root) {
   }
 
   /** Label tombol bayar mengikuti nominal dan metode yang benar-benar dipilih. */
+  /**
+   * Formulir saat ini masih mewakili upaya berjalan? Nominal kosong (mis. sesi dipulihkan sebelum
+   * formulir diisi) dianggap cocok supaya upaya tersimpan tetap bisa dilanjutkan.
+   */
+  function sameIntentAsForm() {
+    const amount = currentAmount()
+    if (!amount) return !methodId || !pending?.method || pending.method === methodId
+    return matchesPending(amount, methodId)
+  }
+
   function updatePayLabel() {
-    if (pending) {
+    // "Lanjutkan" hanya untuk upaya yang mewakili formulir; niat yang sudah berubah kembali normal.
+    if (pending && sameIntentAsForm()) {
       payBtn.innerHTML = `${icon('refresh')}Lanjutkan pembayaran`
       return
     }
@@ -269,15 +284,19 @@ export default function infaq(root) {
       title: 'Pilih metode pembayaran',
       content: `<div class="method-sheet">
         <p class="method-sheet-hint">Daftar resmi dari CGS Pay. QRIS dipindai tanpa meninggalkan aplikasi; metode lain membuka halaman pembayaran penyedia.</p>
+        ${pending ? '<p class="method-sheet-warn">Masih ada pembayaran berjalan. Memilih metode lain akan meninggalkannya — pembayaran yang sudah terlanjur dilakukan tetap tercatat.</p>' : ''}
         <div class="method-sheet-list" role="radiogroup" aria-label="Metode pembayaran">${list}</div>
       </div>`,
       onOpen(body, close) {
         for (const el of body.querySelectorAll('[data-pick]')) {
           el.onclick = () => {
             const next = el.dataset.pick
+            const changed = methods.some((m) => m.id === next) && next !== methodId
             if (methods.some((m) => m.id === next)) methodId = next
             renderMethods()
             close()
+            // Niat baru: upaya metode lama tidak boleh muncul lagi saat tombol infaq ditekan.
+            if (changed && pending && pending.method !== methodId) abandonPending()
           }
         }
       },
@@ -361,11 +380,13 @@ export default function infaq(root) {
   }
 
   function mulaiInfaq() {
-    // Satu pembayaran aktif pada satu waktu: buka lagi popup instruksinya (tanpa kartu di halaman).
-    if (pending && (pending.qr || pending.checkoutUrl || pending.id)) {
+    const amount = currentAmount()
+    // Upaya yang berjalan hanya dilanjutkan bila niatnya sama (nominal & metode yang sama).
+    if (pending && matchesPending(amount, methodId)) {
       if (reopenPending()) return
     }
-    const amount = currentAmount()
+    // Niat berubah: tinggalkan upaya lama supaya QR/halaman metode sebelumnya tidak muncul lagi.
+    if (pending) abandonPending()
     const bad = amountProblem(amount, currentMethod())
     if (bad) {
       toast(bad)
@@ -459,7 +480,8 @@ export default function infaq(root) {
         <p class="pay-status-amount">${pending?.amount ? rupiah(pending.amount) : 'Menunggu konfirmasi'}</p>
         <p class="pay-status-text">Status diperbarui otomatis setelah penyedia mengonfirmasi pembayaran. Jangan menutup aplikasi bank sebelum pembayaran selesai.</p>`,
       actions: `<button type="button" class="btn btn-primary btn-block" data-ps-check>${icon('refresh')}Periksa status</button>
-        <button type="button" class="btn btn-block" data-ps-close>${icon('close')}Tutup</button>`
+        <button type="button" class="btn btn-block" data-ps-close>${icon('close')}Tutup</button>
+        <button type="button" class="pay-cancel" data-ps-cancel>Batalkan pembayaran &amp; pilih metode lain</button>`
     })
   /** Hitung sisa waktu instruksi (dd/HH:MM) dari `expires_at`; '' bila tidak diketahui. */
   function expiryText(expiresAt) {
@@ -513,6 +535,7 @@ export default function infaq(root) {
           <button type="button" class="btn sm" data-cgs-check>${icon('refresh')}Periksa status</button>
           <button type="button" class="btn sm" data-close>${icon('close')}Tutup</button>
         </div>
+        <button type="button" class="pay-cancel" data-cancel>Batalkan pembayaran &amp; pilih metode lain</button>
         <p class="qr-sheet-hint">Pindai dengan aplikasi bank atau e-wallet. Status diperbarui otomatis — jangan menutup aplikasi bank sebelum pembayaran selesai.</p>
         <p class="qr-sheet-expiry" data-qr-expiry>${esc(expiryText(pending.expiresAt))}</p>
         <p class="qr-sheet-foot">pay.cgs.my.id · POWERED BY CGS PAY BRIDGE</p>
@@ -524,6 +547,10 @@ export default function infaq(root) {
           void pollAttempt(pending.id, { interval: 900, total: 30_000 })
         }
         body.querySelector('[data-close]').onclick = () => close()
+        body.querySelector('[data-cancel]').onclick = () => {
+          close()
+          abandonPending()
+        }
       },
       onClose() {
         paySheet = null
@@ -737,6 +764,7 @@ export default function infaq(root) {
     pending = {
       id: res.attempt_id,
       amount: Number(res.amount || amount),
+      requested: Number(amount) || Number(res.amount) || 0,
       method: method || methodId,
       qr: qrOf(res),
       checkoutUrl: typeof res.checkout_url === 'string' ? res.checkout_url : '',
@@ -776,6 +804,21 @@ export default function infaq(root) {
     }
     cardPreparing()
     await pollAttempt(res.attempt_id, { autoOpen: true, interval: 2500, total: 60_000 })
+  }
+
+  /** Upaya tersimpan masih mewakili niat formulir saat ini (nominal awal & metode)? */
+  function matchesPending(amount, method) {
+    if (!pending) return false
+    const asked = Number(pending.requested || pending.amount) || 0
+    if (asked !== Number(amount)) return false
+    return !pending.method || !method || pending.method === method
+  }
+
+  /** Tinggalkan upaya berjalan (mis. pengguna berganti metode) tanpa layar "belum selesai". */
+  function abandonPending() {
+    if (!pending) return
+    clearPending()
+    toast('Upaya sebelumnya dibatalkan. Pembayaran yang sudah terlanjur dilakukan tetap tercatat.')
   }
 
   function clearPending() {
@@ -888,16 +931,24 @@ export default function infaq(root) {
       const latest = data.doa.reduce((m, r) => Math.max(m, r.at), 0)
       const markNew = seenLatest > 0 && latest > seenLatest
       seenLatest = Math.max(seenLatest, latest)
+      const sig = data.doa.map((r) => `${r.at}:${r.message.length}:${r.message.slice(0, 12)}`).join('|')
+      if (sig === doaSig) return
+      doaSig = sig
+      const card = (r, i, dup = false) =>
+        `<article class="doa-item${dup ? ' doa-dup' : ''}${markNew && r.at > 0 && r.at === latest ? ' is-new' : ''}" style="--i:${Math.min(i, 6)}"${dup ? ' aria-hidden="true"' : ''}><blockquote class="doa-msg">${esc(r.message)}</blockquote><small class="doa-meta">Hamba Allah · ${formatDateTime(r.at)}</small></article>`
+      const cards = data.doa.map((r, i) => card(r, i)).join('')
+      // Bergulir: dua salinan konten dalam satu lintasan, animasi CSS -50% = lingkaran tanpa jeda.
+      const marquee = data.doa.length >= 3
       doaEl.innerHTML = data.doa.length
-        ? `<ul class="doa-list" aria-label="Doa & ucapan">${data.doa
-            .map(
-              (r, i) =>
-                `<li class="doa-item${markNew && r.at > 0 && r.at === latest ? ' is-new' : ''}" style="--i:${Math.min(i, 6)}"><blockquote class="doa-msg">${esc(r.message)}</blockquote><small class="doa-meta">Hamba Allah · ${formatDateTime(r.at)}</small></li>`
-            )
-            .join('')}</ul>`
+        ? marquee
+          ? `<div class="doa-marquee" data-marquee tabindex="0" role="group" aria-label="Papan doa dan ucapan, bergulir otomatis. Ketuk untuk menjeda."><div class="doa-track" data-track style="--doa-dur:${Math.min(180, Math.max(26, data.doa.length * 7))}s">${cards}${data.doa.map((r, i) => card(r, i, true)).join('')}</div></div>`
+          : `<ul class="doa-list" aria-label="Doa & ucapan">${data.doa.map((r, i) => `<li class="doa-item${markNew && r.at > 0 && r.at === latest ? ' is-new' : ''}" style="--i:${Math.min(i, 6)}"><blockquote class="doa-msg">${esc(r.message)}</blockquote><small class="doa-meta">Hamba Allah · ${formatDateTime(r.at)}</small></li>`).join('')}</ul>`
         : `<div class="infaq-empty">${icon('heart')}<p>Belum ada doa yang dibagikan.<br />Tulis doa atau pesan Anda di formulir infaq — ia akan tampil di sini tanpa nama & nominal.</p></div>`
+      if (doaHintEl) doaHintEl.hidden = !marquee
     } catch {
       if (!alive) return
+      // Paksa render ulang pada percobaan berikutnya (isi papan belum berubah, tampilan gagal).
+      doaSig = ''
       doaEl.innerHTML = `<div class="state small">${icon('cloudOff', 'state-icon')}<p>${navigator.onLine ? 'Papan kebaikan belum dapat dimuat.' : 'Papan kebaikan memerlukan koneksi internet.'}</p><button class="btn sm" data-reload>${icon('refresh')}Muat ulang</button></div>`
     }
   }
@@ -932,9 +983,24 @@ export default function infaq(root) {
       return loadMethods()
     }
     if (t.closest('[data-reload]')) {
+      doaSig = ''
       doaEl.innerHTML = skeleton(3)
       return load(true)
     }
+    // Papan doa bergulir: ketuk untuk menjeda, ketuk lagi untuk melanjutkan.
+    const marquee = t.closest('[data-marquee]')
+    if (marquee) {
+      const paused = marquee.classList.toggle('is-paused')
+      marquee.setAttribute('aria-label', `Papan doa dan ucapan${paused ? ', dijeda' : ', bergulir otomatis'}. Ketuk untuk ${paused ? 'melanjutkan' : 'menjeda'}.`)
+      if (doaHintEl) doaHintEl.textContent = paused ? 'Gulir dijeda. Ketuk papan doa untuk melanjutkan.' : 'Ketuk papan doa untuk menjeda atau melanjutkan gulir.'
+    }
+  })
+  page.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    const marquee = e.target instanceof Element ? e.target.closest('[data-marquee]') : null
+    if (!marquee) return
+    e.preventDefault()
+    marquee.click()
   })
 
   // Kembali dari halaman CGS: aplikasi dibuka lewat App Link (/infaq?cgs_attempt=…), atau
@@ -963,6 +1029,7 @@ export default function infaq(root) {
     pending = {
       id: resume,
       amount: same ? Number(saved.amount) || null : null,
+      requested: same ? Number(saved.requested || saved.amount) || null : null,
       method: same && typeof saved.method === 'string' ? saved.method : '',
       qr: same && typeof saved.qr === 'string' ? saved.qr : '',
       checkoutUrl: same && typeof saved.checkoutUrl === 'string' ? saved.checkoutUrl : '',

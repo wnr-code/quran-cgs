@@ -249,6 +249,16 @@ pengamatan, **belum pernah diuji terhadap Trakteer sungguhan**, dan bisa salah a
 
 Uji dengan satu transaksi nominal kecil sebelum mengandalkannya.
 
+### Berganti metode & membatalkan
+
+- Memilih metode lain di popup **Pilih metode** langsung meninggalkan upaya yang sedang berjalan (peringatan tampil
+  di popup itu). Tombol infaq kembali normal dan menekannya membuat pembayaran **baru** dengan metode itu — QR/halaman
+  metode lama tidak muncul lagi. Hal yang sama berlaku bila nominal diubah.
+- Popup QRIS dan popup *Menunggu pembayaran* punya **Batalkan pembayaran & pilih metode lain** (teks bergaris bawah,
+  bukan tombol utama). Membatalkan menghapus upaya lokal; pembayaran yang sudah terlanjur dilakukan tetap tercatat
+  karena lunas hanya ditentukan callback CGS.
+- Upaya hanya dilanjutkan ("Lanjutkan pembayaran") bila niat formulir masih sama: nominal awal dan metode yang sama.
+
 ## Papan Kebaikan (anonim)
 
 `GET /api/donors`: hitungan kebaikan tercatat + jumlah doa, dan 30 doa/ucapan terbaru (hanya yang punya pesan).
@@ -257,6 +267,19 @@ tetap disimpan di D1 untuk pencocokan niat infaq di sisi server. Transaksi uji (
 Pesan diambil dari `supporter_message` (webhook) dan `support_message` (Public API `/supports`); keduanya dibersihkan
 (tanpa `<>`/karakter kontrol, maks. 280) dan di-escape saat ditampilkan. Field webhook lain (`supporter_avatar`,
 `media`, `unit_icon`, `net_amount`) sengaja diabaikan: avatar = privasi, media = relevansi/keamanan, `net_amount` = keuangan internal.
+
+### Tampilan bergulir
+
+Dinding doa bergulir **pelan dari bawah ke atas, terus-menerus**, dan berhenti hanya bila diketuk (ketuk lagi untuk
+melanjutkan; bisa juga dengan Enter/Spasi saat fokus). Teknis: dua salinan kartu dalam satu lintasan
+(`.doa-track`) dengan animasi CSS `doa-scroll` linear `infinite` sebesar `-50%`, jadi sambungannya tanpa jeda;
+`--doa-dur` dihitung dari jumlah doa (26–180 detik per putaran). Tidak ada timer JavaScript. Gulir hanya dipakai
+bila ada **3 doa atau lebih** (kurang dari itu daftar statis agar tidak terlihat aneh), dan
+`prefers-reduced-motion: reduce` mematikan gulir serta menyembunyikan salinan duplikat.
+
+Tombol **muat ulang** (ikon panah di kepala kartu) memuat ulang papan tanpa menghapus data aplikasi — halaman Infaq
+di APK tidak punya pull-to-refresh. Papan juga tidak dirender ulang bila isinya sama, sehingga posisi gulir dan
+status jeda tidak hilang saat aplikasi dibuka kembali.
 
 ## Pembatasan
 

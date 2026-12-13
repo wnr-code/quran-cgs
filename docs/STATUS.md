@@ -13,6 +13,20 @@ Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari
 
 ## Infaq: CGS Pay (menggantikan popup Trakteer)
 
+### Perbaikan dari laporan pemakaian APK (2026-11)
+
+- **Ganti metode tidak berpengaruh.** Dulu memilih BNI/BRIVA setelah QRIS tetap menampilkan QR lama karena
+  `mulaiInfaq()` selalu membuka lagi upaya tersimpan. Sekarang upaya hanya dilanjutkan bila nominal awal + metode
+  masih sama (`matchesPending`); memilih metode lain di popup langsung memanggil `abandonPending()`, dan label
+  "Lanjutkan pembayaran" tidak lagi menempel pada formulir yang sudah berubah (`sameIntentAsForm`).
+- **Tidak ada tombol batal.** Popup QRIS dan popup *Menunggu pembayaran* kini punya **Batalkan pembayaran & pilih
+  metode lain** (`.pay-cancel`), sehingga pengguna tidak perlu menghapus data aplikasi untuk berganti metode.
+- **Halaman terasa tidak bisa di-refresh.** Ditambah tombol muat ulang papan kebaikan di kepala kartu; papan tidak
+  dirender ulang bila isinya sama, jadi posisi gulir tidak direset.
+- **Papan doa bergulir.** Dinding doa kini marquee vertikal pelan (bawah → atas, tanpa henti) yang berhenti saat
+  diketuk; dua salinan konten untuk sambungan mulus, `prefers-reduced-motion` mematikan gulir. Tes lama yang
+  melarang marquee diganti asersi baru (gulir, jeda, salinan duplikat, reduced motion).
+
 ### Audit Infaq (perbaikan terakhir)
 
 - **Sesi yang masih disiapkan.** Respons CGS `202` / `provider_checkout_ready:false` tanpa instruksi dulu
