@@ -924,9 +924,10 @@ test('halaman infaq: QRIS tampil di popup dari bawah, kartu sama dengan hasil un
   assert.match(page, /includeCta: true/)
   assert.match(card, /qrModel\(qr, 'H'\)/)
   assert.match(card, /export async function qrisCardPng/)
-  // QRIS jadi mode utama (inline); metode lain tetap bisa dibuka, tidak dikunci.
-  assert.match(page, /const qrisMode = qrisAvailable && !showAllMethods/)
-  assert.match(page, /data-methods-more/)
+  // QRIS jadi pilihan awal; metode lain tetap tersedia lewat popup (daftar tidak dikunci).
+  assert.match(page, /if \(qrisAvailable\) methodId = 'qris'/)
+  assert.match(page, /data-method-open/)
+  assert.match(page, /function openMethodSheet\(\)/)
   // Kartu mengikuti templat QuranKu: header, badge, logo QRIS, CTA, footer, ornamen.
   assert.match(card, /AI-Quran Digital/)
   assert.match(card, /BRIDGE CGS PAY/)
@@ -935,6 +936,25 @@ test('halaman infaq: QRIS tampil di popup dari bawah, kartu sama dengan hasil un
   assert.match(card, /SCAN UNTUK INFAQ \/ BAYAR/)
   assert.match(card, /pay\.cgs\.my\.id/)
   assert.match(card, /POWERED BY CGS PAY BRIDGE \u2022 QURANKU DIGITAL/)
+})
+
+test('halaman infaq: pilih metode lewat popup dari bawah, bukan daftar terbuka', () => {
+  const page = readFileSync('src/pages/infaq.js', 'utf8')
+  const css = readFileSync('src/styles/main.css', 'utf8')
+  // Daftar metode tidak dirender inline lagi: hanya satu baris ringkas + tombol Ubah.
+  assert.doesNotMatch(page, /data-method-list/)
+  assert.doesNotMatch(page, /data-methods-more/)
+  assert.doesNotMatch(page, /infaq-method-item/)
+  assert.match(page, /class="infaq-picker" data-method-open/)
+  assert.match(page, /class="method-sheet"/)
+  assert.match(page, /data-pick="\$\{esc\(m\.id\)\}"/)
+  // Popup memakai lembar bawah yang sama dengan kartu QRIS (openSheet + pegangan).
+  assert.match(page, /methodSheet = openSheet\(\{/)
+  assert.match(css, /\.method-opt\[aria-checked='true'\] \{/)
+  assert.match(css, /\.method-opt-radio \{/)
+  assert.match(css, /\.infaq-picker-act \{/)
+  // Pilihan hanya diambil dari daftar CGS; tidak ada ID tebakan.
+  assert.match(page, /if \(methods\.some\(\(m\) => m\.id === next\)\) methodId = next/)
 })
 
 test('halaman infaq: dinding doa anonim tanpa nama, nominal, podium, atau tab periode', () => {

@@ -10,7 +10,9 @@ delapan): header ikon + *QuranKu* + pil *AI-Quran Digital*, badge *BRIDGE CGS PA
 emas–zamrud, QR dengan **logo QRIS di tengah**, nominal, tombol **Unduh QRIS**, *Periksa status*, dan
 *Tutup*, plus footer `pay.cgs.my.id`. Popup ditutup → kartu ringkas *Pembayaran belum selesai* dengan
 tombol **Buka QRIS**. **Tidak ada pengalihan halaman** untuk jalur ini. Metode lain (bila akun CGS punya)
-tetap bisa dibuka lewat tautan kecil *Metode lain (n)* — daftar tidak dikunci ke QRIS.
+dipilih lewat baris ringkas **Metode pembayaran** → tombol **Ubah** membuka **popup dari bawah**
+(*Pilih metode pembayaran*) berisi daftar resmi CGS Pay — daftar tidak lagi terbuka di halaman dan
+tidak dikunci ke QRIS.
 
 - **Satu templat, dua kegunaan.** `src/components/qris-card.js` membangun kartu sebagai SVG 1080×1620
   (`qrisCardSvg`). Popup menampilkan SVG itu apa adanya; **Unduh QRIS** merasterisasinya (`qrisCardPng`,
