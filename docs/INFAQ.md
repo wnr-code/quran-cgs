@@ -107,12 +107,39 @@ ditampilkan sebelum halaman pembayaran dibuka.
   `JSON.parse`, dibandingkan waktu-konstan (`functions/lib/cgs.js`).
 - Event harus `payment.paid` dengan `data.status === "PAID"`; `payment_id`, `order_id`, `external_reference`,
   `amount`, dan `currency` harus cocok dengan baris D1.
+- **ID pembayaran dibaca dari `data.payment_id`** (bentuk di dokumentasi CGS), dengan `paymentId`/`id` hanya sebagai
+  bentuk lama. `order_id` opsional untuk pencocokan bila penyedia tidak mengirimnya.
+- Upaya yang terlanjur ditutup lokal (`EXPIRED`/`FAILED`, mis. karena callback sebelumnya ditolak) **tetap dilunasi**
+  bila callback bertanda tangan dengan identitas yang cocok datang — uang sudah masuk, jadi status tidak boleh
+  menggantung. Kejadian ini dicatat sebagai `cgs:last_reconcile` dan tampil di `/api/cgs/diag`.
 - `event.id` di body harus sama dengan `X-CGS-Event-Id`.
 - `event: "webhook.test"` (tombol **Tes webhook** di dasbor CGS) dijawab **200** dengan
   `{ ok: true, event: "webhook.test", challenge: <dari body> }` dan **tidak** menyentuh donasi/upaya apa pun.
   Event lain dijawab `400` agar CGS berhenti mencoba.
 - Satu `DB.batch()` atomik: tandai lunas + catat `cgs_webhook_events` (+ donasi bila ingest diaktifkan).
 - Jawaban 204 untuk event yang sudah pernah diproses; non-2xx agar CGS mengirim ulang.
+- Setiap penolakan mencatat `reason` (dan nama field `data` bila bentuknya tak dikenal) di `cgs:last_webhook`,
+  sehingga `/api/cgs/diag` bisa menjawab "kenapa Relay mengulang" tanpa membuka log.
+
+### Transaksi sudah PAID di CGS tetapi aplikasi masih menunggu
+
+Gejalanya: pembayaran sukses di CGS/Trakteer, Relay menandai delivery belum `DELIVERED`, dan halaman Infaq tetap
+"Menunggu pembayaran". Penyebab yang pernah terjadi: receiver membaca `data.id` padahal CGS mengirim
+`data.payment_id`, sehingga setiap callback dijawab `422 invalid_payment_data` dan Relay terus mengulang.
+
+Pemulihan (tanpa membayar ulang):
+
+1. Pastikan Worker terbaru sudah ter-deploy: `GET https://quran.cgs.my.id/api/cgs/webhook` → `405` dengan
+   `build` yang sama seperti `/api/cgs/methods`.
+2. Buka `GET /api/cgs/diag?token=…` → lihat `last_webhook`. `reason: "invalid_payment_data"` + `fields` tanpa
+   `payment_id` menandakan bentuk payload; `invalid_signature` berarti `CGS_WH_SECRET` salah (pakai nilai `whSecret`
+   apa adanya, termasuk prefix).
+3. Di dasbor CGS → **Relay**, tekan **Replay** pada delivery yang gagal. Balasan harus `2xx` (204 bila baru diproses,
+   204 juga untuk duplikat) dan status menjadi `DELIVERED`.
+4. Buka lagi `/api/cgs/diag`: `last_webhook.status` = 204, dan bila upaya sempat `EXPIRED`/`FAILED`,
+   `last_reconcile` menampilkan `from` status lamanya. Aplikasi (tombol **Periksa status**) langsung menampilkan lunas.
+5. Selisih nominal (mis. diminta Rp1.500, dibayar Rp2.000) adalah pembulatan QRIS yang disetujui pengguna — bukan
+   masalah Relay.
 
 ## Yang perlu Anda atur
 

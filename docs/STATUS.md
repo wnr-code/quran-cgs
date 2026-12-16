@@ -13,6 +13,18 @@ Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari
 
 ## Infaq: CGS Pay (menggantikan popup Trakteer)
 
+### Callback CGS ditolak 422 (transaksi PAID tapi status menggantung)
+
+- **Akar masalah:** dokumentasi CGS mengirim ID pembayaran sebagai `data.payment_id`, sedangkan receiver membaca
+  `data.id` → setiap `payment.paid` dijawab `422 invalid_payment_data`, Relay mengulang terus, dan aplikasi tetap
+  "menunggu". Diperbaiki: `paymentIdOf()` menerima `payment_id` (utama), `paymentId`, lalu `id`; `order_id`
+  opsional (`orderId` juga diterima).
+- **Upaya yang sudah ditutup lokal** (`EXPIRED`/`FAILED`) kini tetap dilunasi bila callback bertanda tangan dengan
+  identitas cocok datang (uang sudah masuk), dicatat sebagai `cgs:last_reconcile` dan tampil di `/api/cgs/diag`.
+- **Diagnosa tanpa log:** setiap penolakan mencatat `reason` + nama field `data` di `cgs:last_webhook`.
+- Tes: 175 lulus, termasuk bentuk resmi `data.payment_id`, bentuk lama `data.id`, payload asing 422 + `fields`,
+  dan replay untuk upaya `EXPIRED` (204, tanpa baris ganda).
+
 ### Perbaikan dari laporan pemakaian APK (2026-11)
 
 - **Ganti metode tidak berpengaruh.** Dulu memilih BNI/BRIVA setelah QRIS tetap menampilkan QR lama karena

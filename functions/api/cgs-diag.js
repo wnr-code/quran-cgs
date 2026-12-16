@@ -50,6 +50,7 @@ export async function onRequestGet({ request, env }) {
     },
     last_error: null,
     last_webhook: null,
+    last_reconcile: null,
     build: DEPLOY_MARKER,
     methods: null,
     recent: []
@@ -65,6 +66,12 @@ export async function onRequestGet({ request, env }) {
   try {
     const row = await metaGet(env.DB, 'cgs:last_webhook')
     if (row) out.last_webhook = JSON.parse(row.v)
+  } catch {}
+
+  // Terakhir kali callback PAID menyelamatkan upaya yang sudah ditutup lokal (replay Relay).
+  try {
+    const row = await metaGet(env.DB, 'cgs:last_reconcile')
+    if (row) out.last_reconcile = JSON.parse(row.v)
   } catch {}
 
   // Daftar metode yang benar-benar aktif di aplikasi QuranKu menurut CGS (sumber kebenaran).
