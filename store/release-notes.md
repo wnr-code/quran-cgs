@@ -7,16 +7,17 @@ jadi catatan ini hanya perlu memuat perubahan sejak versi yang sedang dipakai pe
 ## 1.4.65 — 16 Desember 2026 (untuk rilis yang akan datang)
 
 ```
-"Gunakan lokasi saya" berhasil pada ketukan pertama, tanpa isi manual.
-Unduh gambar ayat kini tersimpan di Galeri (Pictures/QuranKu).
-Tombol Bagikan dan Salin berfungsi di semua halaman; tautan WhatsApp langsung ke surah atau jadwal salat, ?adzan= memutar adzan.
-Di dalam aplikasi tidak ada lagi tawaran "Buka di aplikasi"; tombol Pasang di Android langsung membuka Play Store.
+“Gunakan lokasi saya” berhasil pada ketukan pertama; unduh gambar ayat tersimpan di Galeri.
+Infaq: metode bisa diganti kapan saja, ada tombol Batalkan pembayaran, dan lunas langsung tercatat.
+Papan Kebaikan: doa bergulir pelan dari bawah ke atas, ketuk untuk menjeda; ada tombol muat ulang.
+Tombol Bagikan dan Salin berfungsi di semua halaman; tautan dari WhatsApp langsung ke surah atau jadwal salat.
 Perbaikan: Kelola Offline normal, pintasan ikon tepat, tautan rusak tidak halaman kosong.
 ```
 
-**467/500 karakter.** Angka di atas dihitung tanpa baris kosong pembuka/penutup.
-Pengguna Play masih di **1.4.42**, jadi teks ini mencakup 1.4.43–1.4.49 sekaligus (lokasi, Galeri,
-Bagikan/Salin, tautan WhatsApp, lalu perilaku pasang/perbarui), bukan hanya perubahan terakhir.
+**491/500 karakter.** Pengguna Play masih di **1.4.42**, jadi teks ini tetap mencakup 1.4.43–1.4.64
+(lokasi, Galeri, Bagikan/Salin, tautan WhatsApp, perilaku pasang) sekaligus perubahan Infaq CGS Pay:
+pembayaran berupa popup, ganti metode tanpa menghapus data aplikasi, tombol batalkan, status lunas yang
+langsung tercatat setelah callback penyedia, dan Papan Kebaikan yang doanya bergulir.
 
 ## 1.4.47 — 22 November 2026 (untuk rilis yang akan datang)
 
