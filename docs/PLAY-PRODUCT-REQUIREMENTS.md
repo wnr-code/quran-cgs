@@ -20,7 +20,7 @@ Apa yang berubah:
 
 | Persyaratan | Kondisi QuranKu | Bukti / cara memeriksa |
 |---|---|---|
-| DEX ≤ 10 MB (bila di atas, R8 ≥ 25%) | **Lihat baris "Ukuran DEX" di ringkasan build Android** — diukur otomatis setiap build release dari AAB (`base/dex/*.dex`) dan APK (`classes*.dex`), lalu muncul sebagai *annotation* + tabel di job summary | Workflow `android.yml` langkah *Verify APK and prepare install artifacts*; Play Console → **App bundle explorer** |
+| DEX ≤ 10 MB (bila di atas, R8 ≥ 25%) | **8,25 MB** pada ukuran terakhir (AAB *dan* APK, 16 Des 2026) → **di bawah ambang, syarat cakupan 25% tidak berlaku**. Diukur otomatis setiap build release dari AAB (`base/dex/*.dex`) dan APK (`classes*.dex`), muncul sebagai *annotation* + tabel di job summary | Workflow `android.yml` langkah *Verify APK and prepare install artifacts*; Play Console → **App bundle explorer** |
 | Memori P90 | Belum ada data perangkat publik; aplikasi berupa satu WebView (Capacitor) tanpa `largeHeap`, tanpa layanan latar, tanpa sensor terus-menerus | Play Console → **Android vitals → Overview → Memory** (harian) |
 | Lambang pemerintah | Tidak dipakai di ikon, screenshot, maupun teks listing | `assets/`, `store/screenshots/` |
 
@@ -29,6 +29,8 @@ Catatan teknis:
 - `android/app/build.gradle` masih memakai **`minifyEnabled false`**. Ini sengaja: R8 pada aplikasi Capacitor butuh
   `proguard-rules.pro` yang menjaga kelas plugin (`@JavascriptInterface`, `capacitor.plugins.json`) — tanpa uji
   perangkat, risiko "plugin hilang" lebih besar daripada manfaatnya **selama DEX masih di bawah 10 MB**.
+- DEX sekarang **8,25 MB = 82% dari ambang 10 MB**. Menambah satu SDK besar (peta, iklan, analytics, ML) bisa
+  melewatinya; karena itu pengukuran dijalankan setiap build dan akan memunculkan *warning* otomatis.
 - Bila suatu saat DEX melewati 10 MB (mis. menambah SDK besar), langkahnya: aktifkan
   `minifyEnabled true` + `shrinkResources true`, pakai `proguard-android-optimize.txt`, tambahkan aturan Capacitor
   (`-keep class com.getcapacitor.** { *; }`, `-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }`,
