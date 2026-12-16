@@ -150,6 +150,13 @@ Jangan commit keystore atau password. Contoh konfigurasi ada di `android/keystor
 
 Agar tidak perlu memilih JKS secara manual setiap rilis, simpan upload keystore yang sudah terdaftar dan nilainya sebagai GitHub Actions Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Workflow memakai key tersebut untuk menandatangani APK/AAB release dan mengunggah AAB bertanda tangan sebagai artefak `quranku-play-store-aab-signed`. Tanpa seluruh secret, build release dilewati dan hanya APK debug yang tersedia (tidak ada AAB unsigned). Simpan juga salinan terenkripsi keystore secara aman; jangan bagikan password atau isi keystore di chat/repository.
 
+## Persyaratan Produk Play (mulai 15 Februari 2027)
+
+Play memperkenalkan dua Persyaratan Produk baru: ambang memori (Android Vitals P90) dan kewajiban **R8 ≥ 25%**
+untuk aplikasi dengan **DEX > 10 MB**. Build rilis mengukur DEX otomatis dari AAB/APK dan menuliskannya di
+ringkasan job; status, cara memeriksa memori, dan rencana bila DEX melewati ambang ada di
+[docs/PLAY-PRODUCT-REQUIREMENTS.md](PLAY-PRODUCT-REQUIREMENTS.md).
+
 ## Checkout Infaq (CGS) di APK
 
 Halaman Infak memakai UI bersama; yang berbeda hanya cara membuka halaman pembayaran CGS. Tombol
