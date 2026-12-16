@@ -1,6 +1,6 @@
 # Status fitur — teruji, belum teruji, dan batasan
 
-Terakhir diperbarui: 14 November 2026 (versi 1.4.50 + infaq CGS Pay: metode dari daftar resmi, nama opsional, tes webhook).
+Terakhir diperbarui: 16 Desember 2026 (versi 1.4.65 + infaq CGS Pay: semua instruksi pembayaran berupa popup, ganti metode & batalkan, webhook membaca `data.payment_id`).
 
 ## Pengujian implementasi Capacitor
 
