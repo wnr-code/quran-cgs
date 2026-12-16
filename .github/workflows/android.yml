@@ -247,6 +247,29 @@ jobs:
               echo "unduh ulang dari halaman run ini, jangan dari unduhan lama di folder Unduhan."
             } >> "$GITHUB_STEP_SUMMARY"
             RELEASE_SHA256=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/release-signature.txt" | head -1 | tr -d '\r')
+            # Persyaratan Produk Play (berlaku 15 Februari 2027): bila DEX > 10 MB, minimal 25% cakupan
+            # optimization/shrinking/obfuscation. Ukur dari AAB (base/dex/*.dex) dan APK (classes*.dex).
+            DEX_AAB_BYTES=$(unzip -l "$AAB" 2>/dev/null | awk '/dex\/.*\.dex$/ {s+=$1} END {print s+0}')
+            if [ "${DEX_AAB_BYTES:-0}" -eq 0 ]; then
+              DEX_AAB_BYTES=$(unzip -l android/app/build/outputs/bundle/release/*.aab | awk '/\.dex$/ {s+=$1} END {print s+0}')
+            fi
+            DEX_APK_BYTES=$(unzip -l "$RELEASE_APK" | awk '/classes[0-9]*\.dex$/ {s+=$1} END {print s+0}')
+            DEX_AAB_MB=$(awk -v b="${DEX_AAB_BYTES:-0}" 'BEGIN{printf "%.2f", b/1048576}')
+            DEX_APK_MB=$(awk -v b="${DEX_APK_BYTES:-0}" 'BEGIN{printf "%.2f", b/1048576}')
+            if [ "${DEX_AAB_BYTES:-0}" -ge 10485760 ]; then
+              echo "::warning title=DEX ≥ 10 MB::DEX AAB ${DEX_AAB_MB} MB. Play (mulai 15 Feb 2027) meminta ≥25% cakupan optimization/shrinking/obfuscation — aktifkan R8/minify di android/app/build.gradle."
+            else
+              echo "::notice title=DEX di bawah 10 MB (bebas persyaratan DEX Play)::DEX AAB ${DEX_AAB_MB} MB, DEX APK ${DEX_APK_MB} MB. Ambang Play: 10 MB; di bawah itu persyaratan cakupan 25% tidak berlaku."
+            fi
+            {
+              echo ''
+              echo '### Ukuran DEX (Persyaratan Produk Play, 15 Feb 2027)'
+              echo ''
+              echo "| Wadah | Total DEX | Ambang Play | Status |"
+              echo '|---|---|---|---|'
+              echo "| AAB (base/dex) | **${DEX_AAB_MB} MB** | 10 MB | $( [ "${DEX_AAB_BYTES:-0}" -ge 10485760 ] && echo 'perlu R8 ≥25%' || echo 'di bawah ambang — berlaku otomatis' ) |"
+              echo "| APK release | **${DEX_APK_MB} MB** | — | informasi |"
+            } >> "$GITHUB_STEP_SUMMARY"
             RELEASE_SHA256_FMT=$(printf '%s' "$RELEASE_SHA256" | tr '[:lower:]' '[:upper:]' | sed 's/../&:/g; s/:$//')
             if [ -n "$RELEASE_SHA256_FMT" ]; then
               echo "::notice title=Upload key certificate SHA-256 (APK/AAB release)::$RELEASE_SHA256_FMT"
