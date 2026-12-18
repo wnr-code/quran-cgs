@@ -27,7 +27,8 @@ const TABS = [
   ['quran', "Al-Qur'an"]
 ]
 const NU_TITLE_TOTAL = NU_CATEGORIES.reduce((n, c) => n + (c.count || c.items.length), 0)
-const NU_OFFLINE_TOTAL = NU.categories.reduce((n, c) => n + c.items.length, 0)
+// Jumlah judul yang benar-benar punya teks (Arab + arti) dan bisa dibaca offline.
+const NU_OFFLINE_TOTAL = NU_CATEGORIES.reduce((n, c) => n + c.items.filter((d) => Array.isArray(d.parts) && d.parts.length).length, 0)
 const CATALOG_TOTAL = NU_CATEGORIES.length + 2 // Wudhu dan Shalat ditampilkan di tab tersendiri.
 const infaqButton = `<a class="doa-infaq-button" href="/infaq" aria-label="Dukung QuranKu melalui infaq">${icon('heart')}<span>Infaq</span></a>`
 const infaqCard = () => `<aside class="doa-support"><span class="doa-support-ic">${icon('heart')}</span><span class="doa-support-copy"><strong>Dukung QuranKu</strong><small>Infaq sukarela untuk pemeliharaan dan pengembangan aplikasi.</small></span><a class="btn sm" href="/infaq">Infaq ${icon('forward')}</a></aside>`
@@ -40,7 +41,7 @@ const CAT_CARDS = [
   { tab: 'quran', name: "Doa dari Al-Qur'an", icon: 'quran', desc: 'Ayat-ayat doa, langsung dari mushaf', n: DOA_QURAN.length }
 ]
 const SOURCE_NOTE = {
-  nu: 'Enam kategori awal menyimpan teks Arab, Latin, dan arti untuk dibaca offline. Delapan kategori lainnya berupa katalog judul dengan tautan ke sumber; teks lengkapnya belum tersedia offline.',
+  nu: 'Seluruh kategori menyimpan teks Arab dan arti untuk dibaca offline. Enam kategori awal memuat Latin; delapan kategori tambahan tidak, karena sumbernya tidak menyediakan Latin. Teks delapan kategori tambahan berasal dari koleksi NU pada server Quran Edge yang disusun AI dan belum diverifikasi manusia, jadi periksa kembali sebelum dipakai untuk ibadah.',
   dzikir: 'Teks Arab, Latin, dan arti tersedia offline. Judul kartu dan pemisahan bagian disusun QuranKu agar mudah diikuti.',
   tahlil: 'Urutan dan bacaan mengikuti susunan Lengkap; pemenggalan dan sebagian terjemahan diringkas oleh QuranKu. Lihat Sumber Data untuk atribusi dan keterangan versi.'
 }
@@ -130,9 +131,9 @@ export default function doa(root, { params = {} } = {}) {
           if (!Array.isArray(d.parts) || !d.parts.length) return null
           return {
             title: d.title,
-            ar: d.parts.map((x) => x.ar).join('\n'),
-            latin: d.parts.map((x) => x.latin).join('\n'),
-            arti: d.parts.map((x) => x.arti).join('\n'),
+            ar: d.parts.map((x) => x.ar).filter(Boolean).join('\n'),
+            latin: d.parts.map((x) => x.latin).filter(Boolean).join('\n'),
+            arti: d.parts.map((x) => x.arti).filter(Boolean).join('\n'),
             imageBlocks: d.parts.map((x) => ({ label: x.title, arabic: x.ar, latin: x.latin, translation: x.arti })),
             tab: 'harian'
           }
@@ -236,7 +237,8 @@ export default function doa(root, { params = {} } = {}) {
     }
     const c = cat && NU_CATEGORIES.find((x) => x.slug === cat)
     if (!c) {
-      body.innerHTML = `<p class="dzikir-intro">Jelajahi ${NU_TITLE_TOTAL} judul doa dari ${NU_CATEGORIES.length} kategori harian. ${NU_OFFLINE_TOTAL} bacaan dari enam kategori tersimpan di QuranKu untuk dibaca offline; delapan kategori lainnya berupa katalog judul dan tautan ke sumber resmi.</p>
+      const catalogOnly = NU_TITLE_TOTAL - NU_OFFLINE_TOTAL
+      body.innerHTML = `<p class="dzikir-intro">Jelajahi ${NU_TITLE_TOTAL} judul doa dari ${NU_CATEGORIES.length} kategori harian. ${NU_OFFLINE_TOTAL} bacaan tersimpan di QuranKu dan bisa dibaca offline${catalogOnly > 0 ? `; ${catalogOnly} judul masih berupa katalog dengan tautan ke sumber resmi` : ''}.</p>
         <div class="cat-grid">${CAT_CARDS.map((x, i) => `<button class="cat-card${x.tab ? ' is-link' : ''}" style="--i:${i}" ${x.cat ? `data-cat="${x.cat}"` : `data-goto="${x.tab}"`}>
           <span class="cat-ic">${fi(x.icon)}</span><strong>${esc(x.name)}</strong><small>${esc(x.desc)}</small><em>${x.n} ${x.tab ? 'bacaan' : x.sourceOnly ? 'judul' : 'doa'}</em></button>`).join('')}</div>
         <p class="hint pad">Koleksi mencakup ${CATALOG_TOTAL} kategori, termasuk Wudhu dan Shalat yang tersedia di tab terpisah agar tidak ada bacaan yang terduplikasi. Lihat Sumber Data untuk atribusi.</p>${foot()}${infaqCard()}`

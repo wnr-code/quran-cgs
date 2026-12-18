@@ -1,0 +1,75 @@
+# Isi teks doa kategori katalog (dijalankan manual, tidak otomatis)
+#
+# Kategori di src/data/doa-nu-extra.json masih berupa katalog judul. Skrip
+# scripts/doa-extra-fill.mjs mengambil doa ber-teks dari API Quran Edge (sumber equran.id /
+# Hisnul Muslim), mencocokkan judul secara konservatif, lalu menulis laporan
+# docs/DOA-EXTRA-REPORT.md — dan pada mode tulis, memperbarui data doa.
+# Teks tidak pernah dikarang: selalu kutipan respons API, dengan atribusi per item.
+#
+# Dua cara menjalankan:
+#   1. Actions → "Isi teks doa" → Run workflow (butuh berkas ini sudah ada di cabang utama).
+#   2. Dorong commit yang pesannya memuat penanda [doa-fill] ke cabang mana pun; job hanya
+#      berjalan untuk commit ber-penanda itu, lalu menyimpan hasilnya kembali ke cabang tersebut.
+#      Commit hasil bot memakai penanda [doa-fill-skip] agar tidak memicu job lagi.
+#
+# Hasil selalu ditinjau manusia sebelum digabung ke cabang utama.
+name: Isi teks doa (tinjau manual)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'laporan = hitung saja; tulis = perbarui data + laporan'
+        type: choice
+        options: [laporan, tulis]
+        default: laporan
+  push:
+permissions:
+  contents: write
+jobs:
+  fill:
+    if: ${{ github.event_name == 'workflow_dispatch' || (contains(github.event.head_commit.message, '[doa-fill]') && !contains(github.event.head_commit.message, '[doa-fill-skip]')) }}
+    runs-on: ubuntu-24.04
+    env:
+      MODE: ${{ github.event.inputs.mode || (contains(github.event.head_commit.message, '[doa-fill-tulis]') && 'tulis' || 'laporan') }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Jalankan skrip pengisian
+        run: |
+          set -euo pipefail
+          set +e
+          if [ "$MODE" = "tulis" ]; then
+            node scripts/doa-extra-fill.mjs --write 2>&1 | tee /tmp/doa.log
+          else
+            node scripts/doa-extra-fill.mjs --report 2>&1 | tee /tmp/doa.log
+          fi
+          CODE=${PIPESTATUS[0]}
+          if [ "$CODE" -ne 0 ]; then
+            echo "::error title=Skrip pengisian gagal::$(tail -4 /tmp/doa.log | tr '\n' ' ' | cut -c1-800)"
+            exit "$CODE"
+          fi
+          echo "::notice title=Ringkasan pengisian doa::$(head -1 /tmp/doa.log)"
+          {
+            echo '### Ringkasan'
+            echo '```'
+            cat /tmp/doa.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Simpan laporan ke cabang ini
+        run: |
+          set -euo pipefail
+          git add docs/DOA-EXTRA-REPORT.md
+          if [ "$MODE" = "tulis" ]; then git add src/data/doa-nu-extra.json; fi
+          if git diff --cached --quiet; then
+            echo '::notice title=Tidak ada perubahan::Laporan tidak berubah; tidak ada commit.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore(doa): hasil pengisian otomatis (mode $MODE) [doa-fill-skip]"
+          git push origin "HEAD:${{ github.ref_name }}"
+          echo '::notice title=Hasil disimpan::Tinjau docs/DOA-EXTRA-REPORT.md sebelum menggabungkan.'

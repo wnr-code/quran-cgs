@@ -562,6 +562,25 @@ test('gambar JPG: tema terpilih, latar tetap opak, dan resolusi konsisten', asyn
   }
 })
 
+test('doa katalog: setiap judul punya teks lengkap atau tautan sumber yang sah', () => {
+  const extra = JSON.parse(readFileSync('src/data/doa-nu-extra.json', 'utf8'))
+  const ids = new Set()
+  for (const category of extra.categories) {
+    assert.equal(category.count, category.items.length, `${category.slug}: count tidak sama dengan jumlah item`)
+    for (const item of category.items) {
+      assert.ok(item.id && item.title, `${category.slug}: item tanpa id/judul`)
+      assert.ok(!ids.has(item.id), `id ganda: ${item.id}`)
+      ids.add(item.id)
+      const parts = Array.isArray(item.parts) ? item.parts : []
+      // Teks boleh kosong hanya jika item menautkan sumbernya; tidak ada item tanpa keduanya.
+      const lengkap = parts.length > 0 && parts.every((p) => p.ar?.trim() && p.arti?.trim() && p.latin !== undefined)
+      const bertaut = typeof item.sourceUrl === 'string' && /^https:\/\//.test(item.sourceUrl)
+      assert.ok(lengkap || bertaut, `${item.id}: tidak ada teks Arab/arti maupun tautan sumber`)
+      if (lengkap) assert.match(item.note || '', /Sumber teks:/, `${item.id}: teks tanpa atribusi sumber`)
+    }
+  }
+})
+
 test('gambar doa: Arab, latin, arti, identitas kecil, dan footer unduh', async () => {
   const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
   const ramadan = makeAyahCanvasHarness()
@@ -2056,7 +2075,7 @@ test('doa harian NU: per kategori, lengkap, tanpa duplikat', () => {
   assert.ok(SOURCES.some((g) => g.items.some((i) => i.name === 'Logo merek (Simple Icons)' && i.license === 'CC0 1.0')))
 })
 
-test('delapan kategori doa NU tambahan memuat katalog sumber tanpa teks yang belum diverifikasi', () => {
+test('delapan kategori doa NU tambahan: teks dari koleksi NU, atribusi, dan status verifikasi', () => {
   const base = JSON.parse(readFileSync('src/data/doa-nu.json', 'utf8'))
   const extra = JSON.parse(readFileSync('src/data/doa-nu-extra.json', 'utf8'))
   const dzikir = JSON.parse(readFileSync('src/data/dzikir.json', 'utf8'))
@@ -2070,11 +2089,19 @@ test('delapan kategori doa NU tambahan memuat katalog sumber tanpa teks yang bel
   assert.equal(extra.categories.reduce((n, c) => n + c.count, 0), 87)
   assert.equal(base.categories.length + extra.categories.length, 14)
   assert.equal(base.categories.reduce((n, c) => n + c.items.length, 0) + extra.categories.reduce((n, c) => n + c.count, 0), 149)
-  assert.match(extra.note, /tidak disalin ke data aplikasi/)
+  // Teks berasal dari koleksi NU di server sendiri, yang ditandai belum diverifikasi; aplikasi wajib menyebutkannya.
+  assert.equal(extra.keterangan_verifikasi.status, 'belum_diverifikasi')
+  assert.equal(extra.keterangan_verifikasi.sumber_penyusunan, 'AI')
+  assert.match(extra.keterangan_verifikasi.keterangan, /belum diverifikasi oleh manusia/)
+  assert.equal(extra.keterangan_verifikasi.berkas, 'https://cdn.v1.quran.cgs.my.id/NU/online/doa/index.json')
+  assert.match(extra.note, /disusun AI, belum diverifikasi manusia/)
+  assert.ok(existsSync('scripts/doa-extra-fill.mjs'), 'skrip pengambilan teks tersimpan di repositori')
   const ids = new Set(base.categories.flatMap((c) => c.items.map((d) => d.id)))
   const titles = new Set(base.categories.flatMap((c) => c.items.map((d) => d.title)))
+  let withText = 0
+  let catalogOnly = 0
   for (const category of extra.categories) {
-    assert.equal(category.sourceOnly, true)
+    assert.equal(category.sourceOnly, undefined, 'kategori tidak lagi ditandai katalog saja')
     assert.match(styles, new RegExp(`\\.fi-${category.icon}::before`), `ikon kategori tersedia: ${category.icon}`)
     assert.equal(category.count, category.items.length)
     assert.equal(category.sourceUrl, `${extra.source.url}/${category.slug}`)
@@ -2082,21 +2109,39 @@ test('delapan kategori doa NU tambahan memuat katalog sumber tanpa teks yang bel
       assert.match(item.id, /^[a-z0-9-]+$/)
       assert.ok(item.title)
       assert.ok(item.sourceUrl.startsWith(category.sourceUrl), `tautan item tetap di kategori sumber: ${item.sourceUrl}`)
-      assert.equal('parts' in item, false, 'teks hanya disajikan oleh halaman sumber sampai ditranskripsi dan diverifikasi')
       assert.ok(!ids.has(item.id), `ID ganda: ${item.id}`)
       assert.ok(!titles.has(item.title), `judul ganda: ${item.title}`)
       ids.add(item.id)
       titles.add(item.title)
+      const parts = Array.isArray(item.parts) ? item.parts : []
+      if (!parts.length) {
+        catalogOnly++
+        continue
+      }
+      withText++
+      assert.match(item.note, /belum diverifikasi manusia/, `atribusi verifikasi: ${item.id}`)
+      assert.match(item.note, /Latin tidak tersedia/, `keterangan latin: ${item.id}`)
+      for (const x of parts) {
+        assert.match(x.ar, /[\u0600-\u06FF]/, `teks Arab: ${item.id}`)
+        assert.ok(x.arti && !/[\u0600-\u06FF]/.test(x.arti), `terjemahan berbahasa Indonesia: ${item.id}`)
+        assert.equal(typeof x.latin, 'string', `latin boleh kosong bila sumber tidak menyediakan: ${item.id}`)
+      }
     }
   }
+  assert.equal(withText, 86, 'teks terisi untuk 86 dari 87 judul')
+  assert.equal(catalogOnly, 1, 'satu judul belum punya padanan teks dan tetap katalog')
   const lut = extra.categories.find((c) => c.slug === 'doa-para-nabi-di-al-quran').items.find((d) => d.id === 'doa-nabi-luth')
   assert.equal(lut.title, 'Doa Nabi Luth (dua permohonan)')
-  assert.equal(lut.sourceUrl, 'https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-luth', 'dua permohonan pada halaman detail tetap terwakili oleh satu item katalog')
+  assert.equal(lut.sourceUrl, 'https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-luth')
+  assert.equal(lut.parts.length, 2, 'dua permohonan Nabi Luth tersimpan sebagai dua bacaan')
   assert.ok(!extra.categories.some((c) => ['doa-wudhu', 'doa-shalat'].includes(c.slug)), 'Wudhu dan Shalat tetap berada pada rangkaian dzikir')
   assert.ok(dzikir.wudhu.length > 0 && dzikir.salat.length > 0)
   const doaPage = readFileSync('src/pages/doa.js', 'utf8')
   assert.match(doaPage, /const NU_CATEGORIES = \[\.\.\.NU\.categories, \.\.\.NU_EXTRA\.categories\]/)
   assert.match(doaPage, /Jelajahi \$\{NU_TITLE_TOTAL\} judul doa/)
+  // Jumlah offline dihitung dari data, bukan angka tetap.
+  assert.match(doaPage, /NU_OFFLINE_TOTAL = NU_CATEGORIES\.reduce\(\(n, c\) => n \+ c\.items\.filter\(\(d\) => Array\.isArray\(d\.parts\) && d\.parts\.length\)\.length, 0\)/)
+  assert.match(doaPage, /disusun AI dan belum diverifikasi manusia/)
   assert.match(doaPage, /c\.sourceOnly \? 'judul' : 'doa'/)
   assert.match(doaPage, /href="\/infaq"/)
   assert.match(doaPage, /Buka sumber/)
@@ -2106,7 +2151,10 @@ test('delapan kategori doa NU tambahan memuat katalog sumber tanpa teks yang bel
   assert.doesNotMatch(doaPage, /Quran NU Online/)
   assert.doesNotMatch(morePage, /Quran NU Online/)
   assert.doesNotMatch(inbox, /Quran NU Online/)
-  assert.match(readFileSync('src/data/sources.js', 'utf8'), /name: 'Quran NU Online/)
+  const sources = readFileSync('src/data/sources.js', 'utf8')
+  assert.match(sources, /name: 'Quran NU Online/)
+  assert.match(sources, /Koleksi NU Quran Edge \(belum diverifikasi\)/)
+  assert.match(sources, /belum diverifikasi manusia/)
 })
 
 test('beranda: ikon ucapan sesuai waktu & penyemangat berujukan ayat', async () => {
