@@ -2898,3 +2898,29 @@ test('tema Tactile: hero (ornament) tetap gelap & animasinya menghormati reduced
   const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
   assert.match(reduced, /now-playing::before[\s\S]*animation: none/, 'gerak dimatikan bila pengguna memintanya')
 })
+
+test('halaman pengguna hanya menyebut Kemenag RI, bukan penyedia API', async () => {
+  const { readdirSync } = await import('node:fs')
+  const { EQURAN_EDITION } = await import('../src/api/equran.js')
+  // Label edisi tampil di lembar Info surah dan halaman tafsir — tidak boleh memuat nama penyedia.
+  for (const key of ['label', 'text', 'translation', 'tafsir']) {
+    // Merek/domain penyedia, bukan id internal `'equran'` yang dipakai logika aplikasi.
+    assert.doesNotMatch(EQURAN_EDITION[key], /EQuran|equran\.id/, `edition.${key} tidak menyebut penyedia`)
+  }
+  assert.match(EQURAN_EDITION.label, /Kementerian Agama RI/)
+  assert.match(EQURAN_EDITION.tafsir, /Kementerian Agama RI/)
+
+  // Nama penyedia hanya boleh muncul di halaman Sumber Data (sources.js) — di sana atribusi
+  // memang tujuannya. Halaman lain (Murottal, Baca, Offline, Tafsir, Doa, …) wajib bersih.
+  const pages = readdirSync('src/pages').filter((f) => f.endsWith('.js') && f !== 'sources.js')
+  for (const file of pages) {
+    const text = readFileSync(`src/pages/${file}`, 'utf8')
+    assert.doesNotMatch(text, /EQuran|equran\.id/, `src/pages/${file} tidak menyebut penyedia API`)
+  }
+
+  // Label sumber di daftar offline memakai Kemenag RI / "teks cadangan".
+  const offline = readFileSync('src/pages/offline.js', 'utf8')
+  assert.match(offline, /'Kemenag RI'/)
+  assert.match(offline, /'teks cadangan'/)
+  assert.doesNotMatch(offline, /Al Quran Cloud/)
+})

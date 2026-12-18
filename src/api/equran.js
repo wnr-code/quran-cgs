@@ -3,12 +3,15 @@ import { API } from '../config.js'
 import { fetchJson, ApiError } from './http.js'
 import { stripHtml } from '../utils/helpers.js'
 
+// Label yang TAMPIL di halaman hanya menyebut Kementerian Agama RI. Nama penyedia API tidak
+// ditampilkan di halaman mana pun; rincian tiap sumber cukup ada di halaman Sumber Data
+// (`src/data/sources.js`). `url` tetap dipakai untuk urusan internal (proxy/validasi).
 export const EQURAN_EDITION = {
   source: 'equran',
-  label: 'EQuran.id API v2',
-  text: 'Teks Arab rasm Utsmani standar Indonesia (via EQuran.id)',
-  translation: 'Terjemahan Bahasa Indonesia Kementerian Agama RI (via EQuran.id)',
-  tafsir: 'Tafsir Kementerian Agama RI (via EQuran.id)',
+  label: 'Kementerian Agama RI',
+  text: 'Teks Arab rasm Utsmani standar Indonesia',
+  translation: 'Terjemahan Bahasa Indonesia Kementerian Agama RI',
+  tafsir: 'Tafsir Kementerian Agama RI',
   url: 'https://equran.id'
 }
 
