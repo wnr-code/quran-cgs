@@ -137,7 +137,12 @@ function selectSection(item, sections) {
   return null
 }
 
-/** Kelompokkan satu bagian halaman menjadi rangkaian { ar, latin, arti }. */
+/**
+ * Kelompokkan satu bagian halaman menjadi rangkaian { ar, ahead }.
+ * Urutan baris setelah teks Arab TIDAK tetap: ada halaman yang menaruh Latin sebelum
+ * terjemahan, ada yang menaruhnya sesudah. Karena itu dua baris berikutnya disimpan sebagai
+ * kandidat dan dipilih kemudian dengan membandingkannya ke terjemahan yang sudah tersimpan.
+ */
 function triplesOf(block) {
   const out = []
   let i = 0
@@ -148,10 +153,12 @@ function triplesOf(block) {
     }
     const arParts = []
     while (i < block.length && isArabic(block[i])) arParts.push(block[i++])
-    const latin = block[i] && !isArabic(block[i]) ? block[i] : ''
-    const arti = block[i + 1] && !isArabic(block[i + 1]) ? block[i + 1] : ''
-    if (latin && arti) out.push({ ar: arParts.join(' '), latin, arti })
-    i += arti ? 2 : latin ? 1 : 0
+    const ahead = []
+    while (i < block.length && ahead.length < 2 && !isArabic(block[i])) {
+      if (block[i].trim()) ahead.push(block[i])
+      i++
+    }
+    if (ahead.length) out.push({ ar: arParts.join(' '), ahead })
   }
   return out
 }
@@ -245,11 +252,18 @@ async function main() {
           .map((t) => ({ t, s: similarity(part.ar, t.ar) }))
           .sort((a, b) => b.s - a.s)
         const best = scored[0]
-        if (!best || best.s < 0.85 || !looksLatin(best.t.latin, part.arti)) {
+        // Baris Latin = kandidat yang paling tidak mirip terjemahan tersimpan.
+        const pick = best && best.s >= 0.85
+          ? best.t.ahead
+              .filter((line) => looksLatin(line, part.arti))
+              .map((line) => ({ line, sim: idSimilarity(line, part.arti) }))
+              .sort((a, b) => a.sim - b.s)[0]
+          : null
+        if (!pick) {
           skipped++
           continue
         }
-        part.latin = best.t.latin
+        part.latin = pick.line
         ok++
         changed++
         filled.push({ cat: cat.name, title: item.title, part: parts.indexOf(part) + 1, latin: best.t.latin })
