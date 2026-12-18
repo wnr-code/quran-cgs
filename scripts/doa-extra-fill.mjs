@@ -67,6 +67,11 @@ function pickSection(item, sections, used) {
   const target = norm(item.title)
   const exact = free.find((s) => norm(s.name) === target)
   if (exact) return { section: exact, how: 'judul sama' }
+  const alias = ALIAS[item.id]
+  if (alias) {
+    const mapped = free.find((s) => norm(s.name) === norm(alias))
+    if (mapped) return { section: mapped, how: 'padanan ditetapkan manual' }
+  }
   const key = norm(item.id)
   const byId = free.find((s) => norm(s.id).replace(/^bagian /, '') === key)
   if (byId) return { section: byId, how: 'id sama' }
@@ -75,6 +80,14 @@ function pickSection(item, sections, used) {
     return { section: scored[0].s, how: `mirip (${scored[0].score.toFixed(2)})` }
   }
   return { section: null, near: scored.slice(0, 3).map((x) => `${x.s.name} (${x.score.toFixed(2)})`).join(' / ') }
+}
+
+// Judul di katalog kadang berbeda tipis dari nama bagian di sumber. Pemetaan ini hanya
+// dipakai bila kesetaraannya sudah dipastikan manusia (mis. dicek di halaman quran.nu.or.id).
+const ALIAS = {
+  // “Doa Mohon Keluarga Berkah” = bagian “Mohon Rumah Tangga Berkah”
+  // (quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/mohon-rumah-tangga-berkah).
+  'doa-mohon-keluarga-berkah': 'Mohon Rumah Tangga Berkah'
 }
 
 const SUMBER_NOTE = 'Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online.'
