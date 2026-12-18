@@ -31,7 +31,10 @@ test('kotak masuk menyimpan status baca berita dan pengingat per perangkat', asy
   const news = first.find((item) => item.id === 'content:tahlil-nu-online-v1')
   assert.ok(news)
   assert.equal(news.unread, true)
-  assert.equal(await getInboxUnreadCount(), 1)
+  // Tiga pengumuman konten terdaftar (tahlil, 8 kategori doa, tema Tactile) — semuanya belum dibaca.
+  const contentIds = first.filter((item) => item.type === 'content').map((item) => item.id)
+  assert.deepEqual(contentIds, ['content:tema-tactile-v1', 'content:doa-nu-8-kategori-v1', 'content:tahlil-nu-online-v1'])
+  assert.equal(await getInboxUnreadCount(), 3)
 
   const reminder = recordInboxReminder({
     id: 'web:goal:2026-11-14',
@@ -43,7 +46,7 @@ test('kotak masuk menyimpan status baca berita dan pengingat per perangkat', asy
   assert.equal(reminder.route, '/target')
   recordInboxReminder({ ...reminder })
   assert.equal((await getInboxItems()).filter((item) => item.id === reminder.id).length, 1, 'ID reminder mencegah duplikat')
-  assert.equal(await getInboxUnreadCount(), 2)
+  assert.equal(await getInboxUnreadCount(), 4)
 
   await markInboxItemRead(reminder.id)
   assert.equal((await getInboxItems()).find((item) => item.id === reminder.id).unread, false)

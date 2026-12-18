@@ -33,6 +33,19 @@ Terakhir diperbarui: 16 Desember 2026 (versi 1.4.65 + infaq CGS Pay: semua instr
 - **Tes:** 185 lulus, termasuk empat varian tanda tangan, stempel milidetik, secret berspasi/kutip, dan diagnosa
   `invalid_signature` yang tidak membocorkan rahasia.
 
+### Lonceng notifikasi & pengumuman konten
+
+Panel notifikasi **tidak** membaca data konten secara otomatis: lonceng hanya menampilkan entri yang
+terdaftar di `ANNOUNCEMENTS` (`src/services/inbox.js`), pengingat lokal, dan kabar pembaruan aplikasi.
+Karena itu menambah doa/tema saja tidak memunculkan apa pun.
+
+**Konvensi:** setiap rilis konten baru (kategori doa, dzikir, tema, halaman baru) wajib disertai satu
+entri `ANNOUNCEMENTS` dengan `id` baru — mis. `content:tema-tactile-v1` untuk tema Soft Tactile siang &
+malam dan `content:doa-nu-8-kategori-v1` untuk delapan kategori doa NU Online. Naikkan akhiran versi
+(`-v2`) bila isi pengumuman lama diperbarui, agar pengguna lama menerimanya lagi. Rute harus internal
+(`/...`), dan `at` menentukan urutan (terbaru di atas). Tanpa entri baru, lonceng tetap diam meski
+kontennya sudah tampil di halaman.
+
 ### Rotasi kredensial CGS (whSecret & API key)
 
 - CGS merilis rotasi bertahap: kandidat whSecret dipasang sebagai `CGS_WH_SECRET_NEXT`, diverifikasi lewat
