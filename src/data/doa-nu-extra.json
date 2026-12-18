@@ -528,7 +528,15 @@
         {
           "id": "doa-mohon-keluarga-berkah",
           "title": "Doa Mohon Keluarga Berkah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga"
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga",
+          "parts": [
+            {
+              "ar": "اَللّٰهُمَّ بَارِكْ لِيْ فِيْ أَهْلِيْ وَبَارِكْ لَهُمْ فِيَّ وَارْزُقْنِيْ مِنْهُمْ وَارْزُقْهُمْ مِنِّيْ. اَللّٰهُمَّ اجْمَعْ بَيْنَنَا مَا جَمَعْتَ إِلَى خَيْرٍ وَفَرِّقْ بَيْنَنَا إِذَا فَرَّقْتَ إِلَى خَيْرٍ",
+              "latin": "",
+              "arti": "Ya Allah, berkahilah aku di dalam keluargaku dan berkahilah mereka di dalam diriku. Berilah aku rezeki dari mereka dan berilah mereka rezeki dariku. Ya Allah, kumpulkan kami menuju kebaikan dan pisahkan kami bila Engkau pisahkan menuju kebaikan."
+            }
+          ],
+          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Mohon Rumah Tangga Berkah”. Latin tidak tersedia di sumber; bacalah dari tulisan Arab."
         },
         {
           "id": "doa-terhindar-rumah-tangga-toksik",
