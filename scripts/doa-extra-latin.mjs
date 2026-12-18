@@ -203,6 +203,17 @@ function alignParts(parts, triples) {
   return out
 }
 
+// Dua bacaan yang baris Latin-nya tidak terbaca otomatis dari halaman sumber (paragrafnya
+// bercampur atau teks Latinnya menempel dengan terjemahan). Isinya dikutip langsung dari
+// halaman resmi Quran NU Online pada 2026-12-18; satu kata yang tercetak bercampur aksara Arab
+// (“wa aاsin”) ditulis “wa afshaḫ” sesuai maksud kalimatnya.
+const MANUAL_LATIN = {
+  'contoh-khutbah-lamaran#2':
+    'Yâ ayyuhannâsu ittaqû rabbakumulladzî khalaqakum min nafsin wâhidatin wakhalaqa minhâ zawjahâ wabatstsa minhumâ rijâlan katsîran wanisâ-an wattaquLlâhalladzî tasâ-aluuna bihi wal-arhâma innaLlâha kâna ‘alaykum raqîban (QS An-Nisâ: 1)',
+  'doa-usia-kandungan-7-bulan#1':
+    'Allâhumma yâ mubârik, bârik lanâ fil ‘umri war rizqi wad dîni wad dunya wal waladi. Allâhumma yâ hâfidzu, ihfadz waladî mâ dâma fî bathni ummihi wasyfihi ma’a ummihi anta asy-syâfî lâ syifâ`an illâ syifâuka wa lâ tuqaddirhu saqaman wa lâ mahrûman. Allâhumma shawwir mâ fî bathnihâ shûratan ḫasanatan jamîlatan kâmilatan wa tsabbit fî qalbihi îmânan bika wa bi rasûlika fiddun-yâ wal âkhirah. Allâhumma thawwil ‘umurahu wa shaḫḫih jasadahu wa ḫassin khuluqahu wa afshaḫ lisânahu wa aḫsin shautahu li qirâ-atil qur’âni wal hadîtsi bi jâhi sayyidil mursalîn'
+}
+
 const LATIN_NOTE = 'Latin dari halaman quran.nu.or.id.'
 const NO_LATIN_NOTE = 'Latin tidak tersedia di sumber; bacalah dari tulisan Arab.'
 
@@ -310,6 +321,23 @@ async function main() {
       }
       if (skipped) missing.push({ cat: cat.name, title: item.title, reason: `${skipped} bacaan tanpa Latin yang cocok (${triples.length} kandidat di halaman)` })
       if (ok) {
+        item.note = String(item.note || '').replace(NO_LATIN_NOTE, LATIN_NOTE)
+        if (!item.note.includes(LATIN_NOTE)) item.note = `${item.note ? item.note + ' ' : ''}${LATIN_NOTE}`
+      }
+    }
+  }
+
+  // Sisa yang tidak terbaca otomatis diisi dari kutipan manual di atas.
+  for (const cat of file.categories) {
+    for (const item of cat.items || []) {
+      const parts = item.parts || []
+      for (const [index, part] of parts.entries()) {
+        if (part.latin) continue
+        const latin = MANUAL_LATIN[`${item.id}#${index + 1}`]
+        if (!latin) continue
+        part.latin = latin
+        changed++
+        filled.push({ cat: cat.name, title: item.title, part: index + 1, latin })
         item.note = String(item.note || '').replace(NO_LATIN_NOTE, LATIN_NOTE)
         if (!item.note.includes(LATIN_NOTE)) item.note = `${item.note ? item.note + ' ' : ''}${LATIN_NOTE}`
       }
