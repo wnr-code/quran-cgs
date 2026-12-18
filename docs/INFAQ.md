@@ -113,8 +113,11 @@ ditampilkan sebelum halaman pembayaran dibuka.
 - **Toleransi yang masih diterima** (semuanya tetap menuntut `whSecret`): digest hex tanpa prefix `sha256=`, base64,
   prefix `v1=`, stempel waktu 13 digit (milidetik), serta `CGS_WH_SECRET` dengan spasi/kutip di tepi. Tanda tangan
   atas **body saja ditolak** — timestamp wajib ikut ditandatangani agar tidak bisa dipasangkan dengan waktu baru.
-- **Jendela umur pesan 12 jam.** CGS membuat ulang timestamp pada setiap percobaan, tetapi antrean bisa tertunda;
-  12 jam menutup seluruh siklus retry (maks 10 percobaan, jeda 1–256 menit) tanpa membuka ruang replay lama.
+- **Jendela umur pesan 12 jam — kebijakan penerima QuranKu**, bukan karena CGS mengirim ulang tanda tangan lama
+  (CGS membuat ulang timestamp & tanda tangan pada setiap percobaan). 12 jam dipilih agar antrean yang tertunda
+  tetap diproses, sekaligus membatasi replay. Ini **tidak** menjelaskan `invalid_signature`: timestamp kedaluwarsa
+  ditolak sebagai `stale_timestamp`, sedangkan `invalid_signature` berarti hasil HMAC tidak cocok — biasanya karena
+  nilai `whSecret` di Worker berbeda dari yang tersimpan di CGS.
 - Bila tetap `401`, `/api/cgs/diag` menampilkan `sig_header`, `sig_len`, `sig_form`, `scheme` (`strict` = jalur sesuai
   spesifikasi CGS), dan `webhook_secret` (`whsec_prefix`, `api_key_prefix`, `untrimmed`, `long_enough`, `fingerprint`).
   `fingerprint` = 8 karakter pertama `HMAC-SHA256(whSecret, "quranku-cgs-webhook")`; kirim nilai itu ke operator CGS
