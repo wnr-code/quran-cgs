@@ -16,7 +16,8 @@
 // isinya selalu kutipan dari respons API, dan setiap item yang diisi mencatat sumbernya.
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const API = process.env.DOA_API || 'https://v1.quran.cgs.my.id/api/doa'
+// `?q=` kosong = seluruh daftar (227 doa); tanpa parameter, endpoint hanya mengembalikan doa #1.
+const API = process.env.DOA_API || 'https://v1.quran.cgs.my.id/api/doa?q='
 const EXTRA = 'src/data/doa-nu-extra.json'
 const REPORT = 'docs/DOA-EXTRA-REPORT.md'
 const write = process.argv.includes('--write') // tulis data + laporan
@@ -118,7 +119,7 @@ async function main() {
   const lines = [
     '# Laporan pengisian teks doa (kategori katalog)',
     '',
-    `Sumber teks: ${API} (equran.id / Hisnul Muslim) · ${new Date().toISOString().slice(0, 10)}`,
+    `Sumber teks: ${API.replace(/?q=$/, "")} (equran.id / Hisnul Muslim) · ${new Date().toISOString().slice(0, 10)}`,
     `Daftar doa di sumber: **${pool.length}**`,
     '',
     `## Terisi otomatis: **${filled.length}**`,
