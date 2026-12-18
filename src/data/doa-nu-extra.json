@@ -900,7 +900,20 @@
         {
           "id": "doa-nabi-luth",
           "title": "Doa Nabi Luth (dua permohonan)",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-luth"
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-luth",
+          "parts": [
+            {
+              "ar": "رَبِّ نَجِّنِيْ وَاَهْلِيْ مِمَّا يَعْمَلُوْنَ",
+              "latin": "",
+              "arti": "Ya Tuhanku, selamatkanlah aku dan keluargaku dari (akibat) perbuatan yang mereka kerjakan. (QS Asy-Syu'ara': 169)"
+            },
+            {
+              "ar": "رَبِّ انْصُرْنِيْ عَلَى الْقَوْمِ الْمُفْسِدِيْنَ",
+              "latin": "",
+              "arti": "Ya Tuhanku, tolonglah aku (dengan menimpakan azab) atas golongan yang berbuat kerusakan itu. (QS Al-'Ankabut: 30)"
+            }
+          ],
+          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Luth”. Latin tidak tersedia di sumber; bacalah dari tulisan Arab."
         },
         {
           "id": "doa-nabi-yusuf",
