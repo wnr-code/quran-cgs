@@ -3850,6 +3850,27 @@ body.has-player {
   font-variant-numeric: tabular-nums;
 }
 /* Mutiara Doa & Ucapan (Papan Kebaikan anonim) */
+/* Ketukan notifikasi "infaq diterima" menggulir ke papan ini; sorotan singkat menandai tujuannya. */
+.infaq-page #papan-kebaikan {
+  scroll-margin-top: 74px;
+}
+.infaq-page #papan-kebaikan.doa-flash {
+  animation: doa-flash 1.6s ease-out;
+}
+@keyframes doa-flash {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  18% {
+    box-shadow: 0 0 0 3px var(--accent), 0 10px 26px -14px var(--accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .infaq-page #papan-kebaikan.doa-flash {
+    animation: none;
+  }
+}
 /* Kepala Papan Kebaikan: judul + tombol muat ulang (halaman Infaq tidak punya pull-to-refresh di APK). */
 .infaq-page .doa-head {
   display: flex;

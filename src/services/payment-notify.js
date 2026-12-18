@@ -11,12 +11,16 @@
 import { isAndroidApp, isNativePlatform } from './platform.js'
 import { recordInboxReminder } from './inbox.js'
 import { toast } from '../utils/helpers.js'
+import { navigate } from '../router.js'
 import { paidNoticeId, paidNoticeKey, paidNoticeText } from '../utils/payment-notice.js'
 
 const SEEN_KEY = 'quranku:paid-notified:v1'
 const MAX_SEEN = 50
 const CHANNEL_ID = 'infaq'
-const ROUTE = '/infaq'
+/** Ketukan notifikasi mendarat di Papan Kebaikan (doa & ucapan donatur), bukan puncak halaman. */
+const ROUTE = '/infaq?papan=1'
+/** Catatan Kotak Masuk memakai halaman infaq biasa. */
+const INBOX_ROUTE = '/infaq'
 
 function seenList() {
   try {
@@ -53,10 +57,29 @@ async function ensureChannel(LocalNotifications) {
   }
 }
 
+let tapListener = false
+
+/** Ketukan notifikasi di laci Android → buka Papan Kebaikan di dalam aplikasi (bukan tab baru). */
+async function armAndroidTap() {
+  if (tapListener || !isAndroidApp()) return
+  tapListener = true
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications')
+    await LocalNotifications.addListener('localNotificationActionPerformed', (event) => {
+      const route = event && event.notification && event.notification.extra && event.notification.extra.route
+      if (typeof route !== 'string' || !route.startsWith('/') || route.startsWith('//')) return
+      void navigate(route)
+    })
+  } catch {
+    tapListener = false
+  }
+}
+
 async function showAndroid(title, body, key) {
   try {
     const { LocalNotifications } = await import('@capacitor/local-notifications')
     await ensureChannel(LocalNotifications)
+    void armAndroidTap()
     const perm = await LocalNotifications.checkPermissions().catch(() => ({ display: 'denied' }))
     if (perm.display !== 'granted') return false
     await LocalNotifications.schedule({
@@ -105,6 +128,7 @@ export async function preparePaidNotification() {
     try {
       const { LocalNotifications } = await import('@capacitor/local-notifications')
       await ensureChannel(LocalNotifications)
+      void armAndroidTap()
       const current = await LocalNotifications.checkPermissions().catch(() => ({ display: 'prompt' }))
       if (current.display === 'granted') return 'granted'
       const asked = await LocalNotifications.requestPermissions().catch(() => ({ display: 'denied' }))
@@ -134,7 +158,7 @@ export async function notifyInfaqPaid({ id, amount = 0 } = {}) {
   if (!key || paidAlreadyNotified(key)) return false
   const { title, body } = paidNoticeText({ amount })
   markSeen(key)
-  recordInboxReminder({ id: `infaq:${key}`, title, body, route: ROUTE, source: isNativePlatform() ? 'android' : 'web' })
+  recordInboxReminder({ id: `infaq:${key}`, title, body, route: INBOX_ROUTE, source: isNativePlatform() ? 'android' : 'web' })
   const shown = isAndroidApp() ? await showAndroid(title, body, key) : isNativePlatform() ? false : await showWeb(title, body, key)
   // Notifikasi sistem tidak selalu bisa tampil (izin ditolak, PWA tanpa Service Worker).
   // Pesan dalam aplikasi memastikan konfirmasi tetap sampai ke pengguna.
