@@ -5830,3 +5830,112 @@ button.cal-cell:focus-visible {
 .src-url .btn { flex: none; }
 .source-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .source-head .chip { max-width: 100%; white-space: normal; }
+
+/* ===== Ajakan Play Store (khusus peramban web) ===== */
+/* Kartu sendiri — bukan embed/iframe Play. Naik dari bawah layar tiap menit, turun lagi sendiri.
+   Diletakkan di atas navigasi bawah dan di atas mini player (--player-h) agar tidak menutupi. */
+.play-cta {
+  position: fixed;
+  z-index: 30;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--nav-h) + var(--player-h) + var(--safe-b) + 12px);
+  max-width: 520px;
+  margin: 0 auto;
+  transform: translateY(calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.34s var(--ease-standard),
+    opacity 0.24s var(--ease-standard);
+  will-change: transform;
+}
+.play-cta.show {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.play-cta-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-floating);
+}
+.play-cta-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  color: var(--primary-ink);
+  background: linear-gradient(150deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--hero-2)));
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--primary) 32%, transparent);
+}
+.play-cta-badge .icon {
+  width: 22px;
+  height: 22px;
+}
+.play-cta-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.play-cta-text strong {
+  display: block;
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+.play-cta-text p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+.play-cta-open {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.play-cta-open:active {
+  transform: translateY(1px);
+}
+.play-cta-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: -4px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.play-cta-close .icon {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 360px) {
+  .play-cta-text p {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play-cta {
+    transition: none;
+  }
+}
+:root[data-theme^='tactile'] .play-cta-card {
+  border-color: var(--neu-edge);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--neu-dark) 60%, transparent);
+}

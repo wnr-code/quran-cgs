@@ -12,6 +12,7 @@ import { addRoute, startRouter, navigate } from './router.js'
 import { getLastRead } from './services/reading-position.js'
 import { renderNavbar, setActiveNav } from './components/navbar.js'
 import { initMiniPlayer } from './components/audio-player.js'
+import { startPlayCta } from './components/play-cta.js'
 import { registerServiceWorker, watchConnectivity } from './services/offline.js'
 import { startReminderLoop } from './services/notification.js'
 import { initAdzan, adzanTick } from './services/adzan.js'
@@ -129,6 +130,8 @@ setTimeout(hideSplash, 5000)
 
 registerServiceWorker()
 startReminderLoop()
+// Ajakan Play Store: hanya di peramban web, muncul dari bawah tiap menit (lihat components/play-cta.js).
+startPlayCta()
 // Adzan otomatis: diperiksa tiap 15 detik selama aplikasi hidup (juga saat kembali ke layar).
 initAdzan()
 setInterval(adzanTick, 15000)

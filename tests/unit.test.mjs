@@ -2932,3 +2932,40 @@ test('halaman pengguna hanya menyebut Kemenag RI, bukan penyedia API', async () 
   assert.match(offline, /'teks cadangan'/)
   assert.doesNotMatch(offline, /Al Quran Cloud/)
 })
+
+test('CTA Play Store: hanya di web, muncul dari bawah tiap menit', async () => {
+  const cta = await import('../src/components/play-cta.js')
+  // APK Capacitor, aplikasi dari Play (TWA), dan PWA terpasang tidak ditawari lagi.
+  assert.equal(cta.playCtaEligible({}), true, 'peramban biasa boleh ditawari')
+  assert.equal(cta.playCtaEligible({ native: true }), false, 'APK Capacitor tidak ditawari')
+  assert.equal(cta.playCtaEligible({ twa: true }), false, 'aplikasi dari Play tidak ditawari')
+  assert.equal(cta.playCtaEligible({ standalone: true }), false, 'PWA terpasang tidak ditawari')
+  assert.equal(cta.playCtaEligible({ native: true, twa: true, standalone: true }), false)
+
+  // TWA dikenali dari referrer `android-app://` yang dipasang Play Store.
+  assert.equal(cta.isPlayWrapper('android-app://id.cgs.quranku'), true)
+  assert.equal(cta.isPlayWrapper('https://quran.cgs.my.id/'), false)
+  assert.equal(cta.isPlayWrapper(''), false)
+
+  // Irama satu menit, tampil singkat, lalu jeda bila ditutup pengguna.
+  assert.equal(cta.PLAY_CTA_EVERY_MS, 60_000)
+  assert.ok(cta.PLAY_CTA_VISIBLE_MS > 0 && cta.PLAY_CTA_VISIBLE_MS < cta.PLAY_CTA_EVERY_MS)
+  assert.ok(cta.PLAY_CTA_SNOOZE_MS >= cta.PLAY_CTA_EVERY_MS)
+
+  // Dipasang dari app.js dan menjaga larangan: tidak muncul saat popup terbuka.
+  const app = readFileSync('src/app.js', 'utf8')
+  assert.match(app, /startPlayCta\(\)/, 'ajakan dipasang saat aplikasi dibuka')
+  const src = readFileSync('src/components/play-cta.js', 'utf8')
+  assert.match(src, /isNativePlatform\(\)/, 'memeriksa lingkungan Capacitor')
+  assert.match(src, /sheet-open/, 'tidak muncul saat lembar/popup terbuka')
+  assert.match(src, /visibilityState/, 'tidak muncul saat tab tidak aktif')
+  assert.match(src, /playStoreUrl/, 'tautan menuju Play Store resmi')
+
+  // Animasi naik dari bawah + dihormati saat pengguna meminta gerak minimal.
+  const css = readFileSync('src/styles/main.css', 'utf8')
+  const block = css.slice(css.indexOf('.play-cta {'))
+  assert.match(block, /translateY\(calc\(100% \+ 24px\)\)/, 'kartu mulai dari bawah layar')
+  assert.match(block, /bottom: calc\(var\(--nav-h\) \+ var\(--player-h\)/, 'di atas navigasi & mini player')
+  const tail = css.slice(css.indexOf('.play-cta {'))
+  assert.match(tail, /prefers-reduced-motion[\s\S]*\.play-cta[\s\S]*transition: none/, 'gerak dihormati')
+})
