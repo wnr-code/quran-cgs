@@ -67,6 +67,11 @@ function pickSection(item, sections, used) {
   const target = norm(item.title)
   const exact = free.find((s) => norm(s.name) === target)
   if (exact) return { section: exact, how: 'judul sama' }
+  const alias = ALIAS[item.id]
+  if (alias) {
+    const mapped = free.find((s) => norm(s.name) === norm(alias))
+    if (mapped) return { section: mapped, how: 'padanan ditetapkan manual' }
+  }
   const key = norm(item.id)
   const byId = free.find((s) => norm(s.id).replace(/^bagian /, '') === key)
   if (byId) return { section: byId, how: 'id sama' }
@@ -75,6 +80,14 @@ function pickSection(item, sections, used) {
     return { section: scored[0].s, how: `mirip (${scored[0].score.toFixed(2)})` }
   }
   return { section: null, near: scored.slice(0, 3).map((x) => `${x.s.name} (${x.score.toFixed(2)})`).join(' / ') }
+}
+
+// Judul di katalog kadang berbeda tipis dari nama bagian di sumber. Pemetaan ini hanya
+// dipakai bila kesetaraannya sudah dipastikan manusia (mis. dicek di halaman quran.nu.or.id).
+const ALIAS = {
+  // “Doa Mohon Keluarga Berkah” = bagian “Mohon Rumah Tangga Berkah”
+  // (quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/mohon-rumah-tangga-berkah).
+  'doa-mohon-keluarga-berkah': 'Mohon Rumah Tangga Berkah'
 }
 
 const SUMBER_NOTE = 'Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online.'
@@ -91,13 +104,13 @@ async function main() {
   const unmatched = []
   const failed = []
   let changed = 0
+  let links = 0
 
   for (const cat of file.categories) {
-    const pending = (cat.items || []).filter((item) => !(Array.isArray(item.parts) && item.parts.length))
-    if (!pending.length) {
-      already.push(cat.name)
-      continue
-    }
+    const items = cat.items || []
+    const pending = items.filter((item) => !(Array.isArray(item.parts) && item.parts.length))
+    if (!items.length) continue
+    if (!pending.length) already.push(cat.name)
     const meta = files.get(cat.slug)
     if (!meta) {
       failed.push({ cat: cat.name, reason: `kategori ${cat.slug} tidak ada di index CDN` })
@@ -112,12 +125,24 @@ async function main() {
     }
     const sections = Array.isArray(data?.sections) ? data.sections : []
     const used = new Set()
-    for (const item of pending) {
+    // Semua item dicocokkan, termasuk yang sudah berisi teks, agar tautan sumbernya bisa
+    // diarahkan ke halaman doa yang tepat. Teks yang sudah ada tidak ditimpa.
+    for (const item of items) {
+      const hasText = Array.isArray(item.parts) && item.parts.length > 0
       const pick = pickSection(item, sections, used)
       if (!pick.section) {
-        unmatched.push({ cat: cat.name, title: item.title, near: pick.near })
+        if (!hasText) unmatched.push({ cat: cat.name, title: item.title, near: pick.near })
         continue
       }
+      used.add(pick.section.id)
+      // Bagian memakai id `bagian-<slug resmi quran.nu.or.id>`; slug itu tautan halamannya.
+      const sectionSlug = String(pick.section.id).replace(/^bagian-/, '')
+      const deepLink = `${cat.sourceUrl}/${sectionSlug}`
+      if (item.sourceUrl !== deepLink) {
+        item.sourceUrl = deepLink
+        links++
+      }
+      if (hasText) continue
       const bacaan = (pick.section.prayers || [])
         .map((p) => ({ ar: clean(p.arabic), latin: clean(p.latin), arti: clean(p.translation) }))
         .filter((p) => p.ar && p.arti)
@@ -125,7 +150,6 @@ async function main() {
         unmatched.push({ cat: cat.name, title: item.title, near: `${pick.section.name} (tanpa teks)` })
         continue
       }
-      used.add(pick.section.id)
       item.parts = bacaan
       item.note = `${SUMBER_NOTE} Bagian “${pick.section.name}”.${bacaan.every((p) => !p.latin) ? ' ' + LATIN_NOTE : ''}`
       filled.push({ cat: cat.name, title: item.title, from: pick.section.name, how: pick.how, n: bacaan.length, id: pick.section.id })
@@ -144,6 +168,8 @@ async function main() {
     '> skrip ini tidak mengarang teks. Periksa kembali sebelum dipakai untuk ibadah.',
     '',
     `## Terisi: **${filled.length}**`,
+    '',
+    `Tautan sumber diarahkan ke halaman doa yang tepat: **${links}** item diperbarui.`,
     ''
   ]
   for (const r of filled) lines.push(`- ${r.cat} → ${r.title} ← “${r.from}” · ${r.n} bacaan · ${r.how}`)
@@ -157,9 +183,9 @@ async function main() {
   lines.push('', 'Item yang belum terisi tetap tampil sebagai katalog judul + tautan sumber (perilaku sekarang).')
 
   if (report) writeFileSync(REPORT, lines.join('\n') + '\n')
-  if (write && changed) writeFileSync(EXTRA, JSON.stringify(file, null, 2) + '\n')
+  if (write && (changed || links)) writeFileSync(EXTRA, JSON.stringify(file, null, 2) + '\n')
 
-  const summary = { filled: filled.length, unmatched: unmatched.length, failed: failed.length, changed, wrote: Boolean(write && changed), report: Boolean(report) }
+  const summary = { filled: filled.length, unmatched: unmatched.length, failed: failed.length, changed, links, wrote: Boolean(write && changed), report: Boolean(report) }
   console.log(JSON.stringify(summary))
   for (const r of unmatched.slice(0, 20)) console.log(`KOSONG ${r.cat} → ${r.title} (terdekat: ${r.near || '-'})`)
   for (const r of failed.slice(0, 10)) console.log(`GAGAL ${r.cat}: ${r.reason}`)

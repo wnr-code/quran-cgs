@@ -7,14 +7,14 @@ Berkas: 16 kategori · 346 bacaan · status indeks: belum_diverifikasi
 > (`status: belum_diverifikasi`). Teks di bawah adalah kutipan apa adanya dari berkas CDN;
 > skrip ini tidak mengarang teks. Periksa kembali sebelum dipakai untuk ibadah.
 
-## Terisi: **1**
+## Terisi: **0**
 
-- Para Nabi di Al-Qur’an → Doa Nabi Luth (dua permohonan) ← “Doa Nabi Luth” · 2 bacaan · id sama
+Tautan sumber diarahkan ke halaman doa yang tepat: **86** item diperbarui.
 
-## Sudah berisi teks sebelumnya: Waktu Tertentu, Kualitas Diri, Hamil & Persalinan, Baca Al-Qur’an, Haji & Umrah, Kematian
 
-## Belum ada padanan bagian: **1**
+## Sudah berisi teks sebelumnya: Waktu Tertentu, Kualitas Diri, Pernikahan & Rumah Tangga, Hamil & Persalinan, Para Nabi di Al-Qur’an, Baca Al-Qur’an, Haji & Umrah, Kematian
 
-- Pernikahan & Rumah Tangga → Doa Mohon Keluarga Berkah · bagian terdekat: Mohon Rumah Tangga Berkah (0.50) / Doa Mendekatkan Jodoh (0.25) / Doa Dikaruniai Keturunan Saleh(ah) (0.25)
+## Belum ada padanan bagian: **0**
+
 
 Item yang belum terisi tetap tampil sebagai katalog judul + tautan sumber (perilaku sekarang).

@@ -2108,7 +2108,7 @@ test('delapan kategori doa NU tambahan: teks dari koleksi NU, atribusi, dan stat
     for (const item of category.items) {
       assert.match(item.id, /^[a-z0-9-]+$/)
       assert.ok(item.title)
-      assert.ok(item.sourceUrl.startsWith(category.sourceUrl), `tautan item tetap di kategori sumber: ${item.sourceUrl}`)
+      assert.ok(item.sourceUrl.startsWith(`${category.sourceUrl}/`), `tautan item menuju halaman doa di kategori sumber: ${item.sourceUrl}`)
       assert.ok(!ids.has(item.id), `ID ganda: ${item.id}`)
       assert.ok(!titles.has(item.title), `judul ganda: ${item.title}`)
       ids.add(item.id)
@@ -2128,12 +2128,20 @@ test('delapan kategori doa NU tambahan: teks dari koleksi NU, atribusi, dan stat
       }
     }
   }
-  assert.equal(withText, 86, 'teks terisi untuk 86 dari 87 judul')
-  assert.equal(catalogOnly, 1, 'satu judul belum punya padanan teks dan tetap katalog')
+  assert.equal(withText, 87, 'seluruh 87 judul kategori tambahan berisi teks')
+  assert.equal(catalogOnly, 0, 'tidak ada lagi item yang hanya berupa katalog')
   const lut = extra.categories.find((c) => c.slug === 'doa-para-nabi-di-al-quran').items.find((d) => d.id === 'doa-nabi-luth')
   assert.equal(lut.title, 'Doa Nabi Luth (dua permohonan)')
   assert.equal(lut.sourceUrl, 'https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-luth')
   assert.equal(lut.parts.length, 2, 'dua permohonan Nabi Luth tersimpan sebagai dua bacaan')
+  // Judul di katalog berbeda tipis dari nama bagian di sumber; padanannya ditetapkan manual.
+  const keluarga = extra.categories.find((c) => c.slug === 'doa-pernikahan-rumah-tangga').items.find((d) => d.id === 'doa-mohon-keluarga-berkah')
+  assert.equal(keluarga.parts.length, 1)
+  assert.match(keluarga.parts[0].ar, /بَارِكْ لِيْ فِيْ أَهْلِيْ/, 'teks bagian “Mohon Rumah Tangga Berkah”')
+  assert.match(keluarga.note, /Mohon Rumah Tangga Berkah/)
+  assert.equal(keluarga.sourceUrl, 'https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/mohon-rumah-tangga-berkah')
+  const fillScript = readFileSync('scripts/doa-extra-fill.mjs', 'utf8')
+  assert.match(fillScript, /'doa-mohon-keluarga-berkah': 'Mohon Rumah Tangga Berkah'/, 'padanan manual tercatat di skrip')
   assert.ok(!extra.categories.some((c) => ['doa-wudhu', 'doa-shalat'].includes(c.slug)), 'Wudhu dan Shalat tetap berada pada rangkaian dzikir')
   assert.ok(dzikir.wudhu.length > 0 && dzikir.salat.length > 0)
   const doaPage = readFileSync('src/pages/doa.js', 'utf8')

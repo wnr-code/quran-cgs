@@ -2,7 +2,7 @@
   "source": {
     "name": "Quran NU Online",
     "url": "https://quran.nu.or.id/doa",
-    "note": "Delapan kategori tambahan dihimpun dari daftar kategori Quran NU Online. Teks Arab dan terjemahnya diambil dari koleksi NU pada server Quran Edge (cdn.v1.quran.cgs.my.id/NU/online/doa) yang disusun AI dan belum diverifikasi manusia; Latin belum tersedia di sumber. Satu judul belum punya padanan teks dan tetap ditampilkan sebagai katalog dengan tautan ke sumber resmi."
+    "note": "Delapan kategori tambahan dihimpun dari daftar kategori Quran NU Online. Teks Arab dan terjemahnya diambil dari koleksi NU pada server Quran Edge (cdn.v1.quran.cgs.my.id/NU/online/doa) yang disusun AI dan belum diverifikasi manusia; Latin belum tersedia di sumber. Tautan tiap item menuju halaman doa yang bersangkutan di quran.nu.or.id."
   },
   "categories": [
     {
@@ -15,7 +15,7 @@
         {
           "id": "doa-akhir-tahun",
           "title": "Doa Akhir Tahun",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-akhir-tahun",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ مَا عَمِلْتُ مِنْ عَمَلٍ فِيْ هٰذِهِ السَّنَةِ مَا نَهَيْتَنِيْ عَنْهُ وَلَمْ أَتُبْ مِنْهُ وَحَلُمْتَ فِيْهَا عَلَيَّ بِفَضْلِكَ بَعْدَ قُدْرَتِكَ عَلَى عُقُوْبَتِيْ وَدَعَوْتَنِيْ إِلَى التَّوْبَةِ مِنْ بَعْدِ جَرَاءَتِيْ عَلَى مَعْصِيَتِكَ فَإِنِّي اسْتَغْفَرْتُكَ فَاغْفِرْ لِيْ وَمَا عَمِلْتُ فِيْهَا مِمَّا تَرْضَى وَوَعَدْتَّنِيْ عَلَيْهِ الثَّوَابَ فَأَسْئَلُكَ أَنْ تَتَقَبَّلَ مِنِّيْ وَلَا تَقْطَعْ رَجَائِيْ مِنْكَ يَا كَرِيْمُ",
@@ -28,7 +28,7 @@
         {
           "id": "doa-awal-tahun",
           "title": "Doa Awal Tahun",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-awal-tahun",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ أَنْتَ الْأَبَدِيُّ الْقَدِيْمُ الْأَوَّلُ وَعَلَى فَضْلِكَ الْعَظِيْمِ وَكَرِيْمِ جُوْدِكَ الْمُعَوَّلُ، وَهٰذَا عَامٌ جَدِيْدٌ قَدْ أَقْبَلَ، أَسْأَلُكَ الْعِصْمَةَ فِيْهِ مِنَ الشَّيْطَانِ وَأَوْلِيَائِهِ، وَالْعَوْنَ عَلَى هٰذِهِ النَّفْسِ الْأَمَّارَةِ بِالسُّوْءِ، وَالْاِشْتِغَالَ بِمَا يُقَرِّبُنِيْ إِلَيْكَ زُلْفَى يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
@@ -41,7 +41,7 @@
         {
           "id": "doa-10-muharram-asyura",
           "title": "Doa 10 Muharram (Asyura)",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-10-muharram-asyura",
           "parts": [
             {
               "ar": "سُبْحَانَ اللهِ مِلْءَ الْمِيْزَانِ وَمُنْتَهَى الْعِلْمِ وَمَبْلَغَ الرِّضَا وَعَدَدَ النِّعَمِ وَزِنَةَ الْعَرْشِ",
@@ -114,7 +114,7 @@
         {
           "id": "doa-bulan-safar",
           "title": "Doa Bulan Safar",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-bulan-safar",
           "parts": [
             {
               "ar": "بِسْمِ اللهِ الرَّحْمنِ الرَّحِيْمِ، وَصَلَّى اللهُ تَعَالَى عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى اٰلِهِ وَصَحْبِهِ أَجْمَعِيْنَ، أَعُوْذُ بِاللهِ مِنْ شَرِّ هٰذَا الزَّمَانِ وَأَهْلِهِ، وَأَسْأَلُكَ بِجَلَالِكَ وَجَلَالِ وَجْهِكَ وَكَمَالِ جَلَالِ قُدْسِكَ أَنْ تُجِيْرَنِيْ وَوَالِدَيَّ وَأَوْلَادِيْ وَأَهْلِيْ وَأَحْبَابِيْ وَمَا تُحِيْطُهُ شَفَقَةُ قَلْبِيْ مِنْ شَرِّ هٰذِهِ السَّنَةِ، وَقِنِيْ شَرَّ مَا قَضَيْتَ فِيْهَا، وَاصْرِفْ عَنِّيْ شَرَّ شَهْرِ صَفَرَ، يَا كَرِيْمَ النَّظَرِ، وَاخْتِمْ لِيْ فِيْ هٰذَا الشَّهْرِ وَالدَّهْرِ بِالسَّلَامَةِ وَالْعَافِيَةِ لِي وَلِوَالِدَيَّ وَأَوْلَادِيْ وَلِأَهْلِيْ وَمَا تَحُوْطُهُ شَفَقَةُ قَلْبِيْ وَجَمِيْعِ الْمُسْلِمِيْنَ. وَصَلَّى اللهُ تَعَالَى عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى اٰلِهِ وَصَحْبِهِ وَسَلَّمَ",
@@ -142,7 +142,7 @@
         {
           "id": "doa-malam-1-rajab-sayyidina-ali",
           "title": "Doa Malam 1 Rajab Sayyidina Ali",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-malam-1-rajab-sayyidina-ali",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَاٰلِهِ مَصَابِيْحِ الْحِكْمَةِ، وَمَوَالِي النِّعْمَةِ، وَمَعَادِنِ الْعِصْمَةِ، وَاعْصِمْنِيْ بِهِمْ مِنْ كُلِّ سُوْءٍ، وَلَا تَأْخُذْنِيْ عَلَى غِرَّةٍ، وَلَا عَلَى غَفْلَةٍ، وَلَا تَجْعَلْ عَوَاقِبَ أَمْرِيْ حَسْرَةً وَنَدَامَةً، وَارْضَ عَنِّيْ؛ فَإِنَّ مَغْفِرَتَكَ لِلظَّالِمِيْنَ، وَأَنَا مِنَ الظَّالِمِيْنَ",
@@ -160,7 +160,7 @@
         {
           "id": "doa-malam-1-rajab-syekh-abdul-qadir",
           "title": "Doa Malam 1 Rajab Syekh Abdul Qadir",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-malam-1-rajab-syekh-abdul-qadir",
           "parts": [
             {
               "ar": "إِلٰهِيْ تَعَرَّضَ لَكَ فِيْ هٰذِهِ اللَّيْلَةِ الْمُتَعَرِّضُوْنَ وَقَصَدَكَ فِيْهِ الْقَاصِدُوْنَ وَأَمَّلَ فَضْلَكَ وَمَعْرُوْفَكَ الطَّالِبُوْنَ، وَلَكَ فِيْ هٰذِهِ اللَّيْلَةِ نَفَحَاتٌ وَجَوَائِزُ وَعَطَايَا وَمَوَاهِبُ، تَمُنُّ بِهَا عَلَى مَنْ تَشَاءُ مِنْ عِبَادِكَ، وَتَمْنَعُهَا مِمَّنْ لَمْ تَسْبِقْ لَهُ الْعِنَايَةُ مِنْكَ",
@@ -178,7 +178,7 @@
         {
           "id": "doa-bulan-rajab",
           "title": "Doa Bulan Rajab",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-bulan-rajab",
           "parts": [
             {
               "ar": "اللّٰهُمَّ بَارِكْ لَنَا فِيْ رَجَبَ وَشَعْبَانَ وَبَلِّغْنَا رَمَضَانَ",
@@ -191,7 +191,7 @@
         {
           "id": "doa-malam-27-rajab",
           "title": "Doa Malam 27 Rajab",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-malam-27-rajab",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ بِمُشَاهَدَةِ أَسْرَارِ الْمُحِبِّيْنَ، وَبِالْخَلْوَةِ الَّتِيْ خَصَّصْتَ بِهَا سَيِّدَ الْمُرْسَلِيْنَ حِيْنَ أَسْرَيْتَ بِهِ لَيْلَةَ السَّابِعِ وَالْعِشْرِيْنَ أَنْ تَرْحَمَ قَلْبِيَ الْحَزِيْنَ وَتُجِيْبَ دَعْوَتِيْ يَا أَكْرَمَ الْأَكْرَمِيْنَ",
@@ -204,7 +204,7 @@
         {
           "id": "doa-jumat-terakhir-rajab",
           "title": "Doa Jumat Terakhir Rajab",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-jumat-terakhir-rajab",
           "parts": [
             {
               "ar": "أَحْمَدُ رَسُوْلُ اللهِ مُحَمَّدٌ رَسُوْلُ اللهِ",
@@ -217,7 +217,7 @@
         {
           "id": "doa-nisfu-syaban",
           "title": "Doa Nisfu Sya’ban",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-nisfu-syaban",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ يَا ذَا الْمَنِّ وَلَا يُمَنُّ عَلَيْكَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ يَا ذَا الطَّوْلِ وَالْإِنْعَامِ لَا إِلٰهَ إِلَّا أَنْتَ ظَهْرَ اللَّاجِيْنَ وَجَارَ الْمُسْتَجِيْرِيْنَ وَمَأْمَنَ الْخَائِفِيْنَ",
@@ -235,7 +235,7 @@
         {
           "id": "doa-awal-bulan-ramadhan",
           "title": "Doa Awal Bulan Ramadhan",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-awal-bulan-ramadhan",
           "parts": [
             {
               "ar": "اللّٰهُمَّ سَلِّمْنِيْ لِرَمَضَانَ وَسَلِّمْ رَمَضَانَ لِيْ وَسَلِّمْهُ مِنِّيْ",
@@ -248,7 +248,7 @@
         {
           "id": "doa-malam-idul-fitri-atau-idul-adha",
           "title": "Doa Malam Idul Fitri atau Idul Adha",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu/doa-malam-idul-fitri-atau-idul-adha",
           "parts": [
             {
               "ar": "اَللّٰهُــمَّ صَلِّ عَلَى مُحَمَّـدٍ وَاٰلِهِ مَصَابِيْحِ الْحِكْمَةِ وَمَوَالِيْ النِّعْمَةِ، وَمَعَادِنِ الْعِصْمَةِ، وَاعْصِمْنِيْ بِهِمْ مِنْ كُلِّ سُوْءٍ. وَلَا تَأْخُذْنِيْ عَلَى غِرَّةٍ وَلَا عَلَى غَفْلَةٍ، وَلَا تَجْعَلْ عَوَاقِبَ أَمْرِيْ حَسْرَةً وَنَدَامَةً، وَارْضَ عَنِّيْ، فَإِنَّ مَغْفِرَتَكَ لِلظَّالِمِيْنَ، وَأَنَا مِنَ الظَّالِمِيْنَ",
@@ -276,7 +276,7 @@
         {
           "id": "doa-dijauhkan-dari-maksiat",
           "title": "Doa Dijauhkan dari Maksiat",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri/doa-dijauhkan-dari-maksiat",
           "parts": [
             {
               "ar": "اللّٰهُمَّ إِنَّا نَسْئَلُكَ التَّوْبَةَ وَدَوَامَهَا وَنَعُوْذُ بِكَ مِنَ الْمَعْصِيَةِ وَأَسْبَابِهَا وَذَكِّرْنَا بِالخَوْفِ مِنْكَ قَبْلَ هُجُوْمِ خَطَرَاتِهَا، وَاحْمِلْهُ عَلَى النَّجَاةِ مِنْهَا وَمِنَ التَّفَكُّرِ فِيْ طَرَائِقِهَا، وَامْحُ مِنْ قُلُوْبِنَا حَلَاوَةَ مَا اجْتَبَيْنَاهُ مِنْهَا، وَاسْتَبْدِلْهَا بِالكَرَاهَةِ لَهَا وَالطَّمَعِ لِمَا هُوَ بِضِدِّهَا",
@@ -289,7 +289,7 @@
         {
           "id": "doa-agar-giat-beribadah",
           "title": "Doa agar Giat Beribadah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri/doa-agar-giat-beribadah",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ وَفِّقْنَا لِطَاعَتِكَ وَأَتْمِمْ تَقْصِيْرَنَا وَتَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيْعُ العَلِيْمُ وَصَلَّى اللهُ عَلَى سَيِّدِنَا مُحَمَّدٍ وَاٰلِهِ وَصَحْبِهِ وَسَلَّمَ وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ",
@@ -302,7 +302,7 @@
         {
           "id": "doa-mohon-akhlak-mulia",
           "title": "Doa Mohon Akhlak Mulia",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri/doa-mohon-akhlak-mulia",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ اهْدِنِيْ لِأَحْسَنِ الْأَخْلَاقِ لَا يَهْدِيْ لِأَحْسَنِهَا إِلَّا أَنْتَ، وَاصْرِفْ عَنِّيْ سَيِّئَهَا لَا يَصْرِفُ عَنِّيْ سَيِّئَهَا إِلَّا أَنْتَ",
@@ -315,7 +315,7 @@
         {
           "id": "doa-menghilangkan-malas",
           "title": "Doa Menghilangkan Malas",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri/doa-terhindar-dari-malas",
           "parts": [
             {
               "ar": "اللّٰهُمَّ إِنِّيْ أَعُوْذُ بِكَ مِنَ الْكَسَلِ وَأَعُوْذُ بِكَ مِنَ الْجُبْنِ وَأَعُوْذُ بِكَ مِنَ الْهَرَمِ وَأَعُوذُ بِكَ مِنَ الْبُخْلِ",
@@ -328,7 +328,7 @@
         {
           "id": "doa-meredam-rasa-marah",
           "title": "Doa Meredam Rasa Marah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri/doa-ketika-sedang-marah",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ اغْفِرْ لِيْ ذَنْبِيْ وَأَذْهِبْ غَيْظَ قَلْبِيْ وَأَجِرْنِيْ مِنَ الشَّيْطَانِ",
@@ -341,7 +341,7 @@
         {
           "id": "doa-mohon-istiqamah",
           "title": "Doa Mohon Istiqamah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri/doa-mohon-istiqamah",
           "parts": [
             {
               "ar": "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ",
@@ -354,7 +354,7 @@
         {
           "id": "doa-untuk-orang-iri-dengki",
           "title": "Doa untuk Orang Iri atau Dengki",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri/doa-untuk-orang-iri-atau-dengki",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ اغْفِرْ لِحَاسِدِيْنَا فَإِنَّهُمْ لِمَا عِنْدَهُمْ مِنَ الضَّيْقِ لَا يَحْتَمِلُوْنَ رُؤْيَةَ النِّعَمِ الَّتِيْ عَلَيْنَا دُوْنَهُمْ، وَلَوِ اتَّسَعَتْ نُفُوْسُهُمْ لَمْ يَقَعُوْا فِي حَسَدِنَا",
@@ -367,7 +367,7 @@
         {
           "id": "doa-saat-dihinggapi-rasa-sombong",
           "title": "Doa saat Dihinggapi Rasa Sombong",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri/doa-saat-diliputi-rasa-sombong",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ أَحْيِنِيْ مِسْكِيْنًا وَأَمِتْنِيْ مِسْكِيْنًا وَاحْشُرْنِيْ فِيْ زُمْرَةِ الْمَسَاكِيْنِ",
@@ -380,7 +380,7 @@
         {
           "id": "doa-mohon-umur-berkah",
           "title": "Doa Mohon Umur Berkah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri/doa-umur-berkah",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ اجْعَلِ الْحَيَاةَ زِيَادَةً لِيْ فِيْ كُلِّ خَيْرٍ وَالْمَوْتَ رَاحَةً لِيْ مِنْ كُلِّ شَرٍّ",
@@ -393,7 +393,7 @@
         {
           "id": "doa-husnul-khatimah",
           "title": "Doa Husnul Khatimah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri/doa-husnul-khatimah",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ أَكْرِمْ هٰذِهِ الْأُمَّةَ الْمُحَمَّدِيَّةَ بِجَمِيْلِ عَوَائِدِكَ فِي الدَّارَيْنِ إِكْرَامًا لِمَنْ جَعَلْتَهَا مِنْ أُمَّتِهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ",
@@ -416,7 +416,7 @@
         {
           "id": "doa-mendekatkan-jodoh",
           "title": "Doa Mendekatkan Jodoh",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/doa-mendekatkan-jodoh",
           "parts": [
             {
               "ar": "رَبِّ اِنِّيْ لِمَآ اَنْزَلْتَ اِلَيَّ مِنْ خَيْرٍ فَقِيْرٌ",
@@ -429,7 +429,7 @@
         {
           "id": "contoh-khutbah-lamaran",
           "title": "Contoh Khutbah Lamaran",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/contoh-khutbah-lamaran",
           "parts": [
             {
               "ar": "الْحَمْدُ لِلّٰهِ نَسْتَعِيْنُهُ وَنَسْتَغْفِرُهُ وَنَعُوْذُ بِهِ مِنْ شُرُوْرِ أَنْفُسِنَا مَنْ يَهْدِ اللهُ فَلَا مُضِلَّ لَهُ وَمَنْ يُضْلِلْ فَلَا هَادِيَ لَهُ وَأَشْهَدُ أَنْ لَآ إِلٰهَ إِلَّا اللهُ وَحْدَهُ لَآ شَرِيْكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُوْلُهُ",
@@ -457,7 +457,7 @@
         {
           "id": "contoh-khutbah-nikah",
           "title": "Contoh Khutbah Nikah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/contoh-khutbah-nikah",
           "parts": [
             {
               "ar": "اَلْحَمْدُ لِلّٰهِ الَّذِيْ خَلَقَ مِنَ الْمَاءِ بَشَرًا فَجَعَلَهُ نَسَبًا وَصِهْرًا وَكَانَ رَبُّكَ قَدِيْرًا وَأَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللهُ وَحْدَهُ لَاشَرِيْكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُوْلُهُ، اَللّٰهُمَّ صَلِّ وَسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ أَفْضَلُ الْخَلْقِ وَالْوَرَا وَ عَلَى اٰلِهِ وَصَحْبِهِ صَلَاةً وَسَلَامًا كَثِيْرًا",
@@ -515,7 +515,7 @@
         {
           "id": "mendoakan-pengantin-baru",
           "title": "Mendoakan Pengantin Baru",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/mendoakan-pengantin-baru",
           "parts": [
             {
               "ar": "بَارَكَ اللهُ لَكَ وَجَمَعَ بَيْنَكُمَا فِيْ خَيْرٍ. بَارَكَ اللهُ لِكُلِّ وَاحِدٍ مِنْكُمَا فِيْ صَاحِبِهِ وَجَمَعَ بَيْنَكُمَا فِيْ خَيْرٍ",
@@ -528,12 +528,20 @@
         {
           "id": "doa-mohon-keluarga-berkah",
           "title": "Doa Mohon Keluarga Berkah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga"
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/mohon-rumah-tangga-berkah",
+          "parts": [
+            {
+              "ar": "اَللّٰهُمَّ بَارِكْ لِيْ فِيْ أَهْلِيْ وَبَارِكْ لَهُمْ فِيَّ وَارْزُقْنِيْ مِنْهُمْ وَارْزُقْهُمْ مِنِّيْ. اَللّٰهُمَّ اجْمَعْ بَيْنَنَا مَا جَمَعْتَ إِلَى خَيْرٍ وَفَرِّقْ بَيْنَنَا إِذَا فَرَّقْتَ إِلَى خَيْرٍ",
+              "latin": "",
+              "arti": "Ya Allah, berkahilah aku di dalam keluargaku dan berkahilah mereka di dalam diriku. Berilah aku rezeki dari mereka dan berilah mereka rezeki dariku. Ya Allah, kumpulkan kami menuju kebaikan dan pisahkan kami bila Engkau pisahkan menuju kebaikan."
+            }
+          ],
+          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Mohon Rumah Tangga Berkah”. Latin tidak tersedia di sumber; bacalah dari tulisan Arab."
         },
         {
           "id": "doa-terhindar-rumah-tangga-toksik",
           "title": "Doa Terhindar dari Rumah Tangga Toksik",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/doa-terhindar-dari-rumah-tangga-toksik",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ إِنِّيْ أَعُوْذُ بِكَ مِنْ صَاحِبِ غَفْلَةٍ وَمِنْ جَارِ سُوْءٍ وَمِنْ زَوْجٍ يُؤْذِيْ",
@@ -546,7 +554,7 @@
         {
           "id": "doa-konflik-rumah-tangga",
           "title": "Saat Terjadi Konflik Rumah Tangga",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/saat-terjadi-konflik-rumah-tangga",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ أَدْنِ كُلَّ وَاحِدٍ مِنْهُمَا مِنْ صَاحِبِهِ",
@@ -559,7 +567,7 @@
         {
           "id": "doa-keturunan-saleh",
           "title": "Doa Dikaruniai Keturunan Saleh(ah)",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/doa-dikaruniai-keturunan-salehsalehah",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ بَارِكْ لَنَا فِي أَوْلَادِنَا وَذُرِّيَّاتِنَا وَاحْفَظْهُمْ وَلَا تَضُرَّهُمْ وَارْزُقْنَا بِرَّهُمْ",
@@ -572,7 +580,7 @@
         {
           "id": "lafal-ijab-qabul-nikah",
           "title": "Lafal Ijab Qabul Nikah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/lafal-ijab-qabul-nikah",
           "parts": [
             {
               "ar": "أَنْكَحْتُكَ وَزَوَّجْتُكَ مَخْطُوْبَتَكَ بِنْتِي ..... بِمَهْرِ ...... حَــــالًا",
@@ -590,7 +598,7 @@
         {
           "id": "doa-menempati-rumah-baru",
           "title": "Amalan Menempati Rumah Baru",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga/amalan-menempati-rumah-baru",
           "parts": [
             {
               "ar": "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ، اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ ۙ، الرَّحْمٰنِ الرَّحِيْمِ ۙ، مٰلِكِ يَوْمِ الدِّيْنِ ۗ، اِيَّاكَ نَعْبُدُ وَاِيَّاكَ نَسْتَعِيْنُ ۗ، اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيْمَ ۙ، صِرَاطَ الَّذِيْنَ اَنْعَمْتَ عَلَيْهِمْ ەۙ غَيْرِ الْمَغْضُوْبِ عَلَيْهِمْ وَلَا الضَّاۤلِّيْنَ. اٰمِيْن ×٣",
@@ -623,7 +631,7 @@
         {
           "id": "doa-mohon-keturunan-hamil",
           "title": "Doa Mohon Keturunan",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan/doa-mohon-keturunan",
           "parts": [
             {
               "ar": "رَبِّ هَبْ لِيْ مِنْ لَّدُنْكَ ذُرِّيَّةً طَيِّبَةً ۚ اِنَّكَ سَمِيْعُ الدُّعَاۤءِ",
@@ -636,7 +644,7 @@
         {
           "id": "doa-bayi-dalam-kandungan",
           "title": "Doa Selama Bayi dalam Kandungan",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan/doa-selama-bayi-dalam-kandungan",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ احْفَظْ وَلَدِيْ مَادَامَ فِيْ بَطْنِ زَوْجَتِيْ وَاشْفِهِ أَنْتَ الشَّافِيْ لَا شِفَاءَ إِلَّا شِفَآؤُكَ شِفَآءً لَايُغَادِرُ سَقَمًا. اَللّٰهُمَّ صَوِّرْهُ فِيْ بَطْنِ زَوْجَتِيْ صُوْرَةً حَسَنَةً وَثَبِّتْ قَلْبَهُ إِيْمَانًا بِكَ وَبِرَسُوْلِكَ. اَللّٰهُمَّ أَخْرِجْهُ مِنْ بَطْنِ زَوْجَتِيْ وَقْتَ وِلَادَتِهَا سَهْلًا وَتَسْلِيْمًا. اَللّٰهُمَّ اجْعَلْهُ صَحِيْحًا كَامِلًا وَعَاقِلًا حَاذِقًا عَالِمًا عَامِلًا. اَللّٰهُمَّ طَوِّلْ عُمْرَهُ وَصَحِّحْ جَسَدَهُ وَحَسِّنْ خُلُقَهُ وَأَفْصِحْ لِسَانَهُ وَأَحْسِنْ صَوْتَهُ لِقِرَاءَةِ الْحَدِيْثِ وَالْقُرْاٰنِ الْعَظِيْمِ بِبَرَكَةِ مُحَمَّدٍ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ",
@@ -649,7 +657,7 @@
         {
           "id": "doa-usia-kandungan-4-bulan",
           "title": "Doa Usia Kandungan 4 Bulan",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan/doa-usia-kandungan-empat-bulan",
           "parts": [
             {
               "ar": "أَعُوْذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيْمِ، بِسْمِ اللهِ وَبِاللهِ وَمِنَ اللهِ وَإِلَى اللهِ وَلَا غَالِبَ إِلَّا اللهُ وَلَا يُفَوِّتُهُ هَارِبٌ مِنَ اللهِ وَهُوَ الْحَيُّ الْقَيُّوْمُ، نُعِيْذُ هٰذَا الْحَمْلَ الْبَالِغَ أَرْبَعَةَ أَشْهُرٍ بِاللهِ اللَّطِيْفِ الْحَفِيْظِ الَّذِيْ لَآ إِلَهَ إِلَّا هُوَ عَالِمُ الْغَيْبِ وَالشَّهَادَةِ هُوَ الرَّحْمٰنُ الرَّحِيْمُ وَنُعِيْذُهُ بِكَلِمَاتِ اللهِ التَّآمَّةِ وَبِأَسْمَآئِكَ الْعَظِيْمَةِ وَآيَاتِهِ الْكَرِيْمَةِ وَحُرُوْفِهَا الْمُبَارَكَةِ مِنْ شَرِّ الْإِنْسِ وَالْجَآنِّ وَمِنْ مَكْرِ اللَّيْلِ وَالنَّهَارِ وَالْاٰوَانِ وَمِنْ جَمِيْعِ الْفِتَنِ وَالْبَلَايَا وَالْعِصْيَانِ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ. اَللّٰهُمَّ اجْعَلْهُ وَلَدًا صَالِحًا كَرِيْمًا كَامِلًا عَاقِلًا عَلِيْمًا نَافِعًا مُبَارَكًا حَلِيْمًا. اَللّٰهُمَّ زَيِّنْهُ بِزِيْنَةِ الْأَخْلَاقِ الْكَرِيْمَةِ وَالصُّوْرَةِ الْجَمِيْلَةِ ذِي الْهَيْبَةِ وَالْهَيْئَةِ الْمَلِيْحَةِ وَالرُّوْحِ عَلَى الْفِطْرَةِ الْجَزِيْلَةِ. اَللّٰهُمَّ اكْتُبْهُ فِيْ زُمْرَةِ الْعُلَمَآءِ الصَّالِحِيْنَ وَحَمَلَةِ الْقُرْاٰنِ الْعَامِلِيْنَ وَارْزُقْهُ عَمَلاً يُقَرِّبُهُ إِلَى الْجَنَّةِ مَعَ النَّبِيِّيْنَ يَآ أَكْرَمَ الْأَكْرَمِيْنَ وَيَا خَيْرَ الرَّازِقِيْنَ. اَللّٰهُمَّ ارْزُقْهُ وُأُمَّهُ فِيْ طَاعَتِكَ الْمَقْبُوْلَةِ وَذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ الْمُرْضِيَّةِ وَاحْفَظْهُ مِنَ السَّقْطِ وَالنَّقْصِ وَالْعِلَّةِ وَالْكَسَلِ وَالْخِلْقَةِ الْمَذْمُوْمَةِ حَتَّى وَضَعَتْهُ أُمُّهُ عَلَى صِحَّةٍ وَعَافِيَةٍ وَسُهُوْلَةٍ وَيُسْرَةٍ مِنْ غَيْرِ مَرَضٍ وَتَعَبٍ وَعُسْرَةٍ بِشَفَاعَةِ سَيِّدِنَا مُحَمَّدٍ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ",
@@ -662,7 +670,7 @@
         {
           "id": "doa-usia-kandungan-7-bulan",
           "title": "Doa Usia Kandungan 7 Bulan",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan/doa-usia-kandungan-7-bulan",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ يَا مُبَارِكُ بَارِكْ لَنَا فِي الْعُمْرِ وَالرِّزْقِ وَالدِّيْنِ وَالدُّنْيَا وَالْوَلَدِ. اَللّٰهُمَّ يَا حَافِظُ احْفَظْ وَلَدِيْ مَا دَامَ فِي بَطْنِ أُمِّهِ وَاشْفِهِ مَعَ أُمِّهِ أَنْتَ الشَّافِيْ لَا شِفَاءَ إِلَّا شِفَاؤُكَ وَلَا تُقَدِّرْهُ سَقَمًا وَلَا مَحْرُوْمًا. اَللّٰهُمَّ صَوِّرْ مَا فِي بَطْنِهَا صُوْرَةً حَسَنَةً جَمِيْلَةً كَامِلَةً وَثَبِّتْ فِيْ قَلْبِهِ إِيْمَانًا بِكَ وَبِرَسُوْلِكَ فِي الدُّنْيَا وَالْاٰخِرَةِ. اَللّٰهُمَّ طَوِّلْ عُمُرَهُ وَصَحِّحْ جَسَدَهُ وَحَسِّنْ خُلُقَهُ وَأَفْصِحْ لِسَانَهُ وَأَحْسِنْ صَوْتَهُ لِقِرَاءَةِ الْقُرْاٰنِ وَالْحَدِيْثِ بِجَاهِ سَيِّدِ الْمُرْسَلِيْنَ",
@@ -675,7 +683,7 @@
         {
           "id": "doa-saat-proses-persalinan",
           "title": "Doa saat Proses Persalinan",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan/doa-saat-proses-persalinan",
           "parts": [
             {
               "ar": "اَللّٰهُ لَآ اِلٰهَ اِلَّا هُوَ ۚ اَلْحَيُّ الْقَيُّوْمُ ەۚ لَا تَأْخُذُهٗ سِنَةٌ وَّلَا نَوْمٌ ۗ لَهٗ مَا فِى السَّمٰوٰتِ وَمَا فِى الْاَرْضِ ۗ مَنْ ذَا الَّذِيْ يَشْفَعُ عِنْدَهٗٓ اِلَّا بِاِذْنِهٖ ۗ يَعْلَمُ مَا بَيْنَ اَيْدِيْهِمْ وَمَا خَلْفَهُمْ ۚ وَلَا يُحِيْطُوْنَ بِشَيْءٍ مِّنْ عِلْمِهٖٓ اِلَّا بِمَا شَاۤءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمٰوٰتِ وَالْاَرْضَ ۚ وَلَا يَـُٔوْدُهٗ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيْمُ",
@@ -708,7 +716,7 @@
         {
           "id": "doa-saat-bayi-baru-lahir",
           "title": "Doa saat Bayi Baru Lahir",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan/doa-saat-bayi-baru-lahir",
           "parts": [
             {
               "ar": "اَللهُ أَكْبَرُ، اَللهُ أَكْبَرُ ×٢ أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللهُ ×٢ أَشْهَدُ أَنَّ مُحَمَّدًا رَسُوْلُ اللهِ ×٢ حَيَّ عَلَى الصَّلَاةِ ×٢ حَيَّ عَلَى الْفَلَاحِ ×٢ اَللهُ أَكْبَرُ، اَللهُ أَكْبَرُ لَا إِلٰهَ إِلَّا اللهُ",
@@ -751,7 +759,7 @@
         {
           "id": "doa-agar-diberi-anak-laki-laki",
           "title": "Doa agar Diberi Anak Laki-laki",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan/doa-agar-diberi-anak-laki-laki",
           "parts": [
             {
               "ar": "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ، اَللّٰهُمَّ إِنِّيْ أُسَمِّيْ مَا فِيْ بَطْنِهَا مُحَمَّدًا فَاجْعَلْهُ لِيْ ذَكَرًا فَإِنَّهُ يُولَدُ ذَكَرًا إنْ شَاءَ اللّٰهُ تَعَالَى",
@@ -774,7 +782,7 @@
         {
           "id": "doa-nabi-adam",
           "title": "Doa Nabi Adam",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-adam",
           "parts": [
             {
               "ar": "رَبَّنَا ظَلَمْنَآ اَنْفُسَنَا وَاِنْ لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُوْنَنَّ مِنَ الْخٰسِرِيْنَ",
@@ -787,7 +795,7 @@
         {
           "id": "doa-nabi-nuh",
           "title": "Doa Nabi Nuh",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-nuh",
           "parts": [
             {
               "ar": "بِسْمِ اللّٰهِ مَجْرٰ۪ىهَا وَمُرْسٰىهَا ۗ اِنَّ رَبِّيْ لَغَفُوْرٌ رَّحِيْمٌ",
@@ -820,7 +828,7 @@
         {
           "id": "doa-nabi-hud",
           "title": "Doa Nabi Hud",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-hud",
           "parts": [
             {
               "ar": "رَبِّ انْصُرْنِيْ بِمَا كَذَّبُوْنِ",
@@ -833,7 +841,7 @@
         {
           "id": "doa-nabi-ibrahim",
           "title": "Doa Nabi Ibrahim",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-ibrahim",
           "parts": [
             {
               "ar": "حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِيْلُ",
@@ -914,7 +922,7 @@
         {
           "id": "doa-nabi-yusuf",
           "title": "Doa Nabi Yusuf",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-yusuf",
           "parts": [
             {
               "ar": "رَبِّ السِّجْنُ اَحَبُّ اِلَيَّ مِمَّا يَدْعُوْنَنِيْٓ اِلَيْهِ ۚ وَاِلَّا تَصْرِفْ عَنِّيْ كَيْدَهُنَّ اَصْبُ اِلَيْهِنَّ وَاَكُنْ مِّنَ الْجٰهِلِيْنَ",
@@ -932,7 +940,7 @@
         {
           "id": "doa-nabi-ayub",
           "title": "Doa Nabi Ayub",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-ayub",
           "parts": [
             {
               "ar": "(رَبِّ) اَنِّيْ مَسَّنِيَ الضُّرُّ وَاَنْتَ اَرْحَمُ الرَّاحِمِيْنَ",
@@ -945,7 +953,7 @@
         {
           "id": "doa-nabi-syuaib",
           "title": "Doa Nabi Syu’aib",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-syuaib",
           "parts": [
             {
               "ar": "رَبَّنَا افْتَحْ بَيْنَنَا وَبَيْنَ قَوْمِنَا بِالْحَقِّ وَاَنْتَ خَيْرُ الْفَاتِحِيْنَ",
@@ -958,7 +966,7 @@
         {
           "id": "doa-nabi-musa",
           "title": "Doa Nabi Musa",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-musa",
           "parts": [
             {
               "ar": "رَبِّ اشْرَحْ لِيْ صَدْرِيْ ۙ وَيَسِّرْ لِيْٓ اَمْرِيْ ۙ وَاحْلُلْ عُقْدَةً مِّنْ لِّسَانِيْ",
@@ -996,7 +1004,7 @@
         {
           "id": "doa-nabi-sulaiman",
           "title": "Doa Nabi Sulaiman",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-sulaiman",
           "parts": [
             {
               "ar": "رَبِّ اغْفِرْ لِيْ وَهَبْ لِيْ مُلْكًا لَّا يَنْۢبَغِيْ لِاَحَدٍ مِّنْۢ بَعْدِيْ ۚ اِنَّكَ اَنْتَ الْوَهَّابُ",
@@ -1019,7 +1027,7 @@
         {
           "id": "doa-nabi-yunus",
           "title": "Doa Nabi Yunus",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-yunus",
           "parts": [
             {
               "ar": "لَآ اِلٰهَ اِلَّآ اَنْتَ سُبْحٰنَكَ اِنِّيْ كُنْتُ مِنَ الظّٰلِمِيْنَ",
@@ -1032,7 +1040,7 @@
         {
           "id": "doa-nabi-zakaria",
           "title": "Doa Nabi Zakaria",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-zakaria",
           "parts": [
             {
               "ar": "رَبِّ هَبْ لِيْ مِنْ لَّدُنْكَ ذُرِّيَّةً طَيِّبَةً ۚ اِنَّكَ سَمِيْعُ الدُّعَاۤءِ",
@@ -1050,7 +1058,7 @@
         {
           "id": "doa-nabi-isa",
           "title": "Doa Nabi Isa",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-isa",
           "parts": [
             {
               "ar": "اللّٰهُمَّ رَبَّنَآ اَنْزِلْ عَلَيْنَا مَاۤىِٕدَةً مِّنَ السَّمَاۤءِ تَكُوْنُ لَنَا عِيْدًا لِّاَوَّلِنَا وَاٰخِرِنَا وَاٰيَةً مِّنْكَ وَارْزُقْنَا وَاَنْتَ خَيْرُ الرّٰزِقِيْنَ",
@@ -1063,7 +1071,7 @@
         {
           "id": "doa-nabi-muhammad",
           "title": "Doa Nabi Muhammad",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran/doa-nabi-muhammad",
           "parts": [
             {
               "ar": "رَبِّ احْكُمْ بِالْحَقِّ ۗ وَرَبُّنَا الرَّحْمٰنُ الْمُسْتَعَانُ عَلٰى مَا تَصِفُوْنَ",
@@ -1156,7 +1164,7 @@
         {
           "id": "doa-khataman-al-quran",
           "title": "Doa Khataman Al-Qur’an",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran/doa-khataman-al-quran",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ رَبَّنَا يَارَبَّنَا تَقَبَّلْ مِنَّآ إِنَّكَ أَنْتَ السَّمِيْعُ الْعَلِيْمُ. وَتُبْ عَلَيْنَا يَا مَوْلَانَآ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيْمُ. وَاهْدِنِيْ وَاهْدِنَا وَوَفِّقْنَا إِلَى الْحَقِّ وَإِلَى طَرِيْقٍ مُسْتَقِيْمٍ بِبَرَكَةِ خَتْمِ الْقُرْأٓنِ الْعَظِيْمِ. وَبِحُرْمَةِ حَبِيْبِكَ وَرَسُوْلِكَ الْكَرِيْمِ. وَاعْفُ عَنَّا يَاكَرِيْمُ وَاعْفُ عَنَّا يَارَحِيْمُ. وَاغْفِرْلَنَا ذُنُوْبَنَا بِفَضْلِكَ وَكَرَمِكَ يَآأَكْرَمَ اْلأَكْرَمِيْنَ وَيَآأَرْحَمَ الرَّحِمِيْنَ",
@@ -1184,7 +1192,7 @@
         {
           "id": "qasidah-belajar-al-quran",
           "title": "Qasidah Belajar Al-Qur’an",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran/qashidah-belajar-al-quran",
           "parts": [
             {
               "ar": "كَلَامٌ قَـدِيْمٌ لَا يُمَــــلُّ سَمَــــاعُهُ ۞ تَنَزَّهَ عَنْ قَوْلٍ وَّفِعْلٍ وَّنِيَّةٍ",
@@ -1227,7 +1235,7 @@
         {
           "id": "doa-usai-baca-ayat-kursi",
           "title": "Doa Usai Baca Ayat Kursi",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran/doa-usai-baca-ayat-kursi",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ اجْعَلْ لِيْ بُرْهَانًا يُوْرِثُنِيْ أَمَانًا، وَاٰنِسْنِيْ بِكَ عَنْ كُلِّ مَطْلُوْبٍ، وَاصْحَبْنِيْ بِعَوْنِ عِنَايَتِكَ فِيْ نَيْلِ كُلِّ مَرْغُوْبٍ، يَا قَادِرُ يَا جَلِيْلُ يَا قَاهِرُ يَا عَظِيْمُ يَا نَاصِرُ، كَتَبَ اللهُ لَأَغْلِبَنَّ أَنَا وَرُسُلِيْ إِنَّ اللهَ قَوِيٌّ عَزِيْزٌ",
@@ -1240,7 +1248,7 @@
         {
           "id": "doa-usai-baca-surat-al-kahfi",
           "title": "Doa Usai Baca Surat Al-Kahfi",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran/doa-usai-baca-surat-al-kahfi",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ يَا ذَاالْجَلَالِ وَالْإِكْرَامِ، وَالْمَوَاهِبِ الْعِظَامِ، وَخَالِقِ الْحَلَالِ وَالْحَرَامِ، وَالْمُوَفِّقِ مَنْ يَشَآءُ مِنْ عِبَادِهِ إِلٰى أَسْبَابِ وَمُوْجِبَاتِ الْاِلْتِزَامِ. نَسْئَلُكَ اللّٰهُمَّ أَنْ تُحْيِيَنَا عَلٰى الْإِسْلَامِ وَتُمِيْتَنَا عَلٰى الْإِيْمَانِ وَتُرَقِّيَنَا بَيْنَهُمَا فِيْ مَرَاتِبِ الْإِحْسَانِ وَالْإِيْقَانِ وَالْعِرْفَانِ يَاكَرِيْمُ يَا مَنَّانُ",
@@ -1273,7 +1281,7 @@
         {
           "id": "doa-usai-baca-surat-yasin",
           "title": "Doa Usai Baca Surat Yasin",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran/doa-usai-baca-surat-yasin",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ إِنَّا نَسْتَحْفِظُكَ وَنَسْتَوْدِعُكَ أَدْيَانَنَا وَأَنْفُسَنَا وَأَهْلَنَا وَأَوْلَادَنَا وَأَمْوَالَنَا وَكُلَ شَيْءٍ أَعْطَيْتَنَا",
@@ -1306,7 +1314,7 @@
         {
           "id": "doa-usai-baca-surat-al-waqiah",
           "title": "Doa Usai Baca Surat Al-Waqi’ah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran/doa-usai-baca-surat-al-waqiah",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ صُنْ وُجُوْهَنَا بِالْيَسَارِ، وَلَا تُوْهِنَّابِالْإِقْتَارِ، فَنَسْتَرْزِقَ طَالِبِيْ رِزْقِكَ وَنَسْتَعْطِفَ شِرَارَ خَلْقِكَ وَنَشْتَغِلَ بِحَمْدِ مَنْ أَعْطَانَا وَنُبْتَلَى بِذَمِّ مَنْ مَنَعَنَا وَأَنْتَ مِنْ وَرَاءِ ذٰلِكَ كُلِّهِ أَهْلُ الْعَطَاءِ وَالْمَنْعِ",
@@ -1329,7 +1337,7 @@
         {
           "id": "doa-usai-baca-surat-al-mulk",
           "title": "Doa Usai Baca Surat Al-Mulk",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran/doa-usai-baca-surat-al-mulk",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ اعْصِمْنَا بِالْإِسْلَامِ قَاعِدًا وَرَاقِدًا وَلَا تُشْمِتْ فِيْنَا عَدُوًّا وَّلَا حَاسِدًا، اَللّٰهُمَّ إِنَّا نَعُوْذُبِكَ مِنْ شَرِّ كُلِّ دَآبَّةٍ أَنْتَ اٰخِذٌ بِنَاصِيَتِهَا، وَنَسْئَلُكَ الْخَيْرَ الَّذِيْ بِيَدِكَ",
@@ -1352,7 +1360,7 @@
         {
           "id": "doa-berangkat-dari-rumah-haji",
           "title": "Doa Berangkat dari Rumah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-berangkat-dari-rumah",
           "parts": [
             {
               "ar": "بِسْمِ اللهِ تَوَكَّلْتُ عَلَى اللهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ",
@@ -1365,7 +1373,7 @@
         {
           "id": "niat-umrah-dan-haji",
           "title": "Niat Umrah dan Haji",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/niat-umrah-dan-haji",
           "parts": [
             {
               "ar": "نَوَيْتُ الْحَجَّ وَأَحْرَمْتُ بِهِ لِلّٰهِ تَعَــالَى",
@@ -1388,7 +1396,7 @@
         {
           "id": "doa-setelah-duduk-dalam-kendaraan-haji",
           "title": "Doa Setelah Duduk dalam Kendaraan",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-setelah-duduk-dalam-kendaraan",
           "parts": [
             {
               "ar": "بِسْمِ اللّٰهِ مَجْرٰ۪ىهَا وَمُرْسٰىهَا ۗ اِنَّ رَبِّيْ لَغَفُوْرٌ رَّحِيْمٌ",
@@ -1401,7 +1409,7 @@
         {
           "id": "doa-kendaraan-mulai-bergerak-haji",
           "title": "Doa ketika Kendaraan Mulai Bergerak",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-ketika-kendaraan-mulai-bergerak",
           "parts": [
             {
               "ar": "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ . اَللهُ أَكْبَرُ اَللهُ أَكْبَرُ اَللهُ أَكْبَرُ. سُبْحَانَ الَّذِيْ سَخَّرَلَنَا هٰذَا وَ مَا كُنَّا لَهٗ مُقْرِنِيْنَ . وَ إِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُوْنَ",
@@ -1414,7 +1422,7 @@
         {
           "id": "doa-tiba-di-tempat-tujuan-haji",
           "title": "Doa ketika Tiba di Tempat Tujuan",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-ketika-tiba-di-tempat-tujuan",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ خَيْرَهَا وَخَيْرَ أَهْلِهَا وَخَيْرَ مَـــا فِيْهَا، وَأَعُوْذُ بِكَ مِنْ شَرِّهَا وَشَرِّ أَهْلِهَا وَشَرِّ مَـــا فِيْهَا",
@@ -1427,7 +1435,7 @@
         {
           "id": "doa-selesai-berihram",
           "title": "Doa Selesai Berihram",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-selesai-berihram",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ أُحَرِّمُ شَعْرِيْ وَبَشَرِيْ وَجَسَدِيْ وَجَمِيْعَ جَوَارِحِيْ مِنْ كُلِّ شَيْءٍ حَرَّمْتَهُ عَلَى الْمُحْرِمِ أَبْتَغِيْ بِذٰلِكَ وَجْهَكَ الْكَرِيْمَ يَا رَبَّ الْعَــالِمِيْنَ",
@@ -1440,7 +1448,7 @@
         {
           "id": "lafal-talbiyah",
           "title": "Lafal Talbiyah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/lafal-talbiyah",
           "parts": [
             {
               "ar": "لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيْكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ لَا شَرِيْكَ لَكَ",
@@ -1453,7 +1461,7 @@
         {
           "id": "doa-memasuki-kota-makkah",
           "title": "Doa Memasuki Kota Makkah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-memasuki-kota-makkah",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ هٰذَا حَرَمُكَ وَأَمْنُكَ فَحَرِّمْ لَحْمِيْ وَدَمِيْ وَشَعْرِيْ وَبَشَرِيْ عَلَى النَّارِ وَاٰمِنِّـيْ مِنْ عَذَابِكَ يَوْمَ تَبْعَثُ عِبَادَكَ وَاجْعَلْنِيْ مِنْ أَوْلِيَائِكَ وَأَهْلِ طَاعَتِكَ",
@@ -1466,7 +1474,7 @@
         {
           "id": "doa-masuk-masjidil-haram",
           "title": "Doa Masuk Masjidil Haram",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-masuk-masjidil-haram",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ فَحَيِّنَا رَبَّنَا بِالسَّلَامِ وَأَدْخِلْنَا الْجَنَّةَ دَارَالسَّلَامِ تَبَارَكْتَ وَتَعَالَيْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ. اَللّٰهُمَّ افْتَحْ لِيْ أَبْوَابَ رَحْمَتِكَ وَمَغْفِرَتِكَ وَأَدْخِلْنِيْ فِيْهَا. بِسْمِ اللهِ وَالْحَمْدُ ِللّٰهِ وَالصَّلَاةُ وَالسَّلَامُ عَلٰى رَسُوْلِ اللهِ",
@@ -1479,7 +1487,7 @@
         {
           "id": "doa-melihat-kabah",
           "title": "Doa ketika Melihat Ka’bah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-ketika-melihat-kabah",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ زِدْ هٰذَا الْبَيْتَ تَشْرِيْفًا وَتَعْظِيْمًا وَتَكْرِيمًا وَمَهَابَةً وَزِدْ مَنْ شَرّفَهُ وَكَرّمَهُ مِمَّنْ حَجَّهُ أَوِاعْتَمَرَهُ تَشْرِيفًا وَتَكْرِيمًا وَتَعْظِيمًا وَبِرًّا",
@@ -1492,7 +1500,7 @@
         {
           "id": "doa-tawaf",
           "title": "Doa Tawaf",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-tawaf",
           "parts": [
             {
               "ar": "سُبْحَانَ اللهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللهُ وَاللهُ أَكْبَرُ. وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ الْعَلِيِّ الْعَظِيْم",
@@ -1510,7 +1518,7 @@
         {
           "id": "doa-sai",
           "title": "Doa Sa’i",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-sai",
           "parts": [
             {
               "ar": "اَللهُ أَكْبَرُ، اَللهُ أَكْبَرُ، اَللهُ أَكْبَرُ، اَللهُ أَكْبَرُ، كَبِيْرًا وَالْحَمْدُ لِلّٰهِ كَثِيرًا وَسُبْحَانَ اللهِ بُكْرَةً وَأَصِيْلًا",
@@ -1523,7 +1531,7 @@
         {
           "id": "doa-menggunting-rambut",
           "title": "Doa Menggunting Rambut",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-menggunting-rambut",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ اثْبُتْ لِيْ بِكُلِّ شَعْرَةٍ حَسَنَةً وَامْحُ عَنِّيْ بِهَا سَيِّئَةً وَارْفَعْ لِيْ عِنْدَكَ دَرَجَةً",
@@ -1536,7 +1544,7 @@
         {
           "id": "doa-masuk-arafah",
           "title": "Doa ketika Masuk Arafah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-ketika-masuk-arafah",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ إِلَيْكَ تَوَجَّهْتُ، وَبِكَ اعْتَصَمْتُ، وَعَلَيْكَ تَوَكَّلْتُ. اَللّٰهُمَّ اجْعَلْنِيْ مِمَّنْ تُبَاهِيْ بِهِ الْيَوْمَ مَلَائِكَتَكَ، إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيْرٌ",
@@ -1549,7 +1557,7 @@
         {
           "id": "doa-wukuf",
           "title": "Doa Wukuf",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-wukuf",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ لَكَ الْحَمْدُ كَالَّذِيْ تَقُوْلُ وَخَيْرًا مِمَّا نَقُوْلُ. اَللّٰهُمَّ لَكَ صَلَاتِيْ وَنُسُكِيْ وَمَحْيَايَ وَمَمَاتِيْ وَإِلَيْكَ مَاٰبِيْ، وَلَكَ رَبِّيْ تُرَاثِيْ. اَللّٰهُمَّ إِنِّيْ أَعُوْذُ بِكَ مِنْ عَذَابِ الْقَــبْرِ وَوَسْوَاسِ الصَّدْرِ، وَشَتَاتِ الْأَمْرِ. اَللّٰهُمَّ إِنِّيْ أَعُوْذُ بِكَ مِنْ شَرِّ مَا تَجِيْءُ بِهِ الرِّيْحُ",
@@ -1562,7 +1570,7 @@
         {
           "id": "doa-sampai-muzdalifah",
           "title": "Doa ketika Sampai di Muzdalifah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-ketika-sampai-di-muzdalifah",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ إِنَّ هٰذِهِ مُزْدَلِفَةُ جُمِعَتْ فِيْهَا أَلْسِنَةٌ مُخْتَلِفَةٌ تَسْأَلُكَ حَوَائِجَ مُتَنَوِّعَةً فَاجْعَلْنِيْ مِمَّنْ دَعَاكَ فَاسْتَجَبْتَ لَهُ وَتَوَكَّلَ عَلَيْكَ فَكَفَّيْتَهُ يَا أَرْحَمَ الرَّاحِمِيْنَ",
@@ -1575,7 +1583,7 @@
         {
           "id": "doa-sampai-mina",
           "title": "Doa ketika Sampai di Mina",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-ketika-sampai-di-mina",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ هٰذَا مِنَى فَامْنُنْ عَلَيَّ بِمَا مَنَنْتَ بِهِ عَلَى أَوْلِيَائِكَ وَأَهْلِ طَاعَتِكَ",
@@ -1588,7 +1596,7 @@
         {
           "id": "doa-melontar-jamrah",
           "title": "Doa Melontar Jamrah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-melontar-jamrah",
           "parts": [
             {
               "ar": "بِسْمِ اللهِ وَاللهُ أَكْبَرُ رَجْمًا لِلشَّيَاطِيْنِ وَرِضًا لِلرَّحْمٰنِ اَللّٰهُمَّ اجْعَلْ حَجًّا مَبْرُوْرًا وَسَعْيًا مَشْكُوْرًا",
@@ -1601,7 +1609,7 @@
         {
           "id": "doa-masuk-kota-madinah",
           "title": "Doa Masuk Kota Madinah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-masuk-kota-madinah",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ هٰذَا حَرَمُ رَسُولِكَ وَاجْعَلْهُ لِيْ وِقَايَةً مِنَ النَّارِ وَأَمَانًا مِنَ الْعَذَابِ وَسُوْءِ الْحِسَابِ",
@@ -1614,7 +1622,7 @@
         {
           "id": "doa-masuk-masjid-nabawi",
           "title": "Doa Masuk Masjid Nabawi",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-masuk-masjid-nabawi",
           "parts": [
             {
               "ar": "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ. أَعُوْذُ بِاللهِ الْعَظِيمِ وَوَجْهِ الْكَرِيمِ وَسُلْطَانِهِ الْقَدِيْمِ مِنَ الشَّيْطَانِ الرَّجِيمِ. اَللّٰهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
@@ -1627,7 +1635,7 @@
         {
           "id": "doa-pulang-haji-umrah",
           "title": "Doa ketika Pulang Haji/Umrah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah/doa-ketika-pulang-haji",
           "parts": [
             {
               "ar": "لَا إِلٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اٰيِبُوْنَ تَائِبُوْنَ عَابِدُوْنَ سَاجِدُوْنَ لِرَبِّنَا حَامِدُوْنَ صَدَقَ اللهُ وَعْدَهُ وَنَصَرَ عَبْدَهُ وَهَزَمَ الْأَحْزَابَ وَحْدَهُ",
@@ -1650,7 +1658,7 @@
         {
           "id": "doa-saat-takziah",
           "title": "Doa saat Takziah",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian/doa-saat-takziah",
           "parts": [
             {
               "ar": "أَعْظَمَ اللهُ أَجْرَكَ وَأَحْسَنَ عَزَاءَكَ وَغَفَرَ لِمَيِّتِكَ",
@@ -1663,7 +1671,7 @@
         {
           "id": "salam-saat-ziarah-kubur",
           "title": "Salam saat Ziarah Kubur",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian/salam-saat-ziarah-kubur",
           "parts": [
             {
               "ar": "السَّلَامُ عَلَى أَهْلِ الدِّيَارِ مِنَ الْمُؤْمِنِيْنَ وَالْمُسْلِمِـيْنَ وَيَرْحَمُ اللهُ الْمُسْتَقْدِمِيْنَ مِنْكُمْ وَمِنَّا وَالْمُسْتَأْخِرِيْنَ وَإِنَّا إِنْ شَاءَ اللهُ بِكُمْ لَاحِقُوْنَ",
@@ -1676,7 +1684,7 @@
         {
           "id": "talqin-mayit-di-kuburan",
           "title": "Talqin Mayit di Kuburan",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian/talqin-mayit-di-kuburan",
           "parts": [
             {
               "ar": "لَا إِلٰهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيْكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِيْ وَيُمِيْتُ، وَهُوَ حَيٌّ دَائِمٌ لَا يَمُوْتُ، بِيَدِهِ الْخَيْرُ يَفْعَلُ مَا يَشَاءُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيْرٌ",
@@ -1734,7 +1742,7 @@
         {
           "id": "qasidah-di-makam-wali",
           "title": "Qasidah di Makam Wali",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian/qashidah-di-makam-wali",
           "parts": [
             {
               "ar": "سَـــلَامُ اللهِ يَا سَـــادَةْ ۞ مِنَ الرَّحْمٰنِ يَغْـشَاكُمْ",
@@ -1802,7 +1810,7 @@
         {
           "id": "doa-orang-mati-laki-laki",
           "title": "Doa untuk Orang Mati (Laki-laki)",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian/doa-untuk-orang-mati-laki-laki",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ إِنَّ (فُلَانَ بْنَ فُلَانٍ) فِيْ ذِمَّتِكَ وَحَبْلِ جِوَارِكَ، فَقِهِ مِنْ فِتْنَةِ الْقَبْرِ، وَمِنْ عَذَابِ النَّارِ، فَأَنْتَ أَهْلُ الْوَفَاءِ وَالْحَقِّ، فَاغْفِرْ لَهُ وَارْحَمْهُ، إِنَّكَ أَنْتَ الْغَفُوْرُ الرَّحِيْمُ",
@@ -1815,7 +1823,7 @@
         {
           "id": "doa-orang-mati-perempuan",
           "title": "Doa untuk Orang Mati (Perempuan)",
-          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian",
+          "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian/doa-untuk-orang-mati-perempuan",
           "parts": [
             {
               "ar": "اَللّٰهُمَّ إِنَّ (فُلَانَةَ بِنْتَ فُلَانٍ) فِيْ ذِمَّتِكَ وَحَبْلِ جِوَارِكَ، فَقِهَا مِنْ فِتْنَةِ الْقَبْرِ، وَمِنْ عَذَابِ النَّارِ، فَأَنْتَ أَهْلُ الْوَفَاءِ وَالْحَقِّ، فَاغْفِرْ لَهَا وَارْحَمْهَا، إِنَّكَ أَنْتَ الْغَفُوْرُ الرَّحِيْمُ",
@@ -1829,7 +1837,7 @@
       "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian"
     }
   ],
-  "note": "Delapan kategori tambahan ini memuat judul dari daftar kategori Quran NU Online. Teks Arab dan terjemah disalin apa adanya dari koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia); tidak ada teks yang dikarang aplikasi. Latin belum tersedia di sumber sehingga tidak ditampilkan. Periksa kembali sebelum dipakai untuk ibadah dan laporkan kekeliruan lewat halaman Tentang.",
+  "note": "Delapan kategori tambahan ini memuat judul dari daftar kategori Quran NU Online. Teks Arab dan terjemah disalin apa adanya dari koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia); tidak ada teks yang dikarang aplikasi. Latin belum tersedia di sumber sehingga tidak ditampilkan. Satu judul, “Doa Mohon Keluarga Berkah”, memakai teks bagian “Mohon Rumah Tangga Berkah” karena keduanya doa yang sama. Periksa kembali sebelum dipakai untuk ibadah dan laporkan kekeliruan lewat halaman Tentang.",
   "keterangan_verifikasi": {
     "status": "belum_diverifikasi",
     "sumber_penyusunan": "AI",
