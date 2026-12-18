@@ -7,7 +7,8 @@
 // sisanya dilaporkan sebagai "perlu ditinjau" dan tetap berupa katalog.
 //
 // Pemakaian:
-//   node scripts/doa-extra-fill.mjs              # laporan saja (tidak menulis berkas)
+//   node scripts/doa-extra-fill.mjs              # hitung saja (stdout, tanpa menulis berkas)
+//   node scripts/doa-extra-fill.mjs --report     # tulis docs/DOA-EXTRA-REPORT.md saja
 //   node scripts/doa-extra-fill.mjs --write      # tulis doa-nu-extra.json + laporan
 //   DOA_API=https://.../api/doa node scripts/doa-extra-fill.mjs
 //
@@ -18,7 +19,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 const API = process.env.DOA_API || 'https://v1.quran.cgs.my.id/api/doa'
 const EXTRA = 'src/data/doa-nu-extra.json'
 const REPORT = 'docs/DOA-EXTRA-REPORT.md'
-const write = process.argv.includes('--write')
+const write = process.argv.includes('--write') // tulis data + laporan
+const report = write || process.argv.includes('--report') // tulis laporan saja
 
 const STOP = new Set(['doa', 'dan', 'atau', 'yang', 'untuk', 'saat', 'ketika', 'akan', 'dari', 'ke', 'di', 'pada', 'dengan', 'sesudah', 'sebelum', 'nya'])
 
@@ -123,12 +125,10 @@ async function main() {
   for (const r of unmatched) lines.push(`- ${r.cat} → ${r.title} · kandidat terdekat ${r.near}`)
   lines.push('', 'Item yang tidak terisi tetap tampil sebagai katalog judul + tautan sumber (perilaku sekarang).')
 
-  if (write && changed) {
-    writeFileSync(EXTRA, JSON.stringify(file, null, 2) + '\n')
-    writeFileSync(REPORT, lines.join('\n') + '\n')
-  }
+  if (report) writeFileSync(REPORT, lines.join('\n') + '\n')
+  if (write && changed) writeFileSync(EXTRA, JSON.stringify(file, null, 2) + '\n')
   // Ringkas ke stdout: dipakai workflow untuk anotasi.
-  console.log(JSON.stringify({ pool: pool.length, filled: filled.length, review: review.length, unmatched: unmatched.length, changed, wrote: Boolean(write && changed) }))
+  console.log(JSON.stringify({ pool: pool.length, filled: filled.length, review: review.length, unmatched: unmatched.length, changed, wrote: Boolean(write && changed), report: Boolean(report) }))
   for (const r of review.slice(0, 15)) console.log(`REVIEW ${r.cat} → ${r.title} ≈ ${r.candidate} (${r.score})`)
   for (const r of unmatched.slice(0, 15)) console.log(`KOSONG ${r.cat} → ${r.title} (terdekat: ${r.near})`)
 }

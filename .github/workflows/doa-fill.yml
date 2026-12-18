@@ -1,62 +1,69 @@
-# Isi teks doa kategori katalog (dijalankan manual)
+# Isi teks doa kategori katalog (dijalankan manual, tidak otomatis)
 #
 # Kategori di src/data/doa-nu-extra.json masih berupa katalog judul. Skrip
 # scripts/doa-extra-fill.mjs mengambil doa ber-teks dari API Quran Edge (sumber equran.id /
-# Hisnul Muslim), mencocokkan judul secara konservatif, lalu menulis hasilnya beserta laporan
-# docs/DOA-EXTRA-REPORT.md. Teks tidak pernah dikarang: selalu kutipan respons API.
+# Hisnul Muslim), mencocokkan judul secara konservatif, lalu menulis laporan
+# docs/DOA-EXTRA-REPORT.md — dan pada mode tulis, memperbarui data doa.
+# Teks tidak pernah dikarang: selalu kutipan respons API, dengan atribusi per item.
 #
-# Workflow ini TIDAK berjalan otomatis. Jalankan dari tab Actions, lalu tinjau diff sebelum
-# menggabungkannya — teks doa harus diperiksa manusia sebelum tayang.
+# Dua cara menjalankan:
+#   1. Actions → "Isi teks doa" → Run workflow (butuh berkas ini sudah ada di cabang utama).
+#   2. Dorong commit yang pesannya memuat penanda [doa-fill] ke cabang mana pun; job hanya
+#      berjalan untuk commit ber-penanda itu, lalu menyimpan hasilnya kembali ke cabang tersebut.
+#      Commit hasil bot memakai penanda [doa-fill-skip] agar tidak memicu job lagi.
+#
+# Hasil selalu ditinjau manusia sebelum digabung ke cabang utama.
 name: Isi teks doa (tinjau manual)
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'laporan = hitung saja (tanpa commit); tulis = perbarui data + laporan'
+        description: 'laporan = hitung saja; tulis = perbarui data + laporan'
         type: choice
         options: [laporan, tulis]
         default: laporan
-      branch:
-        description: 'Cabang tujuan commit hasil (dipakai pada mode tulis)'
-        default: doa/auto-fill
+  push:
 permissions:
   contents: write
 jobs:
   fill:
+    if: ${{ github.event_name == 'workflow_dispatch' || (contains(github.event.head_commit.message, '[doa-fill]') && !contains(github.event.head_commit.message, '[doa-fill-skip]')) }}
     runs-on: ubuntu-24.04
+    env:
+      MODE: ${{ github.event.inputs.mode || 'laporan' }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Jalankan skrip pengisian
         run: |
           set -euo pipefail
-          if [ "${{ inputs.mode }}" = "tulis" ]; then
+          if [ "$MODE" = "tulis" ]; then
             node scripts/doa-extra-fill.mjs --write | tee /tmp/doa.log
           else
-            node scripts/doa-extra-fill.mjs | tee /tmp/doa.log
+            node scripts/doa-extra-fill.mjs --report | tee /tmp/doa.log
           fi
-          SUMMARY=$(head -1 /tmp/doa.log)
-          echo "::notice title=Ringkasan pengisian doa::$SUMMARY"
+          echo "::notice title=Ringkasan pengisian doa::$(head -1 /tmp/doa.log)"
           {
             echo '### Ringkasan'
             echo '```'
             cat /tmp/doa.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Commit hasil (mode tulis)
-        if: ${{ inputs.mode == 'tulis' }}
+      - name: Simpan laporan ke cabang ini
         run: |
           set -euo pipefail
-          if git diff --quiet; then
-            echo '::notice title=Tidak ada perubahan::Tidak ada item yang berhasil dicocokkan; data tidak diubah.'
+          if git diff --quiet && git diff --cached --quiet; then
+            echo '::notice title=Tidak ada perubahan::Laporan tidak berubah; tidak ada commit.'
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git checkout -B "${{ inputs.branch }}"
-          git add src/data/doa-nu-extra.json docs/DOA-EXTRA-REPORT.md
-          git commit -m "data(doa): isi teks kategori katalog dari equran.id (tinjau dulu)"
-          git push -f origin "HEAD:${{ inputs.branch }}"
-          echo "::notice title=Commit dibuat::Cabang ${{ inputs.branch }} berisi data + laporan; tinjau sebelum merge."
+          git add docs/DOA-EXTRA-REPORT.md
+          if [ "$MODE" = "tulis" ]; then git add src/data/doa-nu-extra.json; fi
+          git commit -m "chore(doa): hasil pengisian otomatis (mode $MODE) [doa-fill-skip]"
+          git push origin "HEAD:${{ github.ref_name }}"
+          echo '::notice title=Hasil disimpan::Tinjau docs/DOA-EXTRA-REPORT.md sebelum menggabungkan.'
