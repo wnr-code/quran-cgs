@@ -283,3 +283,82 @@
 :root[data-theme='tactile-night'] .more-page .tone-aplikasi {
   --tone: #7fc6d8;
 }
+
+/* 8. Kartu hero (`.ornament`) tetap gelap di kedua varian Tactile ----------------------
+   Sebelum ini aturan `.card` milik Tactile (permukaan terang) menimpa latar hero, sedangkan
+   warna teksnya tetap `--hero-ink` (terang) — judul, waktu audio, dan ikon `.on-dark` jadi
+   nyaris tak terbaca. Hero sekarang memakai gradasi emerald–emas miliknya sendiri dengan
+   bayangan lembut, sehingga kontras teks terang kembali memenuhi AA.
+   Hanya `.card.ornament` (kartu hero) yang disentuh — hero Beranda & Infaq punya gaya sendiri. */
+:root[data-theme^='tactile'] .card.ornament {
+  background:
+    var(--ornament),
+    radial-gradient(130% 105% at 10% -18%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
+    linear-gradient(158deg, var(--hero-1), var(--hero-2));
+  color: var(--hero-ink);
+  border: 1px solid color-mix(in srgb, var(--hero-ink) 12%, transparent);
+  box-shadow:
+    0 18px 34px color-mix(in srgb, var(--hero-1) 40%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Teks sekunder di dalam hero: jangan pakai putih transparan keras, tapi campuran hero-ink. */
+:root[data-theme^='tactile'] .card.ornament .np-sub,
+:root[data-theme^='tactile'] .card.ornament .np-time {
+  color: color-mix(in srgb, var(--hero-ink) 82%, transparent);
+  opacity: 1;
+}
+:root[data-theme^='tactile'] .card.ornament .eyebrow {
+  color: color-mix(in srgb, var(--accent) 62%, var(--hero-ink));
+}
+
+/* 9. Hero pemutar audio: nuansa bergerak (aurora + halo emas) --------------------------
+   Dua lapisan dekoratif di belakang isi. Hanya `transform`/`opacity` yang dianimasikan agar
+   ringan di perangkat kelas menengah; isi hero tetap `z-index: 1` dari main.css. */
+:root[data-theme^='tactile'] .now-playing {
+  isolation: isolate;
+}
+:root[data-theme^='tactile'] .now-playing::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent 72%) 24% 16% / 60% 60% no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--primary) 52%, transparent), transparent 74%) 80% 78% / 56% 56% no-repeat;
+  filter: blur(6px);
+  opacity: 0.7;
+  animation: tactile-aurora 24s ease-in-out infinite alternate;
+}
+:root[data-theme^='tactile'] .now-playing::after {
+  background:
+    radial-gradient(60% 80% at 0% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
+    radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--hero-ink) 12%, transparent), transparent 72%);
+  animation: tactile-halo 9s ease-in-out infinite;
+}
+:root[data-theme^='tactile'] .now-playing .np-disc {
+  color: color-mix(in srgb, var(--accent) 80%, #fff);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.28));
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 62%, transparent);
+}
+:root[data-theme^='tactile'] .now-playing .np-ring {
+  border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+}
+/* Satu baris per langkah: berkas ini diuji agar setiap blok deklarasi tetap ter-scope tema. */
+@keyframes tactile-aurora {
+  from { transform: translate3d(-4%, -2%, 0) rotate(0deg) scale(1.02); }
+  to { transform: translate3d(5%, 3%, 0) rotate(9deg) scale(1.16); }
+}
+@keyframes tactile-halo {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme^='tactile'] .now-playing::before,
+  :root[data-theme^='tactile'] .now-playing::after {
+    animation: none;
+  }
+}
