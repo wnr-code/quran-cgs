@@ -73,7 +73,9 @@ export async function onRequestGet({ request, env }) {
       untrimmed: raw !== value,
       long_enough: value.length >= 32,
       fingerprint: null,
-      fingerprint_algo: 'HMAC-SHA256(whSecret, "quranku-cgs-webhook")[0..8]'
+      // Normalisasi harus sama di kedua sisi: secret dibersihkan dari spasi & tanda kutip di tepi.
+      fingerprint_algo: 'HMAC-SHA256(trim(whSecret), "quranku-cgs-webhook")[0..8]',
+      fingerprint_normalized: raw !== value
     }
     if (value) {
       try {
