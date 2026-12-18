@@ -16,7 +16,7 @@ export const EQURAN_EDITION = {
 }
 
 function unwrap(json) {
-  if (!json || typeof json !== 'object' || json.code !== 200 || json.data == null) throw new ApiError('Respons EQuran tidak valid')
+  if (!json || typeof json !== 'object' || json.code !== 200 || json.data == null) throw new ApiError('Respons sumber data tidak valid')
   return json.data
 }
 
