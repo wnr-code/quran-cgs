@@ -2942,6 +2942,11 @@ test('CTA Play Store gaya iklan: hanya di web, tombol Pasang membuka Play Store 
   assert.equal(cta.playCtaEligible({ standalone: true }), false, 'PWA terpasang tidak ditawari')
   assert.equal(cta.isPlayWrapper('android-app://id.cgs.quranku'), true)
   assert.equal(cta.isPlayWrapper('https://quran.cgs.my.id/'), false)
+  // Peramban dalam aplikasi lain (WhatsApp, Google) juga memakai referrer `android-app://…`.
+  // Dulu itu membuat ajakan ikut hilang di peramban biasa — penyebab "di web tidak muncul".
+  assert.equal(cta.isPlayWrapper('android-app://com.whatsapp'), false, 'Custom Tab WhatsApp tetap peramban')
+  assert.equal(cta.isPlayWrapper('android-app://com.google.android.googlequicksearchbox'), false)
+  assert.equal(cta.isPlayWrapper('android-app://id.cgs.quranku.pro'), false, 'paket lain tidak dihitung')
 
   // Tombol "Pasang" membuka aplikasi Play Store langsung di halaman aplikasi (intent), dengan
   // URL web sebagai cadangan; di luar Android memakai tautan web biasa.
@@ -2978,6 +2983,15 @@ test('CTA Play Store gaya iklan: hanya di web, tombol Pasang membuka Play Store 
   assert.match(src, /play-cta-sheen/)
   // Alat bantu diagnosa di konsol peramban (status/show/hide/retry).
   assert.match(src, /window\.playCta = \{/)
+  assert.match(src, /console\.info\('\[play-cta\] tidak ditampilkan —'/, 'alasan tampil di konsol')
+  // Jeda versi lama tidak boleh memblokir, dan sisa jeda dibatasi.
+  assert.match(src, /quranku:play-cta-snooze:v2/, 'kunci jeda baru')
+  assert.match(src, /Math\.min\(sampai, Date\.now\(\) \+ SNOOZE_MAX_MS\)/, 'sisa jeda dibatasi')
+  // Bila momen 5/30 detik terlewat (tab latar, popup terbuka), coba lagi saat tab terlihat
+  // atau saat pengguna menyentuh layar — jangan menunggu putaran penuh.
+  assert.match(src, /addEventListener\('visibilitychange', onVisible\)/)
+  assert.match(src, /addEventListener\('pointerdown', nudge/)
+  assert.match(src, /removeEventListener\('pointerdown', nudge\)/, 'pendengar dilepas di stop()')
 
   // Animasi naik dari bawah, kilau banner, dan keduanya dihormati saat gerak dibatasi.
   const css = readFileSync('src/styles/main.css', 'utf8')

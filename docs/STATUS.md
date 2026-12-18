@@ -67,18 +67,28 @@ tautan, tetapi **banner iklan Play Store** yang tombolnya langsung menuju pemasa
   Pemasangan **tanpa konfirmasi pengguna tidak mungkin** dari peramban — tidak ada API-nya — jadi
   `intent://` adalah jalur terdekat yang tersedia.
 - **Hanya peramban web**: tidak muncul di APK Capacitor (`isNativePlatform()`), di aplikasi hasil
-  pasang Play/TWA (`document.referrer` `android-app://`), atau di PWA terpasang
-  (`display-mode: standalone`).
+  pasang Play/TWA, atau di PWA terpasang (`display-mode: standalone`).
+- **TWA dikenali dari paketnya sendiri**: `isPlayWrapper()` hanya menerima referrer
+  `android-app://id.cgs.quranku`. Dulu semua referrer `android-app://…` dianggap TWA, padahal
+  peramban dalam aplikasi lain (WhatsApp, Facebook, Instagram, Google) juga memakainya — akibatnya
+  kartu hilang di peramban biasa yang dibuka dari tautan WhatsApp, dan itu terlihat seperti
+  "di web tidak muncul".
 - **Irama**: kemunculan pertama `PLAY_CTA_FIRST_MS` (5 s), lalu **sekali tiap 30 detik**
   (`PLAY_CTA_EVERY_MS`), bertahan `PLAY_CTA_VISIBLE_MS` (15 s), lalu turun — jadi separuh waktu
   kartu terlihat.
-- **Diagnosa di konsol peramban**: `window.playCta.status()` menjelaskan kenapa kartu muncul atau
+- **Bila momen 5/30 detik terlewat** (tab di latar, popup terbuka, timer latar ditunda peramban),
+  kartu dicoba lagi 350 ms setelah tab kembali terlihat atau pengguna menyentuh layar — dibatasi 10
+  detik sejak tampil terakhir agar tidak mengganggu.
+- **Diagnosa di konsol peramban**: satu baris `[play-cta]` selalu dicetak saat mulai
+  (`aktif — tiap 30 dtk` atau `tidak ditampilkan — <alasan>`), lalu `window.playCta.status()` menjelaskan kenapa kartu muncul atau
   tidak (`eligible`, `reason` — "peramban web" / "APK Capacitor" / "TWA" / "PWA terpasang", sisa
   jeda, irama), `window.playCta.show()` memaksa tampil sekarang, `window.playCta.retry()` memasang
   ulang bila pemasangan awal gagal, `window.playCta.hide()` menutupnya.
 - Bukan embed/iframe Play. Tidak pernah muncul saat lembar/popup terbuka (`body.sheet-open`) atau
   saat tab tidak aktif (`visibilityState`), dan diletakkan di atas navigasi bawah plus mini player
   (`bottom: calc(var(--nav-h) + var(--player-h) + var(--safe-b) + 12px)`).
+- Jeda disimpan di kunci **`quranku:play-cta-snooze:v2`** dan sisanya dibatasi maksimal 12 menit,
+  jadi jeda panjang dari skrip versi lama (10/60 menit) tidak bisa lagi memblokir kartu.
 - Tombol tutup memberi jeda `PLAY_CTA_SNOOZE_MS` (**2 menit**) per sesi — sengaja pendek agar iklan
   cepat kembali; menekan **Pasang** menjeda 6× lebih lama karena pengguna sudah diarahkan ke Play.
 - `prefers-reduced-motion`: transisi dan kilau dimatikan (kartu muncul langsung).
