@@ -2969,3 +2969,43 @@ test('CTA Play Store: hanya di web, muncul dari bawah tiap menit', async () => {
   const tail = css.slice(css.indexOf('.play-cta {'))
   assert.match(tail, /prefers-reduced-motion[\s\S]*\.play-cta[\s\S]*transition: none/, 'gerak dihormati')
 })
+
+test('basmalah pembuka surah: kaligrafi berwarna, dijamin satu baris', async () => {
+  const { basmalahLine, basmalahCartouche } = await import('../src/components/basmalah.js')
+  const { BASMALAH } = await import('../src/config.js')
+
+  const line = basmalahLine()
+  assert.match(line, /^<span class="basmalah-line" lang="ar" dir="rtl">/)
+  assert.ok(line.includes(BASMALAH), 'teks basmalah dari satu sumber (config), bukan diketik ulang')
+
+  const cartouche = basmalahCartouche()
+  assert.match(cartouche, /class="basmalah basmalah-cartouche" dir="rtl"/)
+  assert.ok(cartouche.includes('basmalah-line'))
+
+  // Reader memakai kaligrafi ini di mode gulir maupun mode halaman (markup yang sama).
+  const reader = readFileSync('src/pages/reader.js', 'utf8')
+  assert.match(reader, /basmalahCartouche\(\)/)
+  assert.match(reader, /basmalah: showBasmalah \? basmalahLine\(\) : ''/)
+  const card = readFileSync('src/components/ayah-card.js', 'utf8')
+  assert.match(card, /basmalah-cartouche" dir="rtl">\$\{basmalah\}/, 'mode halaman memakai markup kaligrafi')
+
+  // Hanya basmalah pembuka: QS 1:1 & QS 9 tidak menampilkan bingkai ini.
+  assert.match(reader, /const showBasmalah = n !== 1 && n !== 9/)
+
+  const css = readFileSync('src/styles/reader.css', 'utf8')
+  const lineCss = css.slice(css.indexOf('.basmalah-line {'), css.indexOf('@supports ((-webkit-background-clip'))
+  // Satu baris: tidak boleh membungkus, dan ukurannya mengikuti lebar bingkai.
+  assert.match(lineCss, /white-space: nowrap/, 'tidak boleh pecah dua baris')
+  assert.match(lineCss, /font-size: min\(2\.05rem, 8\.2cqw\)/, 'ukuran mengikuti lebar bingkai')
+  assert.match(css, /container-type: inline-size/, 'bingkai menjadi acuan container query')
+  // Berwarna: gradasi emas + token tema (dan tetap punya warna cadangan bila tidak didukung).
+  assert.match(css, /@supports \(\(-webkit-background-clip: text\)/, 'teks bergradasi hanya bila didukung')
+  assert.match(css, /background-clip: text/)
+  assert.match(css, /--bsm-gold-edge: color-mix/, 'token gradasi mengikuti palet bacaan')
+  assert.match(css, /data-preset='night'\] \{[^}]*--bsm-gold-mid/s, 'emas dibuat lebih terang di tema malam')
+  assert.match(lineCss, /color: var\(--bsm-gold-core, var\(--rd-accent\)\)/, 'warna cadangan tetap terbaca')
+  // Pemecahan baris lama sudah dihapus dari bingkai.
+  const cartoucheCss = css.slice(css.indexOf('.mpage-body .basmalah-cartouche,'))
+  assert.match(cartoucheCss, /white-space: nowrap/)
+  assert.doesNotMatch(cartoucheCss, /text-wrap: balance/)
+})
