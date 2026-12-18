@@ -119,7 +119,7 @@ async function main() {
   const lines = [
     '# Laporan pengisian teks doa (kategori katalog)',
     '',
-    `Sumber teks: ${API.replace(/?q=$/, "")} (equran.id / Hisnul Muslim) · ${new Date().toISOString().slice(0, 10)}`,
+    `Sumber teks: ${API.replace(/\?q=$/, "")} (equran.id / Hisnul Muslim) · ${new Date().toISOString().slice(0, 10)}`,
     `Daftar doa di sumber: **${pool.length}**`,
     '',
     `## Terisi otomatis: **${filled.length}**`,
