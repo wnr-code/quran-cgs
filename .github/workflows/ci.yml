@@ -14,5 +14,33 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      # Log mentah tidak bisa diunduh dari lingkungan agen, jadi tes yang gagal dicetak sebagai
+      # anotasi `::error` — anotasi terbaca lewat REST API tanpa mengunduh log.
+      - name: Run npm test
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee "$RUNNER_TEMP/npm-test.log"
+      - name: Surface failing tests as annotations
+        if: failure()
+        run: |
+          python3 - "$RUNNER_TEMP/npm-test.log" <<'PY'
+          import sys
+          path = sys.argv[1]
+          try:
+              lines = open(path, errors='ignore').read().splitlines()
+          except OSError:
+              print('::error title=CI::Log npm test tidak ditemukan')
+              sys.exit(0)
+          shown = 0
+          for line in lines:
+              text = line.strip()
+              if text.startswith('not ok') or text.startswith('error:') or 'AssertionError' in text:
+                  print(f"::error title=Test gagal::{text[:400]}")
+                  shown += 1
+              if shown >= 12:
+                  break
+          if not shown:
+              tail = ' | '.join(lines[-6:])[:1200]
+              print(f"::error title=CI::npm test gagal tanpa baris 'not ok': {tail}")
+          PY
       - run: npm run build
