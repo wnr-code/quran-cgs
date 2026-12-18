@@ -33,6 +33,26 @@ Terakhir diperbarui: 16 Desember 2026 (versi 1.4.65 + infaq CGS Pay: semua instr
 - **Tes:** 185 lulus, termasuk empat varian tanda tangan, stempel milidetik, secret berspasi/kutip, dan diagnosa
   `invalid_signature` yang tidak membocorkan rahasia.
 
+### Atribusi sumber: hanya Kemenag RI di halaman pengguna
+
+Nama penyedia API (EQuran.id) **tidak ditampilkan di halaman mana pun** selain halaman **Sumber Data**
+(`src/pages/sources.js` + `src/data/sources.js`), karena halaman itulah tempat atribusi lengkap.
+Halaman lain hanya menyebut **Kementerian Agama RI (Kemenag)** sebagai pemilik teks, terjemahan, dan
+tafsir:
+
+| Tempat | Sebelum | Sesudah |
+|---|---|---|
+| Lembar Info surah (`src/pages/reader.js`) | `edition.label` = "EQuran.id API v2" | "Kementerian Agama RI" |
+| Catatan sumber cadangan (`reader.js`) | menyebut label edisi cadangan | "Sumber cadangan dipakai — … dapat berbeda dari terjemahan Kementerian Agama RI." |
+| Daftar surah tersimpan (`src/pages/offline.js`) | "EQuran.id" / "Al Quran Cloud" | "Kemenag RI" / "teks cadangan" |
+| Kartu sumber tafsir (`src/pages/tafsir.js`) | "Tafsir … (via EQuran.id)" | "Tafsir Kementerian Agama RI" |
+| Kebijakan privasi & teks listing Play | menyebut EQuran.id | menyebut Kementerian Agama RI; rincian di halaman Sumber Data |
+
+`EQURAN_EDITION.url` dan id internal `'equran'` tetap ada karena dipakai logika aplikasi (proxy,
+cache, pemilihan edisi) — yang dihapus hanya teks yang dilihat pengguna. Dijaga oleh tes
+"halaman pengguna hanya menyebut Kemenag RI, bukan penyedia API" yang memindai seluruh `src/pages/*`
+(kecuali `sources.js`) serta label edisi.
+
 ### Tema Soft Tactile: hero pemutar audio
 
 `:root[data-theme^='tactile'] .card { background: var(--surface) }` menimpa latar kartu hero

@@ -104,7 +104,7 @@ export default async function reader(root, { params, query, initial }) {
           <h1>${esc(surah.namaLatin)}</h1>
           <p class="surah-frame-sub">${esc(surah.arti)} · ${esc(tempatTurunLabel(surah.tempatTurun))} · <span class="qn">${qnum(total)}</span> ayat · Surah ke-<span class="qn">${qnum(n)}</span></p>
         </div>
-        ${surah.source !== 'equran' ? `<p class="source-note">${icon('info')} Sumber cadangan: ${esc(surah.edition ? surah.edition.label : surah.source)} — edisi teks & terjemahan dapat berbeda dari sumber utama.</p>` : ''}
+        ${surah.source !== 'equran' ? `<p class="source-note">${icon('info')} Sumber cadangan dipakai — edisi teks & terjemahan dapat berbeda dari terjemahan Kementerian Agama RI.</p>` : ''}
       </section>
       ${showBasmalah ? `<p class="basmalah basmalah-cartouche" lang="ar" dir="rtl">${BASMALAH}</p>` : ''}
       <div class="mushaf" id="reader-mode-panel" data-content role="tabpanel" tabindex="0"></div>
@@ -482,7 +482,7 @@ export default async function reader(root, { params, query, initial }) {
     info: () =>
       openSheet({
         title: `Tentang Surah ${surah.namaLatin}`,
-        content: `<p class="prose">${esc(surah.deskripsi || 'Deskripsi tidak tersedia dari sumber data.')}</p><p class="hint">Sumber: ${esc(surah.edition ? surah.edition.label : surah.source)}</p>`
+        content: `<p class="prose">${esc(surah.deskripsi || 'Deskripsi tidak tersedia dari sumber data.')}</p><p class="hint">Sumber: ${surah.source === 'equran' ? 'Kementerian Agama RI' : 'sumber cadangan — edisi teks & terjemahan dapat berbeda'}</p>`
       }),
     tajweed: async () => {
       const enabled = !getSettings().reader.tajweed

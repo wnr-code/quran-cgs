@@ -49,7 +49,7 @@ Tanpa akun, iklan, pelacak iklan, atau analitik. Bookmark, catatan, progres, dan
 
 Di Android, alarm dan pengingat dijadwalkan di perangkat. Notifikasi memerlukan izin; akses alarm tepat khusus Android 12 ke atas dapat diminta. Penghemat baterai, force-stop, atau kebijakan perangkat dapat menunda pengiriman. Streaming murottal dan rekaman azan memerlukan internet; audio hanya tersedia offline setelah diunduh.
 
-Sumber data: EQuran.id dan Al Quran Cloud (teks, terjemahan, tafsir, dan audio); Quran NU Online (doa, wirid, dan Tahlil); mp3quran.net (murottal tambahan).
+Sumber data: teks Al-Qur'an, terjemahan, dan tafsir dari Kementerian Agama RI (Kemenag); doa, wirid, dan Tahlil dari Quran NU Online; murottal tambahan dari mp3quran.net. Rincian tiap sumber ada di halaman Sumber Data aplikasi.
 
 **Kategori:** Buku & Referensi
 **Tag:** Al-Qur'an, Islam, Murottal, Jadwal Salat
