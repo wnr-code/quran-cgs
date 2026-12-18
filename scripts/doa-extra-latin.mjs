@@ -163,6 +163,39 @@ function triplesOf(block) {
   return out
 }
 
+/**
+ * Sejajarkan bagian tersimpan dengan rangkaian baris halaman. Satu bagian bisa memuat beberapa
+ * paragraf Arab, jadi dibandingkan dengan jendela 1..12 baris berurutan dan jendela terbaik dipakai.
+ */
+function alignParts(parts, triples) {
+  const out = new Map()
+  let cursor = 0
+  for (const [index, part] of parts.entries()) {
+    let best = null
+    for (let start = cursor; start < triples.length; start++) {
+      let acc = ''
+      for (let end = start; end < Math.min(triples.length, start + 12); end++) {
+        acc = acc ? `${acc} ${triples[end].ar}` : triples[end].ar
+        const score = similarity(part.ar, acc)
+        if (!best || score > best.score) best = { score, start, end }
+      }
+    }
+    if (!best || best.score < 0.85) continue
+    const window = triples.slice(best.start, best.end + 1)
+    // Baris Latin = kandidat yang paling tidak mirip terjemahan bagian ini.
+    const latins = window.map((triple) => {
+      const candidates = triple.ahead
+        .filter((line) => looksLatin(line, part.arti))
+        .map((line) => ({ line, sim: idSimilarity(line, part.arti) }))
+        .sort((a, b) => a.sim - b.s)
+      return candidates[0] ? candidates[0].line : ''
+    })
+    out.set(index, { latins: latins.filter(Boolean), size: window.length, score: best.score })
+    cursor = best.end + 1
+  }
+  return out
+}
+
 const LATIN_NOTE = 'Latin dari halaman quran.nu.or.id.'
 const NO_LATIN_NOTE = 'Latin tidak tersedia di sumber; bacalah dari tulisan Arab.'
 
@@ -241,32 +274,23 @@ async function main() {
       }
       const triples = triplesOf(entry.block)
       const parts = item.parts || []
+      const aligned = alignParts(parts, triples)
       let ok = 0
       let skipped = 0
-      for (const part of parts) {
+      for (const [index, part] of parts.entries()) {
         if (part.latin) {
           ok++
           continue
         }
-        const scored = triples
-          .map((t) => ({ t, s: similarity(part.ar, t.ar) }))
-          .sort((a, b) => b.s - a.s)
-        const best = scored[0]
-        // Baris Latin = kandidat yang paling tidak mirip terjemahan tersimpan.
-        const pick = best && best.s >= 0.85
-          ? best.t.ahead
-              .filter((line) => looksLatin(line, part.arti))
-              .map((line) => ({ line, sim: idSimilarity(line, part.arti) }))
-              .sort((a, b) => a.sim - b.s)[0]
-          : null
-        if (!pick) {
+        const row = aligned.get(index)
+        if (!row || row.latins.length !== row.size) {
           skipped++
           continue
         }
-        part.latin = pick.line
+        part.latin = row.latins.join('\n\n')
         ok++
         changed++
-        filled.push({ cat: cat.name, title: item.title, part: parts.indexOf(part) + 1, latin: pick.line })
+        filled.push({ cat: cat.name, title: item.title, part: index + 1, latin: part.latin })
       }
       if (skipped) missing.push({ cat: cat.name, title: item.title, reason: `${skipped} bacaan tanpa Latin yang cocok (${triples.length} kandidat di halaman)` })
       if (ok) {
