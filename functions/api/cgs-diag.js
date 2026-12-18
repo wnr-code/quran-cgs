@@ -48,6 +48,19 @@ export async function onRequestGet({ request, env }) {
       donation_ingest: env.CGS_DONATION_INGEST === 'on',
       cgs_mode: cgsConfigured(env)
     },
+    // Petunjuk bentuk CGS_WH_SECRET (tanpa nilainya) — untuk membedakan salah tempel API key
+    // dengan secret webhook, atau ada spasi/kutip yang ikut tersimpan.
+    webhook_secret: (() => {
+      const raw = String(env.CGS_WH_SECRET || '')
+      const value = raw.trim().replace(/^["']|["']$/g, '').trim()
+      return {
+        present: Boolean(value),
+        whsec_prefix: /^cgs_whsec_/i.test(value),
+        api_key_prefix: /^cgs_live_/i.test(value),
+        untrimmed: raw !== value,
+        long_enough: value.length >= 32
+      }
+    })(),
     last_error: null,
     last_webhook: null,
     last_reconcile: null,

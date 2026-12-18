@@ -105,6 +105,15 @@ ditampilkan sebelum halaman pembayaran dibuka.
   `X-CGS-Signature: sha256=<64 hex>`.
 - Tanda tangan = `HMAC-SHA256(CGS_WH_SECRET, timestamp + "." + body mentah)`, dihitung dari **byte** body sebelum
   `JSON.parse`, dibandingkan waktu-konstan (`functions/lib/cgs.js`).
+- **Verifikasi toleran antar varian penyedia.** Yang diterima: header `X-CGS-Signature` (juga `X-Signature`,
+  `X-Webhook-Signature`, `X-Hub-Signature-256`), digest **hex** atau **base64**, dengan atau tanpa prefix
+  `sha256=`/`v1=`, atas pesan `ts.body` (dokumentasi) maupun **body saja**, serta stempel waktu **detik atau
+  milidetik**. `CGS_WH_SECRET` juga dicocokkan dengan/tanpa spasi, kutip, atau prefix `cgs_whsec_`. Semua varian
+  tetap menuntut secret, jadi kelonggaran ini tidak membuka pemalsuan — sebelumnya prefix `sha256=` **wajib**, dan
+  itu yang membuat tombol **Tes webhook** di dasbor menjawab `401 invalid_signature`.
+- Bila tetap `401`, `/api/cgs/diag` menampilkan `sig_header`, `sig_len`, `sig_form`, `scheme`, dan `webhook_secret`
+  (`whsec_prefix`, `api_key_prefix`, `untrimmed`, `long_enough`) — cukup untuk membedakan format salah dari secret
+  yang salah tanpa membocorkan nilainya.
 - Event harus `payment.paid` dengan `data.status === "PAID"`; `payment_id`, `order_id`, `external_reference`,
   `amount`, dan `currency` harus cocok dengan baris D1.
 - **ID pembayaran dibaca dari `data.payment_id`** (bentuk di dokumentasi CGS), dengan `paymentId`/`id` hanya sebagai
