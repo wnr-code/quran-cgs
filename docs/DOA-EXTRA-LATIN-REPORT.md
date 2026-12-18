@@ -2,97 +2,153 @@
 
 Sumber Latin: https://quran.nu.or.id/doa/{kategori} (halaman resmi Quran NU Online) · 2026-12-18
 
-Bacaan terisi: **0**
-Bagian bermasalah: **87**
+Bacaan terisi: **188**
+Bagian bermasalah: **12**
 Kategori gagal diambil: **0**
 
+## Diagnosa halaman
+
+- Waktu Tertentu: 137 baris · 31 baris Arab · bagian ditemukan 12/12
+- Kualitas Diri: 70 baris · 10 baris Arab · bagian ditemukan 10/10
+- Pernikahan & Rumah Tangga: 118 baris · 25 baris Arab · bagian ditemukan 10/10
+- Hamil & Persalinan: 127 baris · 31 baris Arab · bagian ditemukan 7/7
+- Para Nabi di Al-Qur’an: 257 baris · 52 baris Arab · bagian ditemukan 14/14
+- Baca Al-Qur’an: 114 baris · 26 baris Arab · bagian ditemukan 7/7
+- Haji & Umrah: 139 baris · 24 baris Arab · bagian ditemukan 21/21
+- Kematian: 111 baris · 26 baris Arab · bagian ditemukan 6/6
+
+- Waktu Tertentu → Doa Akhir Tahun · bacaan 1: Allâhumma mâ ‘amiltu min ‘amalin fî hâdzihis sanati mâ nahaitanî ‘anhu, wa lam atub minhu,…
+- Waktu Tertentu → Doa Awal Tahun · bacaan 1: Allâhumma antal abadiyyul qadîmul awwal. Wa ‘alâ fadl-likal ‘adhîmi wa karîmi jûdikal mu‘a…
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 1: Subḫânallâhi mil-al mîzani wa muntahal ‘ilmi wa mablaghar ridlâ wa adadan ni‘ami wa zinata…
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 2: Walḫamdulillâhi mil-al mizani wa muntahal ‘ilmi wa mablaghar ridlâ wa adadan ni‘ami wa zin…
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 3: Lailahaillallâhu mil-al mizani wa muntahal ‘ilmi wa mablaghar ridlâ wa adadan ni‘ami wa zi…
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 4: Allâhu Akbaru mil-al mizani wa muntahal ‘ilmi wa mablaghar ridha wa adadan ni‘ami wa zinat…
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 5: Lâ haula wa lâ quwwata illâ billâhi mil-al mîzâni wa muntahal ‘ilmi wa mablaghar ridlâ wa …
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 6: Lâ malja-a wa lâ manjâ minallâhi illâ ilaih
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 7: Subḫanallâhi ‘adadasy syaf‘i wal watri wa ‘adada kalimatillâhit tâmmâti
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 8: Alḫamdulillâhi ‘adadasy syaf’i wal watri wa ‘adada kalimatillâhit tâmmâti
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 9: Lâ ilâha illallâh ‘adadasy syaf’i wal watri wa ‘adada kalimatillâhit tâmmâti
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 10: Allâhu akbar ‘adadasy syaf‘i wal watri wa ‘adada kalimâtillâhit tâmmâti
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 11: Lâ haula wa lâ quwwata illâ billâhi ‘adadasy syaf’i wal watri wa ‘adada kalimatillâhit tâm…
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 12: Hasbunallâhu wa ni’mal wakîl ni’mal maulâ wa ni’man nashîr
+- Waktu Tertentu → Doa 10 Muharram (Asyura) · bacaan 13: Wa shallallâhu ‘alâ sayyidinâ muḫammadin wa ‘alâ âlihi wa shaḫbihi wa sallama tasliman kat…
+- Waktu Tertentu → Doa Bulan Safar · bacaan 1: Bismilâhirraḫmanirraḫim, wa shallallâhu ta’âla ‘alâ sayyidinâ Muḫammadin wa ‘alalâ âlihi w…
+- Waktu Tertentu → Doa Bulan Safar · bacaan 2: Allâhumma innâ na‘ûdzubika min syarri hâdzas syahri, wa min kulli syiddatin wa balâin wa b…
+- Waktu Tertentu → Doa Bulan Safar · bacaan 3: Allâhumma-ḫris bi ‘ainika anfusanâ wa ahlanâ wa amwâlanâ wa wâlidînâ wa dînanâ wa dun-yâna…
+- Waktu Tertentu → Doa Bulan Safar · bacaan 4: Allâhuma yâ syadîdal quwa wa yâ syadîdal miḫani, yâ ‘azîzu dzalla li ‘izzatika jamîu khalq…
+- Waktu Tertentu → Doa Malam 1 Rajab Sayyidina Ali · bacaan 1: Allâhumma shalli ‘alâ muḫammad wa âlihi mashâbîḫil ḫikmati, wa mawâlin ni‘mati wa ma‘âdini…
+- Waktu Tertentu → Doa Malam 1 Rajab Sayyidina Ali · bacaan 2: Allâhumma-ghfirlî mâ lâ yadlurruka, wa a‘thinî mâ lâ yanfa‘uka, fa innakal wâsi‘atu raḫmat…
+- Waktu Tertentu → Doa Malam 1 Rajab Syekh Abdul Qadir · bacaan 1: Ilâhî ta‘arradla laka fî hâdzihil lailatil muta‘arridlûna wa qashadaka fîhil qâshidûna wa …
+- Waktu Tertentu → Doa Malam 1 Rajab Syekh Abdul Qadir · bacaan 2: Wa hâ anâ ‘abdukal faqîru ilaika, al-mu’ammilu fadl-laka wa ma‘rûfaka, fa in kunta yâ maul…
+- Waktu Tertentu → Doa Malam 27 Rajab · bacaan 1: Allâhumma innî as’aluka bi musyâhadati asrâril muḫibbîn, wa bil khalwatil latî khashshasht…
+- Waktu Tertentu → Doa Jumat Terakhir Rajab · bacaan 1: Aḫmad Rasûlullâh Muḫammad Rasûlullâh
+- Waktu Tertentu → Doa Nisfu Sya’ban · bacaan 1: Allâhumma yâ dzal manni wa lâ yumannu ‘alaik, yâ dzal jalâli wal ikrâm, yâ dzat thawli wal…
+- Waktu Tertentu → Doa Awal Bulan Ramadhan · bacaan 1: Allâhumma sallimnî li Ramadlâna, wa sallim Ramadlâna lî, wa sallimhu minnî
+- Waktu Tertentu → Doa Malam Idul Fitri atau Idul Adha · bacaan 1: Allâhumma shalli ‘alâ Muḫammadin wa âlihi, mashâbiḫil ḫikmati wa mawâlin ni’amti, wa ma‘âd…
+- Waktu Tertentu → Doa Malam Idul Fitri atau Idul Adha · bacaan 2: Allâhumma ighfirl lî mâ lâ yadlurruka, wa a‘thinî ma la yanfa‘uka, fainnaka al-wâsi’ata ra…
+- Kualitas Diri → Doa Dijauhkan dari Maksiat · bacaan 1: Allâhumma innâ nas’alukat taubata wa dawâmahâ, wa na‘ûdzu bika minal ma‘shiyati wa asbâbih…
+- Kualitas Diri → Doa agar Giat Beribadah · bacaan 1: Allâhumma waffiqnâ li thâ‘atika, wa atmim taqshîranâ, wa taqabbal minnâ, innaka antas samî…
+- Kualitas Diri → Doa Mohon Akhlak Mulia · bacaan 1: Allâhummahdinî li-aḫsanil akhlâq, lâ yahdii li-aḫsanihâ illâ anta, wash-rif ‘annî sayyi-ah…
+- Kualitas Diri → Doa Menghilangkan Malas · bacaan 1: Allâhumma innî a‘ûdzubika minal kasali wa a‘ûdzubika minal jubni wa a‘ûdzubika minal haram…
+- Kualitas Diri → Doa Meredam Rasa Marah · bacaan 1: Allâhummaghfirlî dzanbî, wa adzhib ghaizha qalbî, wa ajirnî minas syaithâni
+- Kualitas Diri → Doa Mohon Istiqamah · bacaan 1: rabbanâ lâ tuzigh qulûbanâ ba‘da idz hadaitanâ wa hab lanâ min ladunka raḫmatan innaka ant…
+- Kualitas Diri → Doa untuk Orang Iri atau Dengki · bacaan 1: Allâḥummaghfir li hâsidînâ, fa innahum li mâ ‘indahum minadl dlaiqi lâ yaḫtamilûna ru’yata…
+- Kualitas Diri → Doa saat Dihinggapi Rasa Sombong · bacaan 1: Allâhumma aḫyinî miskînan wa amitnî miskînan waḫsyurnî fî zumratil masâkîn
+- Kualitas Diri → Doa Mohon Umur Berkah · bacaan 1: Allhâmma-j’al-ḫayâta ziyâdatan lî fî kulli khairin wal mauta râḫatan lî min kulli syarrin
+- Kualitas Diri → Doa Husnul Khatimah · bacaan 1: Allâhumma akrim hâdzihil ummatal muḫammadiyyata bi-jamîli ‘awâidika fid dâraini ikrâman li…
+- Pernikahan & Rumah Tangga → Doa Mendekatkan Jodoh · bacaan 1: rabbi innî lima anzalta ilayya min khairin faqîr
+- Pernikahan & Rumah Tangga → Contoh Khutbah Lamaran · bacaan 1: Alhamdulillâhilladzî nasta’înuhu wanastaghfiruhu wa na'ûdzu bihi min syurûri anfusinâ man …
+- Pernikahan & Rumah Tangga → Contoh Khutbah Lamaran · bacaan 3: Yâ ayyuhalladzîna âmanû ittaquLlâha haqqa tuqâtihi walâ tamûtunna illâ wa-antum muslimûna …
+- Pernikahan & Rumah Tangga → Contoh Khutbah Nikah · bacaan 2: Amma ba’du. Fa yâ ayyuhal hâdlirûn, ûshîkum wa nafsî bi taqwallâh faqad fâzal muttaqûn. Qâ…
+- Pernikahan & Rumah Tangga → Contoh Khutbah Nikah · bacaan 6: Wa qâlallâhu ta’âla, yâ ayyuhannâsu innâ khalaqnâkum min dzakarin wa untsa wa ja’alnâkum s…
+- Pernikahan & Rumah Tangga → Contoh Khutbah Nikah · bacaan 10: Aqûlu qauli hâdzâ wastaghfirullâha al-‘adzîm lî wa lakum wali wâlidayya wali masyâyikhina …
+- Pernikahan & Rumah Tangga → Mendoakan Pengantin Baru · bacaan 1: Bârakallâhu laka wa jama’a bainakumâ fî khairin. Bârakallahu likulli wâḫidin minkumâ fî sh…
+- Pernikahan & Rumah Tangga → Doa Mohon Keluarga Berkah · bacaan 1: Allâhumma bârik lî fî ahlî wa bârik lahum fiyya warzuqnî minhum warzuqhum minnî. Allâhumma…
+- Pernikahan & Rumah Tangga → Doa Terhindar dari Rumah Tangga Toksik · bacaan 1: Allâḥumma innî a‘ûdzu bika min shâhibi ghaflatin wa min jâri sû’in wa min zawjin yu’dzî
+- Pernikahan & Rumah Tangga → Saat Terjadi Konflik Rumah Tangga · bacaan 1: Allâhumma adni kulla wâḫidin minhumâ min shâḫibihi
+- Pernikahan & Rumah Tangga → Doa Dikaruniai Keturunan Saleh(ah) · bacaan 1: Allâhumma bârik lanâ fî aulâdinâ wa dzurriyyâtinâ wahfadhhum wa lâ tadlurrahum warzuqnâ bi…
+- Pernikahan & Rumah Tangga → Lafal Ijab Qabul Nikah · bacaan 1: Ankaḫtuka wa zawwajtuka makhthûbataka bintî ...... bi mahri ...... hâlan
+- Pernikahan & Rumah Tangga → Lafal Ijab Qabul Nikah · bacaan 2: Qabiltu nikâḫahâ wa tazwîjahâ bil mahril madzkûr
+- Pernikahan & Rumah Tangga → Amalan Menempati Rumah Baru · bacaan 2: fa idzastawaita anta wa mam ma‘aka ‘alal-fulki fa qulil-ḫamdu lillâhilladzî najjânâ minal-…
+- Pernikahan & Rumah Tangga → Amalan Menempati Rumah Baru · bacaan 3: Allâhumma yâ man falaqal bahra li Mûsâ bin ‘Imrân, wa najjâ Yûnusa min bathnil ḫût, wa say…
+- Hamil & Persalinan → Doa Mohon Keturunan · bacaan 1: rabbi hab lî mil ladungka dzurriyyatan thayyibah, innaka samî‘ud-du‘â
+- Hamil & Persalinan → Doa Selama Bayi dalam Kandungan · bacaan 1: Allâhumma-ḫfadh waladî mâ dâma fî bathni zaujatî wa-syfihi antasy-syâfi lâ syifâ’an illâ s…
+- Hamil & Persalinan → Doa saat Proses Persalinan · bacaan 1: allâhu lâ ilâha illâ huw, al-ḫayyul-qayyûm, lâ ta'khudzuhû sinatuw wa lâ na'ûm, lahû mâ fi…
+- Hamil & Persalinan → Doa saat Proses Persalinan · bacaan 2: inna rabbakumullâhulladzî khalaqas-samâwâti wal-ardla fî sittati ayyâmin tsummastawâ ‘alal…
+- Hamil & Persalinan → Doa saat Proses Persalinan · bacaan 5: Lâ ilâha illallâhul ‘adhîmul ḫalîm. Lâ ilâha illallâhu rabbul ‘arsyil ‘adhîm. Lâ ilâha ill…
+- Hamil & Persalinan → Doa saat Bayi Baru Lahir · bacaan 1: Allâhu Akbar, Allâhu Akbar (2x)
+- Hamil & Persalinan → Doa saat Bayi Baru Lahir · bacaan 2: Allâhu Akbar, Allâhu Akbar
+- Hamil & Persalinan → Doa saat Bayi Baru Lahir · bacaan 3: Allâhummaj’alhu bârran taqiyyan rasyîdan wa-anbit-hu fil islâmi nabâtan ḫasanan
+- Hamil & Persalinan → Doa saat Bayi Baru Lahir · bacaan 4: Bismillâhir-raḫmânir-raḫîm(i). Qul huwallâhu aḫad, Allâhush-shamad, lam yalid wa lam yûlad…
+- Hamil & Persalinan → Doa saat Bayi Baru Lahir · bacaan 5: Bismillâhir-raḫmânir-raḫîm(i). Innâ anzalnâhu fî lailatil-qadr, wa mâ adrâka mâ lailatul-q…
+- Hamil & Persalinan → Doa saat Bayi Baru Lahir · bacaan 6: Wa innî u’îdzu bika wadzurriyyatahâ minasysyaithânir rajîm
+- Hamil & Persalinan → Doa saat Bayi Baru Lahir · bacaan 7: A’ûdzu bikalimatiLlâhi at-tâmmati min kulli syaithânin wa hâmmatin wamin kulli ‘ainin lâmm…
+- Hamil & Persalinan → Doa agar Diberi Anak Laki-laki · bacaan 1: Bismillâhirrahmânirrahîm. Allâhumma innî usammî mâ fî bathnihâ Muhammadan faj’alhu lî dzak…
+- Para Nabi di Al-Qur’an → Doa Nabi Adam · bacaan 1: rabbanâ dhalamnâ anfusana wa il lam taghfir lanâ wa tar-ḫamnâ lanakûnanna minal-khâsirîn
+- Para Nabi di Al-Qur’an → Doa Nabi Nuh · bacaan 1: wa qâlarkabû fîhâ bismillâhi majr)hâ wa mursâhâ, inna rabbî laghafûrur raḫîm
+- Para Nabi di Al-Qur’an → Doa Nabi Nuh · bacaan 2: rabbi innî a‘ûdzu bika an as'alaka mâ laisa lî bihî ‘ilm, wa illâ taghfir lî wa tar-ḫamnî …
+- Para Nabi di Al-Qur’an → Doa Nabi Nuh · bacaan 3: rabbighfir lî wa liwâlidayya wa liman dakhala baitiya mu'minaw wa lil-mu'minîna wal-mu'min…
+- Para Nabi di Al-Qur’an → Doa Nabi Nuh · bacaan 4: Al-ḫamdu lillâhilladzî najjânâ minal-qaumidh-dhâlimîn
+- Para Nabi di Al-Qur’an → Doa Nabi Nuh · bacaan 5: Rabbi anzilnî munzalam mubârakaw wa anta khairul-munzilîn
+- Para Nabi di Al-Qur’an → Doa Nabi Hud · bacaan 1: rabbinshurnî bimâ kadzdzabûn
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bacaan 1: ḫasbunallâhu wa ni‘mal-wakîl
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bacaan 2: rabbij‘alnî muqîmash-shalâti wa min dzurriyyatî rabbanâ wa taqabbal du‘â'
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bacaan 3: wa idz qâla ibrâhîmu rabbij‘al hâdzâ baladan âminaw warzuq ahlahû minats-tsamarâti man âma…
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bacaan 4: rabbi hab lî minash-shâliḫîn
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bacaan 5: rabbanâ innî askantu min dzurriyyatî biwâdin ghairi dzî zar‘in ‘inda baitikal-muḫarrami ra…
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bacaan 6: rabbanaghfir lî wa liwâlidayya wa lil-mu'minîna yauma yaqûmul-ḫisâb
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bacaan 7: rabbanâ lâ taj‘alnâ fitnatal lilladzîna kafarû waghfir lanâ rabbanâ, innaka antal-‘azîzul-…
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bacaan 8: rabbanâ taqabbal minnâ, innaka antas-samî‘ul-‘alîm, rabbanâ waj‘alnâ muslimaini laka wa mi…
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bacaan 9: rabbi hab lî ḫukmaw wa al-ḫiqnî bish-shâliḫîn, waj‘al lî lisâna shidqin fil-âkhirîn, waj‘a…
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bacaan 10: rabbanâ wab‘ats fîhim rasûlam min-hum yatlû ‘alaihim âyâtika wa yu‘allimuhumul-kitâba wal-…
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bacaan 11: rabbij‘al hâdzal-balada âminaw wajnubnî wa baniyya an na‘budal-ashnâm
+- Para Nabi di Al-Qur’an → Doa Nabi Yusuf · bacaan 1: rabbis-sijnu aḫabbu ilayya mimmâ yad‘ûnanî ilaîh, wa illâ tashrif ‘annî kaidahunna ashbu i…
+- Para Nabi di Al-Qur’an → Doa Nabi Yusuf · bacaan 2: rabbi qad âtaitanî minal-mulki wa ‘allamtanî min ta'wîlil-aḫâdîts, fâthiras-samâwâti wal-a…
+- Para Nabi di Al-Qur’an → Doa Nabi Ayub · bacaan 1: (Rabbi) annî massaniyadl-dlurru wa anta ar-ḫamur-râḫimîn
+- Para Nabi di Al-Qur’an → Doa Nabi Syu’aib · bacaan 1: rabbanaftaḫ bainanâ wa baina qauminâ bil-ḫaqqi wa anta khairul-fâtiḫîn
+- Para Nabi di Al-Qur’an → Doa Nabi Musa · bacaan 1: rabbisyraḫ lî shadrî, wa yassir lî amrî, waḫlul ‘uqdatam mil lisânî
+- Para Nabi di Al-Qur’an → Doa Nabi Musa · bacaan 2: rabbi najjinî minal-qaumidh-dhâlimîn... ‘asâ rabbî ay yahdiyanî sawâ'as-sabîl
+- Para Nabi di Al-Qur’an → Doa Nabi Musa · bacaan 3: ‘alallâhi tawakkalnâ, rabbanâ lâ taj‘alnâ fitnatal lil-qaumidh-dhâlimîn, wa najjinâ biraḫm…
+- Para Nabi di Al-Qur’an → Doa Nabi Musa · bacaan 4: rabbighfir lî wa li'akhî wa adkhilnâ fî raḫmatika wa anta ar-ḫamur-râḫimîn
+- Para Nabi di Al-Qur’an → Doa Nabi Musa · bacaan 5: rabbi innî dhalamtu nafsî faghfir lî fa ghafara lah, innahû huwal-ghafûrur-raḫîm, qâla rab…
+- Para Nabi di Al-Qur’an → Doa Nabi Musa · bacaan 6: rabbanâ afrigh ‘alainâ shabraw wa tawaffanâ muslimîn
+- Para Nabi di Al-Qur’an → Doa Nabi Sulaiman · bacaan 1: rabbighfir lî wa hab lî mulkal lâ yambaghî li'aḫadim mim ba‘dî, innaka antal-wahhâb
+- Para Nabi di Al-Qur’an → Doa Nabi Sulaiman · bacaan 2: Al-ḫamdu lillâhilladzî fadldlalanâ ‘alâ katsîrim min ‘ibâdihil-mu'minîn
+- Para Nabi di Al-Qur’an → Doa Nabi Sulaiman · bacaan 3: rabbi auzi‘nî an asykura ni‘matakallatî an‘amta ‘alayya wa ‘alâ wâlidayya wa an a‘mala shâ…
+- Para Nabi di Al-Qur’an → Doa Nabi Yunus · bacaan 1: Lâ ilâha illâ anta sub-ḫânaka innî kuntu minadh-dhâlimîn
+- Para Nabi di Al-Qur’an → Doa Nabi Zakaria · bacaan 1: rabbi hab lî mil ladungka dzurriyyatan thayyibah, innaka samî‘ud-du‘â'
+- Para Nabi di Al-Qur’an → Doa Nabi Zakaria · bacaan 2: Rabbi lâ tadzarnî fardaw wa anta khairul-wâritsîn
+- Para Nabi di Al-Qur’an → Doa Nabi Isa · bacaan 1: allâhumma rabbanâ anzil ‘alainâ mâ'idatam minas-samâ'i takûnu lanâ ‘îdal li'awwalinâ wa âk…
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 1: rabbiḫkum bil-ḫaqq, wa rabbunar-raḫmânul-musta‘ânu ‘alâ mâ tashifûn
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 2: allâhumma mâlikal-mulki tu'til-mulka man tasyâ'u wa tanzi‘ul-mulka mim man tasyâ'u wa tu‘i…
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 3: rabbi adkhilnî mudkhala shidqiw wa akhrijnî mukhraja shidqiw waj‘al lî mil ladungka sulthâ…
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 4: al-ḫamdu lillâhilladzî lam yattakhidz waladaw wa lam yakul lahû syarîkun fil-mulki wa lam …
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 5: rabbi zidnî ‘ilmâ
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 6: allâhumma fâthiras-samâwâti wal-ardli ‘âlimal-ghaibi wasy-syahâdati anta taḫkumu baina ‘ib…
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 7: rabbanâ âtinâ fid-dun-yâ ḫasanataw wa fil-âkhirati ḫasanataw wa qinâ ‘adzâban-nâr
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 8: rabbighfir war-ḫam wa anta khairur-râḫimîn
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 9: rabbi fa lâ taj‘alnî fil-qaumidh-dhâlimîn
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 10: rabbi a‘ûdzu bika min hamazâtisy-syayâthîn, wa a‘ûdzu bika rabbi ay yaḫdlurûn
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 11: rabbi immâ turiyannî mâ yû‘adûn, rabbi fa lâ taj‘alnî fil-qaumidh-dhâlimîn
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 12: rabbi auzi‘nî an asykura ni‘matakallatî an‘amta ‘alayya wa ‘alâ wâlidayya wa an a‘mala shâ…
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 13: sub-ḫâna rabbika rabbil-‘izzati ‘ammâ yashifûn, wa salâmun ‘alal-mursalîn, wal-ḫamdu lillâ…
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 14: rabbanâ lâ tuzigh qulûbanâ ba‘da idz hadaitanâ wa hab lanâ mil ladungka raḫmah, innaka ant…
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bacaan 15: ḫasbiyallâhu lâ ilâha illâ huw, ‘alaihi tawakkaltu wa huwa rabbul-‘arsyil-‘adhîm
+- Baca Al-Qur’an → Doa Khataman Al-Qur’an · bacaan 1: Allâhumma rabbanâ ya rabbanâ taqabbal minnâ innaka antas-samî‘ul-‘alîm. Wa tub ‘alainâ yâ …
+- Baca Al-Qur’an → Doa Khataman Al-Qur’an · bacaan 2: Allâhumma zayyinnâ bi zînati khatmil-qur’ân, wa akrimnâ bi karâmati khatmil-qur’ân, wa sya…
+- Baca Al-Qur’an → Doa Khataman Al-Qur’an · bacaan 3: Allâhummar-zuqnâ bi kulli ḫarfin minal-qur’âni ḫalâwah, wa bikulli kalimatin karâmah, wa b…
 
 ## Perlu ditinjau
 
-- Waktu Tertentu → Doa Akhir Tahun · bagian tidak ditemukan pada halaman sumber
-- Waktu Tertentu → Doa Awal Tahun · bagian tidak ditemukan pada halaman sumber
-- Waktu Tertentu → Doa 10 Muharram (Asyura) · bagian tidak ditemukan pada halaman sumber
-- Waktu Tertentu → Doa Bulan Safar · bagian tidak ditemukan pada halaman sumber
-- Waktu Tertentu → Doa Malam 1 Rajab Sayyidina Ali · bagian tidak ditemukan pada halaman sumber
-- Waktu Tertentu → Doa Malam 1 Rajab Syekh Abdul Qadir · bagian tidak ditemukan pada halaman sumber
-- Waktu Tertentu → Doa Bulan Rajab · bagian tidak ditemukan pada halaman sumber
-- Waktu Tertentu → Doa Malam 27 Rajab · bagian tidak ditemukan pada halaman sumber
-- Waktu Tertentu → Doa Jumat Terakhir Rajab · bagian tidak ditemukan pada halaman sumber
-- Waktu Tertentu → Doa Nisfu Sya’ban · bagian tidak ditemukan pada halaman sumber
-- Waktu Tertentu → Doa Awal Bulan Ramadhan · bagian tidak ditemukan pada halaman sumber
-- Waktu Tertentu → Doa Malam Idul Fitri atau Idul Adha · bagian tidak ditemukan pada halaman sumber
-- Kualitas Diri → Doa Dijauhkan dari Maksiat · bagian tidak ditemukan pada halaman sumber
-- Kualitas Diri → Doa agar Giat Beribadah · bagian tidak ditemukan pada halaman sumber
-- Kualitas Diri → Doa Mohon Akhlak Mulia · bagian tidak ditemukan pada halaman sumber
-- Kualitas Diri → Doa Menghilangkan Malas · bagian tidak ditemukan pada halaman sumber
-- Kualitas Diri → Doa Meredam Rasa Marah · bagian tidak ditemukan pada halaman sumber
-- Kualitas Diri → Doa Mohon Istiqamah · bagian tidak ditemukan pada halaman sumber
-- Kualitas Diri → Doa untuk Orang Iri atau Dengki · bagian tidak ditemukan pada halaman sumber
-- Kualitas Diri → Doa saat Dihinggapi Rasa Sombong · bagian tidak ditemukan pada halaman sumber
-- Kualitas Diri → Doa Mohon Umur Berkah · bagian tidak ditemukan pada halaman sumber
-- Kualitas Diri → Doa Husnul Khatimah · bagian tidak ditemukan pada halaman sumber
-- Pernikahan & Rumah Tangga → Doa Mendekatkan Jodoh · bagian tidak ditemukan pada halaman sumber
-- Pernikahan & Rumah Tangga → Contoh Khutbah Lamaran · bagian tidak ditemukan pada halaman sumber
-- Pernikahan & Rumah Tangga → Contoh Khutbah Nikah · bagian tidak ditemukan pada halaman sumber
-- Pernikahan & Rumah Tangga → Mendoakan Pengantin Baru · bagian tidak ditemukan pada halaman sumber
-- Pernikahan & Rumah Tangga → Doa Mohon Keluarga Berkah · bagian tidak ditemukan pada halaman sumber
-- Pernikahan & Rumah Tangga → Doa Terhindar dari Rumah Tangga Toksik · bagian tidak ditemukan pada halaman sumber
-- Pernikahan & Rumah Tangga → Saat Terjadi Konflik Rumah Tangga · bagian tidak ditemukan pada halaman sumber
-- Pernikahan & Rumah Tangga → Doa Dikaruniai Keturunan Saleh(ah) · bagian tidak ditemukan pada halaman sumber
-- Pernikahan & Rumah Tangga → Lafal Ijab Qabul Nikah · bagian tidak ditemukan pada halaman sumber
-- Pernikahan & Rumah Tangga → Amalan Menempati Rumah Baru · bagian tidak ditemukan pada halaman sumber
-- Hamil & Persalinan → Doa Mohon Keturunan · bagian tidak ditemukan pada halaman sumber
-- Hamil & Persalinan → Doa Selama Bayi dalam Kandungan · bagian tidak ditemukan pada halaman sumber
-- Hamil & Persalinan → Doa Usia Kandungan 4 Bulan · bagian tidak ditemukan pada halaman sumber
-- Hamil & Persalinan → Doa Usia Kandungan 7 Bulan · bagian tidak ditemukan pada halaman sumber
-- Hamil & Persalinan → Doa saat Proses Persalinan · bagian tidak ditemukan pada halaman sumber
-- Hamil & Persalinan → Doa saat Bayi Baru Lahir · bagian tidak ditemukan pada halaman sumber
-- Hamil & Persalinan → Doa agar Diberi Anak Laki-laki · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Adam · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Nuh · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Hud · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · bagian tidak ditemukan pada halaman sumber
+- Waktu Tertentu → Doa Bulan Rajab · 1 bacaan tanpa Latin yang cocok (1 kandidat di halaman)
+- Waktu Tertentu → Doa Nisfu Sya’ban · 1 bacaan tanpa Latin yang cocok (2 kandidat di halaman)
+- Pernikahan & Rumah Tangga → Contoh Khutbah Lamaran · 2 bacaan tanpa Latin yang cocok (4 kandidat di halaman)
+- Pernikahan & Rumah Tangga → Contoh Khutbah Nikah · 7 bacaan tanpa Latin yang cocok (10 kandidat di halaman)
+- Pernikahan & Rumah Tangga → Amalan Menempati Rumah Baru · 1 bacaan tanpa Latin yang cocok (3 kandidat di halaman)
+- Hamil & Persalinan → Doa Usia Kandungan 4 Bulan · 1 bacaan tanpa Latin yang cocok (1 kandidat di halaman)
+- Hamil & Persalinan → Doa Usia Kandungan 7 Bulan · 1 bacaan tanpa Latin yang cocok (0 kandidat di halaman)
+- Hamil & Persalinan → Doa saat Proses Persalinan · 2 bacaan tanpa Latin yang cocok (5 kandidat di halaman)
 - Para Nabi di Al-Qur’an → Doa Nabi Luth (dua permohonan) · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Yusuf · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Ayub · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Syu’aib · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Musa · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Sulaiman · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Yunus · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Zakaria · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Isa · bagian tidak ditemukan pada halaman sumber
-- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · bagian tidak ditemukan pada halaman sumber
-- Baca Al-Qur’an → Doa Khataman Al-Qur’an · bagian tidak ditemukan pada halaman sumber
-- Baca Al-Qur’an → Qasidah Belajar Al-Qur’an · bagian tidak ditemukan pada halaman sumber
-- Baca Al-Qur’an → Doa Usai Baca Ayat Kursi · bagian tidak ditemukan pada halaman sumber
-- Baca Al-Qur’an → Doa Usai Baca Surat Al-Kahfi · bagian tidak ditemukan pada halaman sumber
-- Baca Al-Qur’an → Doa Usai Baca Surat Yasin · bagian tidak ditemukan pada halaman sumber
-- Baca Al-Qur’an → Doa Usai Baca Surat Al-Waqi’ah · bagian tidak ditemukan pada halaman sumber
-- Baca Al-Qur’an → Doa Usai Baca Surat Al-Mulk · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Berangkat dari Rumah · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Niat Umrah dan Haji · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Setelah Duduk dalam Kendaraan · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa ketika Kendaraan Mulai Bergerak · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa ketika Tiba di Tempat Tujuan · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Selesai Berihram · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Lafal Talbiyah · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Memasuki Kota Makkah · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Masuk Masjidil Haram · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa ketika Melihat Ka’bah · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Tawaf · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Sa’i · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Menggunting Rambut · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa ketika Masuk Arafah · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Wukuf · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa ketika Sampai di Muzdalifah · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa ketika Sampai di Mina · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Melontar Jamrah · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Masuk Kota Madinah · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa Masuk Masjid Nabawi · bagian tidak ditemukan pada halaman sumber
-- Haji & Umrah → Doa ketika Pulang Haji/Umrah · bagian tidak ditemukan pada halaman sumber
-- Kematian → Doa saat Takziah · bagian tidak ditemukan pada halaman sumber
-- Kematian → Salam saat Ziarah Kubur · bagian tidak ditemukan pada halaman sumber
-- Kematian → Talqin Mayit di Kuburan · bagian tidak ditemukan pada halaman sumber
-- Kematian → Qasidah di Makam Wali · bagian tidak ditemukan pada halaman sumber
-- Kematian → Doa untuk Orang Mati (Laki-laki) · bagian tidak ditemukan pada halaman sumber
-- Kematian → Doa untuk Orang Mati (Perempuan) · bagian tidak ditemukan pada halaman sumber
+- Kematian → Talqin Mayit di Kuburan · 3 bacaan tanpa Latin yang cocok (10 kandidat di halaman)
+- Kematian → Doa untuk Orang Mati (Laki-laki) · 1 bacaan tanpa Latin yang cocok (1 kandidat di halaman)
+- Kematian → Doa untuk Orang Mati (Perempuan) · 1 bacaan tanpa Latin yang cocok (1 kandidat di halaman)
