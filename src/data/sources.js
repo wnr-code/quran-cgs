@@ -77,7 +77,7 @@ export const SOURCES = [
         name: 'Quran NU Online (quran.nu.or.id)',
         role: 'Doa harian, wudhu, dan doa usai salat',
         use: 'Teks Arab, Latin, dan arti enam kategori doa harian, doa wudhu, serta bacaan usai salat dihimpun dalam QuranKu dan dapat dibuka offline. Judul dan susunan kategori harian mengikuti daftar kategori Quran NU Online.',
-        note: 'Katalog Quran NU Online memuat 16 kategori. QuranKu menghindari duplikasi Wudhu dan Shalat dengan menempatkan keduanya pada rangkaian dzikir tersendiri. Satu judul kategori tambahan belum punya padanan teks dan tetap ditampilkan sebagai katalog dengan tautan ke halaman resmi.',
+        note: 'Katalog Quran NU Online memuat 16 kategori. QuranKu menghindari duplikasi Wudhu dan Shalat dengan menempatkan keduanya pada rangkaian dzikir tersendiri. Tautan tiap doa kategori tambahan menuju halaman doa yang bersangkutan di quran.nu.or.id.',
         url: 'https://quran.nu.or.id/',
         host: 'quran.nu.or.id'
       },
@@ -85,7 +85,7 @@ export const SOURCES = [
         name: 'Koleksi NU Quran Edge (belum diverifikasi)',
         role: 'Teks delapan kategori doa tambahan',
         use: 'Teks Arab dan terjemahan delapan kategori doa tambahan (Haji & Umrah, Para Nabi, Waktu Tertentu, Kualitas Diri, Pernikahan & Rumah Tangga, Hamil & Persalinan, Baca Al-Qur’an, Kematian) diambil dari koleksi NU pada server Quran Edge dan dibundel agar bisa dibaca offline. Latin tidak disertakan karena sumbernya tidak menyediakan.',
-        note: 'PENTING: koleksi ini ditandai server sebagai disusun AI dan belum diverifikasi manusia (status belum_diverifikasi). Teks disalin apa adanya — QuranKu tidak mengarang bacaan — tetapi periksa kembali sebelum dipakai untuk ibadah dan laporkan kekeliruan lewat halaman Tentang. Berkas diambil dengan scripts/doa-extra-fill.mjs; laporan pencocokan ada di docs/DOA-EXTRA-REPORT.md.',
+        note: 'Satu judul dicocokkan manual karena namanya berbeda di sumber: “Doa Mohon Keluarga Berkah” memakai bagian “Mohon Rumah Tangga Berkah” (doa yang sama). PENTING: koleksi ini ditandai server sebagai disusun AI dan belum diverifikasi manusia (status belum_diverifikasi). Teks disalin apa adanya — QuranKu tidak mengarang bacaan — tetapi periksa kembali sebelum dipakai untuk ibadah dan laporkan kekeliruan lewat halaman Tentang. Berkas diambil dengan scripts/doa-extra-fill.mjs; laporan pencocokan ada di docs/DOA-EXTRA-REPORT.md.',
         url: 'https://cdn.v1.quran.cgs.my.id/NU/online/doa/index.json',
         host: 'cdn.v1.quran.cgs.my.id'
       },
