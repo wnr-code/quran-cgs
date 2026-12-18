@@ -41,10 +41,16 @@ jobs:
       - name: Jalankan skrip pengisian
         run: |
           set -euo pipefail
+          set +e
           if [ "$MODE" = "tulis" ]; then
-            node scripts/doa-extra-fill.mjs --write | tee /tmp/doa.log
+            node scripts/doa-extra-fill.mjs --write 2>&1 | tee /tmp/doa.log
           else
-            node scripts/doa-extra-fill.mjs --report | tee /tmp/doa.log
+            node scripts/doa-extra-fill.mjs --report 2>&1 | tee /tmp/doa.log
+          fi
+          CODE=${PIPESTATUS[0]}
+          if [ "$CODE" -ne 0 ]; then
+            echo "::error title=Skrip pengisian gagal::$(tail -4 /tmp/doa.log | tr '\n' ' ' | cut -c1-800)"
+            exit "$CODE"
           fi
           echo "::notice title=Ringkasan pengisian doa::$(head -1 /tmp/doa.log)"
           {
