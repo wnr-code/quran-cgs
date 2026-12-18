@@ -33,6 +33,23 @@ Terakhir diperbarui: 16 Desember 2026 (versi 1.4.65 + infaq CGS Pay: semua instr
 - **Tes:** 185 lulus, termasuk empat varian tanda tangan, stempel milidetik, secret berspasi/kutip, dan diagnosa
   `invalid_signature` yang tidak membocorkan rahasia.
 
+### CTA "Unduh di Play Store" (khusus web)
+
+`src/components/play-cta.js` + `.play-cta` di `src/styles/main.css`:
+
+- **Hanya peramban web.** Tidak muncul di APK Capacitor (`isNativePlatform()`), di aplikasi hasil
+  pasang Play/TWA (referrer `android-app://`), maupun di PWA terpasang (`display-mode: standalone`).
+- Irama **sekali tiap menit**: kartu naik dari bawah layar (`translateY(100% + 24px)` → `0`), bertahan
+  `PLAY_CTA_VISIBLE_MS` (12 s), lalu turun sendiri sehingga bisa muncul lagi pada menit berikutnya.
+- Bukan embed/iframe Play: kartu HTML sendiri, di atas navigasi bawah dan mini player
+  (`bottom: calc(var(--nav-h) + var(--player-h) + var(--safe-b) + 12px)`).
+- Tidak pernah muncul saat lembar/popup terbuka (`body.sheet-open`) — penting agar tidak menutupi
+  formulir dan instruksi pembayaran infaq — dan tidak muncul saat tab tidak aktif.
+- Tombol tutup memberi jeda `PLAY_CTA_SNOOZE_MS` (10 menit) per sesi; menekan "Play Store" menjeda
+  lebih lama karena pengguna sudah diarahkan. Mengubah perilaku menjadi "selalu tiap menit tanpa jeda"
+  cukup dengan menurunkan nilai jeda ke `0`.
+- `prefers-reduced-motion`: transisi dimatikan (kartu muncul langsung tanpa meluncur).
+
 ### Atribusi sumber: hanya Kemenag RI di halaman pengguna
 
 Nama penyedia API (EQuran.id) **tidak ditampilkan di halaman mana pun** selain halaman **Sumber Data**
