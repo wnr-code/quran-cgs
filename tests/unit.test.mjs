@@ -2952,10 +2952,17 @@ test('CTA Play Store gaya iklan: hanya di web, tombol Pasang membuka Play Store 
   assert.match(androidHref, /S\.browser_fallback_url=https%3A%2F%2Fplay\.google\.com/)
   assert.equal(cta.installHref({ android: false }), 'https://play.google.com/store/apps/details?id=id.cgs.quranku')
 
-  // Irama satu menit, tampil lebih lama karena kartunya lebih besar.
-  assert.equal(cta.PLAY_CTA_EVERY_MS, 60_000)
+  // Irama 30 detik: separuh waktu kartu terlihat, agar benar-benar terasa seperti iklan.
+  assert.equal(cta.PLAY_CTA_EVERY_MS, 30_000)
+  assert.equal(cta.PLAY_CTA_FIRST_MS, 5_000, 'kemunculan pertama cepat')
+  assert.equal(cta.PLAY_CTA_SNOOZE_MS, 2 * 60_000, 'jeda tutup pendek supaya iklan kembali')
   assert.ok(cta.PLAY_CTA_VISIBLE_MS > 0 && cta.PLAY_CTA_VISIBLE_MS < cta.PLAY_CTA_EVERY_MS)
-  assert.ok(cta.PLAY_CTA_FIRST_MS > 0 && cta.PLAY_CTA_FIRST_MS < cta.PLAY_CTA_EVERY_MS, 'kemunculan pertama tidak menunggu semenit')
+  assert.ok(cta.PLAY_CTA_VISIBLE_MS >= cta.PLAY_CTA_EVERY_MS / 2, 'kartu terlihat minimal separuh putaran')
+
+  // Alasan "kenapa tidak muncul" bisa diperiksa dari konsol: window.playCta.status().
+  assert.equal(cta.playCtaStatus().eligible, true)
+  assert.match(cta.playCtaStatus().reason, /peramban web/)
+  assert.equal(cta.playCtaStatus.call(null).everyMs, 30_000)
 
   // Dipasang dari app.js dan menjaga larangan: tidak muncul saat popup terbuka / tab tidak aktif.
   const app = readFileSync('src/app.js', 'utf8')
@@ -2969,6 +2976,8 @@ test('CTA Play Store gaya iklan: hanya di web, tombol Pasang membuka Play Store 
   assert.match(src, /class="play-cta-eyebrow">Gratis di Google Play/)
   assert.match(src, /<span>Pasang<\/span>/)
   assert.match(src, /play-cta-sheen/)
+  // Alat bantu diagnosa di konsol peramban (status/show/hide/retry).
+  assert.match(src, /window\.playCta = \{/)
 
   // Animasi naik dari bawah, kilau banner, dan keduanya dihormati saat gerak dibatasi.
   const css = readFileSync('src/styles/main.css', 'utf8')

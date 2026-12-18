@@ -12,14 +12,14 @@ import { APP } from '../config.js'
 import { icon } from './icons.js'
 import { isNativePlatform } from '../services/platform.js'
 
-/** Irama kemunculan: sekali tiap menit. */
-export const PLAY_CTA_EVERY_MS = 60_000
+/** Irama kemunculan: sekali tiap 30 detik. */
+export const PLAY_CTA_EVERY_MS = 30_000
 /** Lama kartu bertahan sebelum turun sendiri. */
 export const PLAY_CTA_VISIBLE_MS = 15_000
-/** Kemunculan pertama tidak perlu menunggu semenit penuh. */
-export const PLAY_CTA_FIRST_MS = 9_000
-/** Jeda setelah pengguna menutupnya sendiri. */
-export const PLAY_CTA_SNOOZE_MS = 10 * 60_000
+/** Kemunculan pertama tidak perlu menunggu satu putaran penuh. */
+export const PLAY_CTA_FIRST_MS = 5_000
+/** Jeda setelah pengguna menutupnya sendiri (sengaja pendek agar iklan tetap terlihat). */
+export const PLAY_CTA_SNOOZE_MS = 2 * 60_000
 const SNOOZE_KEY = 'quranku:play-cta-snooze'
 
 /**
@@ -54,6 +54,34 @@ const isStandaloneMode = () => {
 }
 
 const isAndroidUa = (ua = typeof navigator !== 'undefined' ? navigator.userAgent : '') => /Android/i.test(String(ua))
+
+/**
+ * Keadaan ajakan saat ini — dipakai untuk menjawab "kenapa tidak muncul?". Hasilnya juga
+ * ditempel ke `window.playCta.status()` di peramban sehingga bisa diperiksa dari konsol.
+ */
+export function playCtaStatus() {
+  const native = isNativePlatform()
+  const twa = isPlayWrapper()
+  const standalone = isStandaloneMode()
+  const eligible = playCtaEligible({ native, twa, standalone })
+  const reason = native
+    ? 'sedang berjalan sebagai APK Capacitor (bukan peramban)'
+    : twa
+      ? 'dibuka dari aplikasi Play Store (TWA)'
+      : standalone
+        ? 'PWA sudah terpasang (mode standalone)'
+        : 'peramban web'
+  return {
+    native,
+    twa,
+    standalone,
+    eligible,
+    reason,
+    snoozedForMs: Math.max(0, snoozedUntil() - Date.now()),
+    everyMs: PLAY_CTA_EVERY_MS,
+    visibleMs: PLAY_CTA_VISIBLE_MS
+  }
+}
 
 function snoozedUntil() {
   try {
@@ -163,11 +191,31 @@ export function initPlayCta(options = {}) {
   }
 }
 
-/** Muat otomatis saat aplikasi dibuka (dipanggil dari app.js). */
+/**
+ * Muat otomatis saat aplikasi dibuka (dipanggil dari app.js). `window.playCta` disediakan untuk
+ * memeriksa dari konsol: `playCta.status()` menjelaskan kenapa kartu muncul/tidak, `playCta.show()`
+ * memaksa tampil sekarang, `playCta.hide()` menutupnya.
+ */
 export function startPlayCta() {
+  let ctl = null
   try {
-    return initPlayCta()
+    ctl = initPlayCta()
   } catch {
-    return null
+    ctl = null
   }
+  if (typeof window !== 'undefined') {
+    window.playCta = {
+      status: playCtaStatus,
+      show: () => (ctl ? ctl.show() : (window.playCta.retry(), false)),
+      hide: () => ctl && ctl.hide(),
+      retry: () => {
+        ctl = initPlayCta()
+        return Boolean(ctl)
+      },
+      get visible() {
+        return Boolean(ctl && ctl.visible)
+      }
+    }
+  }
+  return ctl
 }
