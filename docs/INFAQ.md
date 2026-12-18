@@ -171,9 +171,10 @@ Pemulihan langkah demi langkah:
    Kebijakan retry CGS: maksimal **10 percobaan** (jeda ±1, 2, 4, 8, 16, 32, 64, 128, 256 menit) lalu status `DEAD`.
 4. `GET /api/cgs/diag?token=…` → `last_webhook` menunjukkan `status`/`reason`/`age` panggilan terakhir, dan
    `last_reconcile` menampilkan pelunasan lewat jalur mana (`source: "provider-api"`).
-5. Selisih nominal (mis. diminta Rp1.500, dibayar Rp2.000) adalah pembulatan QRIS yang disetujui pengguna; selisih
-   sampai Rp100 tetap diterima agar pembulatan tidak menahan pelunasan, lebih dari itu ditolak sebagai
-   `amount_mismatch`.
+5. Selisih nominal (mis. diminta Rp1.500, dibayar Rp2.000) adalah pembulatan QRIS yang disetujui pengguna.
+   Aturannya (`amountRelation` di `functions/lib/cgs.js`): dibayar = nominal tersimpan/permintaan → lunas; dibayar
+   **lebih besar sampai Rp1.000** → pembulatan, tetap dilunasi dan dicatat di `cgs:last_rounding`; dibayar lebih
+   kecil atau selisih lebih dari Rp1.000 → `amount_mismatch`/`payment_mismatch` (409).
 
 ## Yang perlu Anda atur
 

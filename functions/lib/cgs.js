@@ -241,6 +241,30 @@ export async function fetchMethods(env, { maxAge = METHODS_TTL, force = false } 
 /** Penanda build rute CGS. Dipakai untuk memastikan domain dilayani kode yang benar. */
 export const DEPLOY_MARKER = 'cgs-routes-2026-12'
 
+/**
+ * Relasi nominal antara yang tersimpan dan yang benar-benar dibayar.
+ *
+ * Fitur pembulatan ke atas (QRIS "rounding up", disetujui pengguna) membuat nominal yang dibayar
+ * LEBIH BESAR dari yang diminta — mis. diminta Rp1.500, dibayar Rp2.000. Tanpa toleransi ini,
+ * callback yang sah ditolak `payment_mismatch` dan Relay mengulang sampai Dead Letter.
+ * Selisih hanya diterima bila nominal dibayar lebih besar dan tidak melebihi satu langkah
+ * pembulatan; nominal lebih kecil tetap ditolak.
+ *
+ * @returns {'exact'|'requested'|'rounding'|'mismatch'}
+ */
+export const ROUNDING_TOLERANCE = 1000
+export function amountRelation(storedAmount, paidAmount, requestedAmount = null) {
+  if (!Number.isFinite(Number(paidAmount)) || Number(paidAmount) <= 0) return 'mismatch'
+  const paid = Number(paidAmount)
+  const base = Number.isFinite(Number(storedAmount)) && Number(storedAmount) > 0 ? Number(storedAmount) : null
+  const requested = Number.isFinite(Number(requestedAmount)) && Number(requestedAmount) > 0 ? Number(requestedAmount) : null
+  if (base !== null && paid === base) return 'exact'
+  if (requested !== null && paid === requested) return 'requested'
+  const floor = requested !== null && base !== null ? Math.min(base, requested) : base ?? requested
+  if (floor !== null && paid > floor && paid - floor <= ROUNDING_TOLERANCE) return 'rounding'
+  return 'mismatch'
+}
+
 /** Status CGS yang dianggap berakhir tanpa pembayaran. */
 export const isTerminalFailure = (status) => ['FAILED', 'EXPIRED', 'CANCELLED'].includes(status)
 
