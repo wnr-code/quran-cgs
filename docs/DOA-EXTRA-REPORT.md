@@ -1,102 +1,105 @@
 # Laporan pengisian teks doa (kategori katalog)
 
-Sumber teks: https://v1.quran.cgs.my.id/api/doa (equran.id / Hisnul Muslim) · 2026-12-18
-Daftar doa di sumber: **227**
+Sumber: https://v1.quran.cgs.my.id/api/nu/doa/{kategori}/{bagian} · 2026-12-18
 
-## Terisi otomatis: **0**
+> Koleksi ini ditandai server sebagai **disusun AI dan belum diverifikasi manusia**
+> (`status: belum_diverifikasi`). Teks di bawah adalah kutipan apa adanya dari API;
+> tidak ada teks yang dikarang skrip ini. Periksa kembali sebelum dipakai untuk ibadah.
+
+## Terisi: **86**
+
+- Waktu Tertentu → Doa Akhir Tahun (1 bacaan)
+- Waktu Tertentu → Doa Awal Tahun (1 bacaan)
+- Waktu Tertentu → Doa 10 Muharram (Asyura) (13 bacaan)
+- Waktu Tertentu → Doa Bulan Safar (4 bacaan)
+- Waktu Tertentu → Doa Malam 1 Rajab Sayyidina Ali (2 bacaan)
+- Waktu Tertentu → Doa Malam 1 Rajab Syekh Abdul Qadir (2 bacaan)
+- Waktu Tertentu → Doa Bulan Rajab (1 bacaan)
+- Waktu Tertentu → Doa Malam 27 Rajab (1 bacaan)
+- Waktu Tertentu → Doa Jumat Terakhir Rajab (1 bacaan)
+- Waktu Tertentu → Doa Nisfu Sya’ban (2 bacaan)
+- Waktu Tertentu → Doa Awal Bulan Ramadhan (1 bacaan)
+- Waktu Tertentu → Doa Malam Idul Fitri atau Idul Adha (2 bacaan)
+- Kualitas Diri → Doa Dijauhkan dari Maksiat (1 bacaan)
+- Kualitas Diri → Doa agar Giat Beribadah (1 bacaan)
+- Kualitas Diri → Doa Mohon Akhlak Mulia (1 bacaan)
+- Kualitas Diri → Doa Menghilangkan Malas (1 bacaan)
+- Kualitas Diri → Doa Meredam Rasa Marah (1 bacaan)
+- Kualitas Diri → Doa Mohon Istiqamah (1 bacaan)
+- Kualitas Diri → Doa untuk Orang Iri atau Dengki (1 bacaan)
+- Kualitas Diri → Doa saat Dihinggapi Rasa Sombong (1 bacaan)
+- Kualitas Diri → Doa Mohon Umur Berkah (1 bacaan)
+- Kualitas Diri → Doa Husnul Khatimah (1 bacaan)
+- Pernikahan & Rumah Tangga → Doa Mendekatkan Jodoh (1 bacaan)
+- Pernikahan & Rumah Tangga → Contoh Khutbah Lamaran (4 bacaan)
+- Pernikahan & Rumah Tangga → Contoh Khutbah Nikah (10 bacaan)
+- Pernikahan & Rumah Tangga → Mendoakan Pengantin Baru (1 bacaan)
+- Pernikahan & Rumah Tangga → Doa Terhindar dari Rumah Tangga Toksik (1 bacaan)
+- Pernikahan & Rumah Tangga → Saat Terjadi Konflik Rumah Tangga (1 bacaan)
+- Pernikahan & Rumah Tangga → Doa Dikaruniai Keturunan Saleh(ah) (1 bacaan)
+- Pernikahan & Rumah Tangga → Lafal Ijab Qabul Nikah (2 bacaan)
+- Pernikahan & Rumah Tangga → Amalan Menempati Rumah Baru (3 bacaan)
+- Hamil & Persalinan → Doa Mohon Keturunan (1 bacaan)
+- Hamil & Persalinan → Doa Selama Bayi dalam Kandungan (1 bacaan)
+- Hamil & Persalinan → Doa Usia Kandungan 4 Bulan (1 bacaan)
+- Hamil & Persalinan → Doa Usia Kandungan 7 Bulan (1 bacaan)
+- Hamil & Persalinan → Doa saat Proses Persalinan (5 bacaan)
+- Hamil & Persalinan → Doa saat Bayi Baru Lahir (7 bacaan)
+- Hamil & Persalinan → Doa agar Diberi Anak Laki-laki (1 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Adam (1 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Nuh (5 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Hud (1 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim (11 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Luth (dua permohonan) (2 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Yusuf (2 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Ayub (1 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Syu’aib (1 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Musa (6 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Sulaiman (3 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Yunus (1 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Zakaria (2 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Isa (1 bacaan)
+- Para Nabi di Al-Qur’an → Doa Nabi Muhammad (15 bacaan)
+- Baca Al-Qur’an → Doa Khataman Al-Qur’an (4 bacaan)
+- Baca Al-Qur’an → Qasidah Belajar Al-Qur’an (7 bacaan)
+- Baca Al-Qur’an → Doa Usai Baca Ayat Kursi (1 bacaan)
+- Baca Al-Qur’an → Doa Usai Baca Surat Al-Kahfi (5 bacaan)
+- Baca Al-Qur’an → Doa Usai Baca Surat Yasin (5 bacaan)
+- Baca Al-Qur’an → Doa Usai Baca Surat Al-Waqi’ah (3 bacaan)
+- Baca Al-Qur’an → Doa Usai Baca Surat Al-Mulk (1 bacaan)
+- Haji & Umrah → Doa Berangkat dari Rumah (1 bacaan)
+- Haji & Umrah → Niat Umrah dan Haji (3 bacaan)
+- Haji & Umrah → Doa Setelah Duduk dalam Kendaraan (1 bacaan)
+- Haji & Umrah → Doa ketika Kendaraan Mulai Bergerak (1 bacaan)
+- Haji & Umrah → Doa ketika Tiba di Tempat Tujuan (1 bacaan)
+- Haji & Umrah → Doa Selesai Berihram (1 bacaan)
+- Haji & Umrah → Lafal Talbiyah (1 bacaan)
+- Haji & Umrah → Doa Memasuki Kota Makkah (1 bacaan)
+- Haji & Umrah → Doa Masuk Masjidil Haram (1 bacaan)
+- Haji & Umrah → Doa ketika Melihat Ka’bah (1 bacaan)
+- Haji & Umrah → Doa Tawaf (2 bacaan)
+- Haji & Umrah → Doa Sa’i (1 bacaan)
+- Haji & Umrah → Doa Menggunting Rambut (1 bacaan)
+- Haji & Umrah → Doa ketika Masuk Arafah (1 bacaan)
+- Haji & Umrah → Doa Wukuf (1 bacaan)
+- Haji & Umrah → Doa ketika Sampai di Muzdalifah (1 bacaan)
+- Haji & Umrah → Doa ketika Sampai di Mina (1 bacaan)
+- Haji & Umrah → Doa Melontar Jamrah (1 bacaan)
+- Haji & Umrah → Doa Masuk Kota Madinah (1 bacaan)
+- Haji & Umrah → Doa Masuk Masjid Nabawi (1 bacaan)
+- Haji & Umrah → Doa ketika Pulang Haji/Umrah (1 bacaan)
+- Kematian → Doa saat Takziah (1 bacaan)
+- Kematian → Salam saat Ziarah Kubur (1 bacaan)
+- Kematian → Talqin Mayit di Kuburan (10 bacaan)
+- Kematian → Qasidah di Makam Wali (12 bacaan)
+- Kematian → Doa untuk Orang Mati (Laki-laki) (1 bacaan)
+- Kematian → Doa untuk Orang Mati (Perempuan) (1 bacaan)
+
+## Belum ada padanan bagian: **1**
+
+- Pernikahan & Rumah Tangga → Doa Mohon Keluarga Berkah · bagian terdekat: Lafal Ijab Qabul Nikah / Mohon Rumah Tangga Berkah / Doa Terhindar dari Rumah Tangga Toksik
+
+## Gagal diambil: **0**
 
 
-## Perlu ditinjau manusia: **0**
-
-
-## Belum ada padanan: **87**
-
-- Waktu Tertentu → Doa Akhir Tahun · kandidat terdekat 0.23 · Doa Di Akhir Shalat Witir
-- Waktu Tertentu → Doa Awal Tahun · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Waktu Tertentu → Doa 10 Muharram (Asyura) · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Waktu Tertentu → Doa Bulan Safar · kandidat terdekat 0.15 · Doa Melihat Hilal ( Bulan Tanggal Satu)
-- Waktu Tertentu → Doa Malam 1 Rajab Sayyidina Ali · kandidat terdekat 0.15 · Doa Malam Lailatul Qadar
-- Waktu Tertentu → Doa Malam 1 Rajab Syekh Abdul Qadir · kandidat terdekat 0.13 · Doa Malam Lailatul Qadar
-- Waktu Tertentu → Doa Bulan Rajab · kandidat terdekat 0.15 · Doa Melihat Hilal ( Bulan Tanggal Satu)
-- Waktu Tertentu → Doa Malam 27 Rajab · kandidat terdekat 0.24 · Doa Sebelum Tidur 1
-- Waktu Tertentu → Doa Jumat Terakhir Rajab · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Waktu Tertentu → Doa Nisfu Sya’ban · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Waktu Tertentu → Doa Awal Bulan Ramadhan · kandidat terdekat 0.13 · Doa Melihat Hilal ( Bulan Tanggal Satu)
-- Waktu Tertentu → Doa Malam Idul Fitri atau Idul Adha · kandidat terdekat 0.15 · Doa Malam Lailatul Qadar
-- Kualitas Diri → Doa Dijauhkan dari Maksiat · kandidat terdekat 0.05 · Doa Agar Kaum Muslimin Disatukan Hatinya, Diberi Petunjuk Dan Keselamatan, Dijauhkan Dari Perbuatan Keji, Diberkahi Diri Dan Keluarga, Diterima Taubat Dan Dijadikan Hamba Yang Bersyukur
-- Kualitas Diri → Doa agar Giat Beribadah · kandidat terdekat 0.18 · Doa agar terbebas hutang
-- Kualitas Diri → Doa Mohon Akhlak Mulia · kandidat terdekat 0.45 · Doa Memohon Akhlak Mulia
-- Kualitas Diri → Doa Menghilangkan Malas · kandidat terdekat 0.18 · Doa Berlindung/Menghilangkan Gangguan Setan
-- Kualitas Diri → Doa Meredam Rasa Marah · kandidat terdekat 0.30 · Doa Ketika Marah
-- Kualitas Diri → Doa Mohon Istiqamah · kandidat terdekat 0.11 · Doa Memohon Surga, Berlindung Dari Neraka Dan Mohon Takdir Baik
-- Kualitas Diri → Doa untuk Orang Iri atau Dengki · kandidat terdekat 0.18 · Doa Kepada Orang Sakit
-- Kualitas Diri → Doa saat Dihinggapi Rasa Sombong · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Kualitas Diri → Doa Mohon Umur Berkah · kandidat terdekat 0.10 · Doa Memohon Surga, Berlindung Dari Neraka Dan Mohon Takdir Baik
-- Kualitas Diri → Doa Husnul Khatimah · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Pernikahan & Rumah Tangga → Doa Mendekatkan Jodoh · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Pernikahan & Rumah Tangga → Contoh Khutbah Lamaran · kandidat terdekat 0.15 · Khutbah Hajah (Doa Pembuka Majelis)
-- Pernikahan & Rumah Tangga → Contoh Khutbah Nikah · kandidat terdekat 0.15 · Khutbah Hajah (Doa Pembuka Majelis)
-- Pernikahan & Rumah Tangga → Mendoakan Pengantin Baru · kandidat terdekat 0.23 · Doa Kepada Pengantin
-- Pernikahan & Rumah Tangga → Doa Mohon Keluarga Berkah · kandidat terdekat 0.10 · Doa Memohon Surga, Berlindung Dari Neraka Dan Mohon Takdir Baik
-- Pernikahan & Rumah Tangga → Doa Terhindar dari Rumah Tangga Toksik · kandidat terdekat 0.18 · Doa Keluar Rumah
-- Pernikahan & Rumah Tangga → Saat Terjadi Konflik Rumah Tangga · kandidat terdekat 0.18 · Doa Keluar Rumah
-- Pernikahan & Rumah Tangga → Doa Dikaruniai Keturunan Saleh(ah) · kandidat terdekat 0.15 · Doa Memohon Keturunan (Doa Nabi Dzakariya)
-- Pernikahan & Rumah Tangga → Lafal Ijab Qabul Nikah · kandidat terdekat 0.18 · Lafal Dzikir 1
-- Pernikahan & Rumah Tangga → Amalan Menempati Rumah Baru · kandidat terdekat 0.18 · Doa Keluar Rumah
-- Hamil & Persalinan → Doa Mohon Keturunan · kandidat terdekat 0.18 · Doa Memohon Keturunan (Doa Nabi Dzakariya)
-- Hamil & Persalinan → Doa Selama Bayi dalam Kandungan · kandidat terdekat 0.18 · Doa Dalam Majelis
-- Hamil & Persalinan → Doa Usia Kandungan 4 Bulan · kandidat terdekat 0.13 · Doa Melihat Hilal ( Bulan Tanggal Satu)
-- Hamil & Persalinan → Doa Usia Kandungan 7 Bulan · kandidat terdekat 0.13 · Doa Melihat Hilal ( Bulan Tanggal Satu)
-- Hamil & Persalinan → Doa saat Proses Persalinan · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Hamil & Persalinan → Doa saat Bayi Baru Lahir · kandidat terdekat 0.18 · Doa Mengenakan Pakaian Baru
-- Hamil & Persalinan → Doa agar Diberi Anak Laki-laki · kandidat terdekat 0.30 · Doa Agar Anak Terjaga Dari Zina
-- Para Nabi di Al-Qur’an → Doa Nabi Adam · kandidat terdekat 0.36 · Doa Memohon Ampun Dan Rahmat (Doa Nabi Adam)
-- Para Nabi di Al-Qur’an → Doa Nabi Nuh · kandidat terdekat 0.23 · Doa Nabi Ayyub ketika sakit
-- Para Nabi di Al-Qur’an → Doa Nabi Hud · kandidat terdekat 0.23 · Doa Nabi Ayyub ketika sakit
-- Para Nabi di Al-Qur’an → Doa Nabi Ibrahim · kandidat terdekat 0.38 · Doa Memohon Anak Shaleh (Doa Nabi Ibrahim)
-- Para Nabi di Al-Qur’an → Doa Nabi Luth (dua permohonan) · kandidat terdekat 0.15 · Doa Nabi Ayyub ketika sakit
-- Para Nabi di Al-Qur’an → Doa Nabi Yusuf · kandidat terdekat 0.23 · Doa Nabi Ayyub ketika sakit
-- Para Nabi di Al-Qur’an → Doa Nabi Ayub · kandidat terdekat 0.23 · Doa Nabi Ayyub ketika sakit
-- Para Nabi di Al-Qur’an → Doa Nabi Syu’aib · kandidat terdekat 0.23 · Doa Nabi Ayyub ketika sakit
-- Para Nabi di Al-Qur’an → Doa Nabi Musa · kandidat terdekat 0.45 · Doa Memohon Ampun (Doa Nabi Musa)
-- Para Nabi di Al-Qur’an → Doa Nabi Sulaiman · kandidat terdekat 0.23 · Doa Nabi Ayyub ketika sakit
-- Para Nabi di Al-Qur’an → Doa Nabi Yunus · kandidat terdekat 0.45 · Doa Nabi Yunus Ketika Mengalami Kesulitan
-- Para Nabi di Al-Qur’an → Doa Nabi Zakaria · kandidat terdekat 0.23 · Doa Nabi Ayyub ketika sakit
-- Para Nabi di Al-Qur’an → Doa Nabi Isa · kandidat terdekat 0.23 · Doa Nabi Ayyub ketika sakit
-- Para Nabi di Al-Qur’an → Doa Nabi Muhammad · kandidat terdekat 0.36 · Doa Perlindungan Kepada Anak (Doa Nabi Muhammad)
-- Baca Al-Qur’an → Doa Khataman Al-Qur’an · kandidat terdekat 0.13 · Doa Menghilangkan Gangguan Setan Ketika Shalat Atau Membaca Al-Qur'an
-- Baca Al-Qur’an → Qasidah Belajar Al-Qur’an · kandidat terdekat 0.11 · Doa Menghilangkan Gangguan Setan Ketika Shalat Atau Membaca Al-Qur'an
-- Baca Al-Qur’an → Doa Usai Baca Ayat Kursi · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Baca Al-Qur’an → Doa Usai Baca Surat Al-Kahfi · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Baca Al-Qur’an → Doa Usai Baca Surat Yasin · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Baca Al-Qur’an → Doa Usai Baca Surat Al-Waqi’ah · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Baca Al-Qur’an → Doa Usai Baca Surat Al-Mulk · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Haji & Umrah → Doa Berangkat dari Rumah · kandidat terdekat 0.30 · Doa Keluar Rumah
-- Haji & Umrah → Niat Umrah dan Haji · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Haji & Umrah → Doa Setelah Duduk dalam Kendaraan · kandidat terdekat 0.18 · Doa Setelah Wudhu
-- Haji & Umrah → Doa ketika Kendaraan Mulai Bergerak · kandidat terdekat 0.23 · Doa Naik Kendaraan
-- Haji & Umrah → Doa ketika Tiba di Tempat Tujuan · kandidat terdekat 0.13 · Doa Berbuka Puasa Di Tempat Orang Lain
-- Haji & Umrah → Doa Selesai Berihram · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Haji & Umrah → Lafal Talbiyah · kandidat terdekat 0.30 · Lafal Dzikir 1
-- Haji & Umrah → Doa Memasuki Kota Makkah · kandidat terdekat 0.18 · Doa Masuk Desa Atau Kota
-- Haji & Umrah → Doa Masuk Masjidil Haram · kandidat terdekat 0.18 · Doa Masuk Kamar Mandi
-- Haji & Umrah → Doa ketika Melihat Ka’bah · kandidat terdekat 0.23 · Doa Melihat Permulaan Buah
-- Haji & Umrah → Doa Tawaf · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Haji & Umrah → Doa Sa’i · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Haji & Umrah → Doa Menggunting Rambut · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Haji & Umrah → Doa ketika Masuk Arafah · kandidat terdekat 0.23 · Doa Masuk Kamar Mandi
-- Haji & Umrah → Doa Wukuf · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Haji & Umrah → Doa ketika Sampai di Muzdalifah · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Haji & Umrah → Doa ketika Sampai di Mina · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Haji & Umrah → Doa Melontar Jamrah · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Haji & Umrah → Doa Masuk Kota Madinah · kandidat terdekat 0.45 · Doa Masuk Desa Atau Kota
-- Haji & Umrah → Doa Masuk Masjid Nabawi · kandidat terdekat 0.18 · Doa Masuk Kamar Mandi
-- Haji & Umrah → Doa ketika Pulang Haji/Umrah · kandidat terdekat 0.23 · Doa Pulang Dari Bepergian
-- Kematian → Doa saat Takziah · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Kematian → Salam saat Ziarah Kubur · kandidat terdekat 0.60 · Doa Ziarah Kubur
-- Kematian → Talqin Mayit di Kuburan · kandidat terdekat 0.13 · Mengajari (Talqin) Orang Yang Akan Meninggal Dunia
-- Kematian → Qasidah di Makam Wali · kandidat terdekat 0.00 · Doa Sebelum Tidur 1
-- Kematian → Doa untuk Orang Mati (Laki-laki) · kandidat terdekat 0.18 · Doa Kepada Orang Sakit
-- Kematian → Doa untuk Orang Mati (Perempuan) · kandidat terdekat 0.18 · Doa Kepada Orang Sakit
-
-Item yang tidak terisi tetap tampil sebagai katalog judul + tautan sumber (perilaku sekarang).
+Item yang belum terisi tetap tampil sebagai katalog judul + tautan sumber (perilaku sekarang).
