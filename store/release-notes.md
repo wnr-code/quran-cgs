@@ -4,20 +4,24 @@ Teks untuk **Play Console → Test and release → Rilis → "Apa yang baru"** (
 Batas resmi: **500 karakter per bahasa**. Satu catatan per rilis; rilis berikutnya menimpa yang lama,
 jadi catatan ini hanya perlu memuat perubahan sejak versi yang sedang dipakai pengguna.
 
-## 1.4.84 — 18 Desember 2026 (untuk rilis yang akan datang)
+## 1.4.85 — 18 Desember 2026 (untuk rilis yang akan datang)
 
 ```
-“Gunakan lokasi saya” berhasil pada ketukan pertama; unduh gambar ayat tersimpan di Galeri.
-Infaq: metode bisa diganti kapan saja, ada tombol Batalkan pembayaran, dan lunas langsung tercatat.
-Papan Kebaikan: doa bergulir pelan dari bawah ke atas, ketuk untuk menjeda; ada tombol muat ulang.
-Tombol Bagikan dan Salin berfungsi di semua halaman; tautan dari WhatsApp langsung ke surah atau jadwal salat.
-Perbaikan: Kelola Offline normal, pintasan ikon tepat, tautan rusak tidak halaman kosong.
+Infaq: pilih metode dalam popup, ganti kapan saja, batalkan, dan lunas langsung tercatat.
+Doa baru: delapan kategori — haji & umrah, pernikahan, hamil & persalinan, hingga doa kematian.
+Tema baru Tactile Siang & Malam: tombol dan kartu bertekstur lembut, hero audio kini jernih.
+Papan Kebaikan: doa bergulir pelan, ketuk untuk menjeda; notifikasi infaq membuka papan ini.
+Perbaikan: "Gunakan lokasi saya", simpan gambar ayat ke Galeri, Bagikan/Salin, Kelola Offline.
 ```
 
-**491/500 karakter.** Pengguna Play masih di **1.4.42**, jadi teks ini tetap mencakup 1.4.43–1.4.64
-(lokasi, Galeri, Bagikan/Salin, tautan WhatsApp, perilaku pasang) sekaligus perubahan Infaq CGS Pay:
-pembayaran berupa popup, ganti metode tanpa menghapus data aplikasi, tombol batalkan, status lunas yang
-langsung tercatat setelah callback penyedia, dan Papan Kebaikan yang doanya bergulir.
+**466/500 karakter.** Pengguna Play masih di **1.4.42**, jadi teks ini tetap mencakup rentang
+1.4.43–1.4.85: Infaq CGS Pay, delapan kategori doa baru, tema Soft Tactile (siang & malam) dengan
+hero pemutar audio yang kini bergradasi dan beranimasi halus, notifikasi "infaq diterima" yang
+membuka Papan Kebaikan, serta perbaikan lokasi/Galeri/Bagikan/Kelola Offline.
+
+Catatan tema Tactile: kartu hero (`ornament`) sebelumnya tertimpa permukaan terang tema sehingga
+judul surah dan waktu audio nyaris hilang; sekarang hero memakai gradasi emerald–emas miliknya
+sendiri dengan aurora bergerak yang otomatis berhenti bila "kurangi gerakan" aktif.
 
 ## 1.4.47 — 22 November 2026 (untuk rilis yang akan datang)
 
@@ -94,7 +98,7 @@ pernah dilihat pengguna — Play hanya menampilkan What's new milik build yang s
 
 | Aturan | Batas | Status berkas ini |
 |---|---|---|
-| Panjang What's new | 500 karakter/bahasa | 429 ✓ |
+| Panjang What's new | 500 karakter/bahasa | 466 ✓ |
 | Jumlah baris | 5 baris disarankan | 5 ✓ |
 | Dilarang | promosi & ajakan bertindak dari Google: minta rating/ulasan, "unduh sekarang", "perbarui sekarang", janji hadiah | tidak ada ✓ |
 | Boleh | menyebut aplikasi lain sebagai konteks ("tautan dari WhatsApp" membantu pengguna mengenali masalah yang diperbaiki) | disebut 1× ✓ |

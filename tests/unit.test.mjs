@@ -2879,3 +2879,22 @@ test('notifikasi infaq: teks, kunci dedupe, dan ID notifikasi Android', async ()
   assert.equal(id, paidNoticeId('pay_9abe9d44-3066-4b69-99ed-562e4ea0ae7d'))
   assert.notEqual(id, paidNoticeId('pay_lain'))
 })
+
+test('tema Tactile: hero (ornament) tetap gelap & animasinya menghormati reduced-motion', async () => {
+  const css = readFileSync('src/styles/tactile.css', 'utf8')
+  // Aturan `.card` Tactile memakai permukaan terang; hero harus dipulihkan setelahnya agar
+  // teks `--hero-ink` dan ikon `.on-dark` (judul surah, waktu audio) tetap terbaca.
+  assert.match(css, /\[data-theme\^='tactile'\] \.card\.ornament \{/, 'ada aturan hero tactile')
+  assert.ok(
+    css.indexOf('[data-theme^=\'tactile\'] .card.ornament {') > css.indexOf('[data-theme^=\'tactile\'] .card,'),
+    'aturan hero ditulis SETELAH aturan permukaan .card'
+  )
+  const hero = css.slice(css.indexOf('[data-theme^=\'tactile\'] .card.ornament {'))
+  assert.match(hero, /linear-gradient\(158deg, var\(--hero-1\), var\(--hero-2\)\)/, 'latar hero memakai token hero gelap')
+  assert.match(hero, /color: var\(--hero-ink\)/, 'teks hero memakai token hero-ink')
+  // Nuansa bergerak khusus hero pemutar audio, dibatasi hanya transform/opacity.
+  assert.match(css, /tactile-aurora/, 'aurora hero beranimasi')
+  assert.match(css, /tactile-halo/)
+  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
+  assert.match(reduced, /now-playing::before[\s\S]*animation: none/, 'gerak dimatikan bila pengguna memintanya')
+})

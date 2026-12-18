@@ -33,6 +33,22 @@ Terakhir diperbarui: 16 Desember 2026 (versi 1.4.65 + infaq CGS Pay: semua instr
 - **Tes:** 185 lulus, termasuk empat varian tanda tangan, stempel milidetik, secret berspasi/kutip, dan diagnosa
   `invalid_signature` yang tidak membocorkan rahasia.
 
+### Tema Soft Tactile: hero pemutar audio
+
+`:root[data-theme^='tactile'] .card { background: var(--surface) }` menimpa latar kartu hero
+(`.ornament`) sehingga teks `--hero-ink` (terang) jatuh di atas permukaan terang — judul surah, waktu
+audio, dan ikon `.on-dark` nyaris tak terlihat. Perbaikan ada di `src/styles/tactile.css` (§8–§9):
+
+- `.ornament` dipulihkan sebagai gradasi emerald–emas memakai token `--hero-1`/`--hero-2` dengan
+  bayangan lembut, ditulis **setelah** aturan `.card` agar menang (spesifisitas sama).
+- Teks sekunder hero memakai campuran `--hero-ink` (bukan `rgba(255,255,255,.76)` keras), dan label
+  eyebrow memakai campuran `--accent`.
+- Hero pemutar audio mendapat dua lapisan dekoratif: `::before` aurora yang mengalir pelan dan
+  `::after` halo emas berdenyut. Hanya `transform`/`opacity` yang dianimasikan (ringan, tanpa
+  layout shift) dan keduanya berhenti pada `prefers-reduced-motion: reduce`.
+- Dijaga oleh tes: kesepakatan "setiap blok deklarasi di `tactile.css` ter-scope tema" tetap
+  berlaku, jadi `@keyframes` ditulis satu baris per langkah.
+
 ### Lonceng notifikasi & pengumuman konten
 
 Panel notifikasi **tidak** membaca data konten secara otomatis: lonceng hanya menampilkan entri yang
