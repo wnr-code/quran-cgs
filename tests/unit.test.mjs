@@ -2181,10 +2181,10 @@ test('delapan kategori doa NU tambahan: teks dari koleksi NU, atribusi, dan stat
   assert.match(sources, /name: 'Quran NU Online/)
   assert.match(sources, /name: 'Koleksi Doa NU Online'/)
   assert.match(sources, /url: 'https:\/\/v1\.quran\.cgs\.my\.id\/nu'/)
-  assert.match(sources, /url: 'https:\/\/v1\.quran\.cgs\.my\.id\/nu\/developers'/)
-  assert.match(sources, /url: 'https:\/\/v1\.quran\.cgs\.my\.id',/)
-  assert.match(sources, /name: 'API Al-Qur’an v1'/)
-  assert.match(sources, /name: 'API Doa & Bacaan NU v1'/)
+  // Tautan pengembang dicantumkan apa adanya di halaman, bukan sebagai entri sumber baru.
+  const sourcesPage = readFileSync('src/pages/sources.js', 'utf8')
+  assert.match(sourcesPage, /devItem\('API Al-Qur’an', 'https:\/\/v1\.quran\.cgs\.my\.id'\)/)
+  assert.match(sourcesPage, /devItem\('API Doa & Bacaan NU', 'https:\/\/v1\.quran\.cgs\.my\.id\/nu\/developers'\)/)
   assert.doesNotMatch(sources, /cdn\.v1\.|belum diverifikasi|belum_diverifikasi|disusun AI|Quran Edge/, 'Sumber Data tidak memuat alamat internal atau istilah verifikasi')
 })
 
