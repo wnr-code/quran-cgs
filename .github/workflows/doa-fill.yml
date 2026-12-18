@@ -62,14 +62,14 @@ jobs:
       - name: Simpan laporan ke cabang ini
         run: |
           set -euo pipefail
-          if git diff --quiet && git diff --cached --quiet; then
+          git add docs/DOA-EXTRA-REPORT.md
+          if [ "$MODE" = "tulis" ]; then git add src/data/doa-nu-extra.json; fi
+          if git diff --cached --quiet; then
             echo '::notice title=Tidak ada perubahan::Laporan tidak berubah; tidak ada commit.'
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add docs/DOA-EXTRA-REPORT.md
-          if [ "$MODE" = "tulis" ]; then git add src/data/doa-nu-extra.json; fi
           git commit -m "chore(doa): hasil pengisian otomatis (mode $MODE) [doa-fill-skip]"
           git push origin "HEAD:${{ github.ref_name }}"
           echo '::notice title=Hasil disimpan::Tinjau docs/DOA-EXTRA-REPORT.md sebelum menggabungkan.'
