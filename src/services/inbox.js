@@ -11,7 +11,27 @@ const MAX_REMINDERS = 100
 const MAX_READ_IDS = 500
 
 // Versioned content announcements stay available after being read, so the inbox also acts as a small archive.
+//
+// KONVENSI: setiap kali konten baru (kategori doa, dzikir, tema, halaman) dirilis, tambahkan satu entri
+// di sini dengan `id` baru (akhiran versi naik bila isinya diperbarui). Tanpa entri ini lonceng tidak
+// memberi tahu apa pun — panel notifikasi tidak membaca data konten atau daftar tema secara otomatis.
 const ANNOUNCEMENTS = [
+  {
+    id: 'content:doa-nu-8-kategori-v1',
+    type: 'content',
+    title: '8 kategori doa baru',
+    body: 'Doa waktu tertentu, kualitas diri, pernikahan & rumah tangga, hamil & persalinan, para nabi dalam Al-Qur’an, sebelum membaca Al-Qur’an, haji & umrah, serta doa kematian — lengkap Arab, Latin, dan arti.',
+    route: '/doa',
+    at: Date.UTC(2026, 11, 18, 5)
+  },
+  {
+    id: 'content:tema-tactile-v1',
+    type: 'content',
+    title: 'Tema baru: Tactile Siang & Malam',
+    body: 'Tampilan “Soft Tactile” dengan tombol dan kartu bertekstur lembut, tersedia versi siang dan malam. Pilih di Pengaturan → Tema.',
+    route: '/pengaturan',
+    at: Date.UTC(2026, 11, 18, 6)
+  },
   {
     id: 'content:tahlil-nu-online-v1',
     type: 'content',
