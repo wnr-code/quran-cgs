@@ -13,6 +13,23 @@ Terakhir diperbarui: 16 Desember 2026 (versi 1.4.65 + infaq CGS Pay: semua instr
 
 ## Infaq: CGS Pay (menggantikan popup Trakteer)
 
+### Relay CGS `PENDING`/Dead Letter padahal mutasi berhasil
+
+- **Gejala:** transaksi sukses di mutasi CGS Pay, tetapi delivery Relay belum `DELIVERED` dan halaman Infaq tetap
+  "Menunggu pembayaran"; pengiriman sebelumnya berakhir di Dead Letter.
+- **Sebab utama:** kebijakan tanda tangan sebelumnya menolak pesan berumur lebih dari 300 detik. Relay mengirim ulang
+  dengan header asli, jadi setiap retry dijawab `401 stale_timestamp` sampai habis lalu masuk Dead Letter. Bentuk
+  payload yang bergeser (status/nominal sebagai teks, ID event berawalan lain, rujukan tidak di `metadata`) juga bisa
+  menolak callback yang sebenarnya sah.
+- **Diperbaiki:** umur pesan diterima sampai 30 hari (jam maju tetap ≤5 menit), `event.id` vs header hanya dicatat,
+  status/currency dibandingkan tanpa peduli huruf besar-kecil, nominal boleh teks, dan upaya dicocokkan lewat
+  `external_reference` → `cgs_payment_id` → `order_id`. Jawaban sukses kini `200` (duplikat `200` + `duplicate`).
+- **Rekonsiliasi (baru):** cron 5 menit menyapu upaya belum lunas (≤48 jam) lewat `GET /api/v1/payments/{id}`;
+  "Periksa status" di halaman Infaq ikut menyinkronkan upaya itu; `GET /api/cgs/reconcile?token=…` menyapu manual.
+  Penyedia hanya dipercaya setelah `payment_id`/`order_id`/nominal cocok dengan D1 (selisih pembulatan ≤Rp100).
+- **Tes:** 182 lulus (5 baru), termasuk retry bertanda tangan 3 jam, nilai berbentuk teks/huruf kecil, pelunasan
+  tanpa `external_reference`, rekonsiliasi lewat status & endpoint sapuan, dan penolakan nominal berbeda.
+
 ### Callback CGS ditolak 422 (transaksi PAID tapi status menggantung)
 
 - **Akar masalah:** dokumentasi CGS mengirim ID pembayaran sebagai `data.payment_id`, sedangkan receiver membaca

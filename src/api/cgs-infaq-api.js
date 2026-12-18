@@ -66,7 +66,10 @@ export const createCgsInfaq = ({ amount, paymentMethod, name = '', message = '',
 export const qrOf = (res) => (typeof res?.qr === 'string' && res.qr.length >= 8 ? res.qr : '')
 
 /** Status upaya pembayaran (tanpa rahasia, tanpa nama/pesan). */
-export const getCgsInfaqStatus = (attemptId) => request(`/api/cgs/infaq/status?attempt_id=${encodeURIComponent(attemptId)}`, { timeout: 12000 })
+// `sync: true` = permintaan eksplisit (tombol "Periksa status"): server ikut menanyakan status ke
+// CGS Pay sehingga pembayaran yang callback-nya tertahan tetap bisa dikenali lunas.
+export const getCgsInfaqStatus = (attemptId, { sync = false } = {}) =>
+  request(`/api/cgs/infaq/status?attempt_id=${encodeURIComponent(attemptId)}${sync ? '&sync=1' : ''}`, { timeout: 12000 })
 
 /** ID upaya yang dikembalikan halaman pembayaran lewat return_url (?cgs_attempt=<32 hex>). */
 export function cgsAttemptFromUrl(href = location.href) {

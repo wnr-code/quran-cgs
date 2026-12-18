@@ -101,7 +101,7 @@ ditampilkan sebelum halaman pembayaran dibuka.
 
 ### Verifikasi callback
 
-- Header wajib: `X-CGS-Event-Id`, `X-CGS-Timestamp` (10 digit, selisih maks ±300 detik),
+- Header wajib: `X-CGS-Event-Id`, `X-CGS-Timestamp` (10 digit),
   `X-CGS-Signature: sha256=<64 hex>`.
 - Tanda tangan = `HMAC-SHA256(CGS_WH_SECRET, timestamp + "." + body mentah)`, dihitung dari **byte** body sebelum
   `JSON.parse`, dibandingkan waktu-konstan (`functions/lib/cgs.js`).
@@ -112,12 +112,20 @@ ditampilkan sebelum halaman pembayaran dibuka.
 - Upaya yang terlanjur ditutup lokal (`EXPIRED`/`FAILED`, mis. karena callback sebelumnya ditolak) **tetap dilunasi**
   bila callback bertanda tangan dengan identitas yang cocok datang — uang sudah masuk, jadi status tidak boleh
   menggantung. Kejadian ini dicatat sebagai `cgs:last_reconcile` dan tampil di `/api/cgs/diag`.
-- `event.id` di body harus sama dengan `X-CGS-Event-Id`.
+- **Umur pesan sampai 30 hari.** Relay mengirim ulang dengan header asli, jadi tanda tangan bisa berumur jam-an;
+  pesan seperti itu tetap diproses (HMAC tidak bisa dipalsukan dan setiap event dideduplikasi lewat
+  `cgs_webhook_events`). Yang ditolak hanya jam yang terlalu maju (>5 menit) atau pesan lebih tua dari 30 hari —
+  kebijakan 5 menit sebelumnya membuat setiap retry berakhir `401 stale_timestamp` lalu Dead Letter.
+- `event.id` di body yang berbeda dari `X-CGS-Event-Id` hanya **dicatat** (`id_mismatch` di `/api/cgs/diag`), tidak
+  lagi menolak kiriman — keamanan bertumpu pada tanda tangan.
+- Nilai dibaca toleran: `status`/`currency` dibandingkan tanpa peduli huruf besar-kecil, `amount` boleh berbentuk
+  teks, dan upaya dicari lewat `external_reference` → `cgs_payment_id` → `order_id` (termasuk dari `metadata`).
 - `event: "webhook.test"` (tombol **Tes webhook** di dasbor CGS) dijawab **200** dengan
   `{ ok: true, event: "webhook.test", challenge: <dari body> }` dan **tidak** menyentuh donasi/upaya apa pun.
   Event lain dijawab `400` agar CGS berhenti mencoba.
 - Satu `DB.batch()` atomik: tandai lunas + catat `cgs_webhook_events` (+ donasi bila ingest diaktifkan).
-- Jawaban 204 untuk event yang sudah pernah diproses; non-2xx agar CGS mengirim ulang.
+- Jawaban **200** `{ ok: true, status: "PAID" }` (kiriman ulang ditandai `duplicate: true`) supaya Relay berhenti
+  mengulang; jawaban non-2xx hanya untuk kegagalan yang memang perlu diulang.
 - Setiap penolakan mencatat `reason` (dan nama field `data` bila bentuknya tak dikenal) di `cgs:last_webhook`,
   sehingga `/api/cgs/diag` bisa menjawab "kenapa Relay mengulang" tanpa membuka log.
 
@@ -127,19 +135,28 @@ Gejalanya: pembayaran sukses di CGS/Trakteer, Relay menandai delivery belum `DEL
 "Menunggu pembayaran". Penyebab yang pernah terjadi: receiver membaca `data.id` padahal CGS mengirim
 `data.payment_id`, sehingga setiap callback dijawab `422 invalid_payment_data` dan Relay terus mengulang.
 
-Pemulihan (tanpa membayar ulang):
+Status `PENDING`/Dead Letter di Relay **tidak lagi** membuat pembayaran menggantung. Ada dua lapis pemulihan yang
+tidak memerlukan pembayaran ulang:
+
+| Lapis | Kapan | Cara kerja |
+| --- | --- | --- |
+| Otomatis (cron) | tiap 5 menit | Worker menanyakan `GET /api/v1/payments/{payment_id}` untuk upaya terbaru yang belum lunas (≤48 jam) lalu melunasi yang identitas **dan** nominalnya cocok |
+| Saat pengguna menekan **Periksa status** | kapan saja | aplikasi memanggil `GET /api/cgs/infaq/status?…&sync=1` sehingga server menanyakan upaya itu ke penyedia; polling latar belakang tidak memanggil CGS |
+| Manual | saat menangani keluhan | `GET /api/cgs/reconcile?token=…&limit=10` menyapu sekaligus dan mengembalikan `{checked, paid, failed, results}` |
+
+Pemulihan langkah demi langkah:
 
 1. Pastikan Worker terbaru sudah ter-deploy: `GET https://quran.cgs.my.id/api/cgs/webhook` → `405` dengan
    `build` yang sama seperti `/api/cgs/methods`.
-2. Buka `GET /api/cgs/diag?token=…` → lihat `last_webhook`. `reason: "invalid_payment_data"` + `fields` tanpa
-   `payment_id` menandakan bentuk payload; `invalid_signature` berarti `CGS_WH_SECRET` salah (pakai nilai `whSecret`
-   apa adanya, termasuk prefix).
-3. Di dasbor CGS → **Relay**, tekan **Replay** pada delivery yang gagal. Balasan harus `2xx` (204 bila baru diproses,
-   204 juga untuk duplikat) dan status menjadi `DELIVERED`.
-4. Buka lagi `/api/cgs/diag`: `last_webhook.status` = 204, dan bila upaya sempat `EXPIRED`/`FAILED`,
-   `last_reconcile` menampilkan `from` status lamanya. Aplikasi (tombol **Periksa status**) langsung menampilkan lunas.
-5. Selisih nominal (mis. diminta Rp1.500, dibayar Rp2.000) adalah pembulatan QRIS yang disetujui pengguna — bukan
-   masalah Relay.
+2. `GET /api/cgs/reconcile?token=…` — bila `paid ≥ 1`, status di aplikasi langsung berubah menjadi lunas tanpa
+   menyentuh Relay. `results` menyebut `reason` tiap upaya (mis. `payment_mismatch`, `unreachable`).
+3. Bila ingin Relay bersih juga: di dasbor CGS → **Relay**, tekan **Replay**. Balasan harus `200`
+   (duplikat juga `200` dengan `duplicate: true`) dan status delivery menjadi `DELIVERED`.
+4. `GET /api/cgs/diag?token=…` → `last_webhook` menunjukkan `status`/`reason`/`age` panggilan terakhir, dan
+   `last_reconcile` menampilkan pelunasan lewat jalur mana (`source: "provider-api"`).
+5. Selisih nominal (mis. diminta Rp1.500, dibayar Rp2.000) adalah pembulatan QRIS yang disetujui pengguna; selisih
+   sampai Rp100 tetap diterima agar pembulatan tidak menahan pelunasan, lebih dari itu ditolak sebagai
+   `amount_mismatch`.
 
 ## Yang perlu Anda atur
 
@@ -150,6 +167,7 @@ Cloudflare → Worker `quran-cgs` → Settings → Variables and Secrets (jenis 
 | `CGS_APP_API_KEY` | ya | API key aplikasi CGS (`cgs_live_…`) |
 | `CGS_WH_SECRET` | ya | Webhook secret CGS (`cgs_whsec_…`) |
 | `CGS_DONATION_INGEST` | var (`wrangler.toml`) | `on` = donasi CGS ikut dicatat ke Papan Kebaikan (aktif sejak keputusan 2026-11; lihat "Transisi") |
+| `CGS_DIAG_TOKEN` | opsional | token `GET /api/cgs/diag` dan `GET /api/cgs/reconcile`; bila kosong dipakai `TRAKTEER_WEBHOOK_TOKEN` |
 
 ```bash
 npx wrangler secret put CGS_APP_API_KEY

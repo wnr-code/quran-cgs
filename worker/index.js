@@ -14,8 +14,10 @@ import { onRequestGet as cgsStatusGet } from '../functions/api/cgs-infaq-status.
 import { onRequestPost as cgsWebhookPost } from '../functions/api/cgs-webhook.js'
 import { onRequestGet as cgsDiagGet } from '../functions/api/cgs-diag.js'
 import { onRequestGet as cgsMethodsGet } from '../functions/api/cgs-methods.js'
+import { onRequestGet as cgsReconcileGet, onRequestPost as cgsReconcilePost } from '../functions/api/cgs-reconcile.js'
 import { onRequestPost as reportPost } from '../functions/api/report.js'
 import { DEPLOY_MARKER } from '../functions/lib/cgs.js'
+import { reconcilePending } from '../functions/lib/cgs-reconcile.js'
 
 const json = (obj, status) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } })
 
@@ -106,7 +108,9 @@ const app = {
           'POST /api/cgs/infaq/create': cgsCreatePost,
           'GET /api/cgs/infaq/status': cgsStatusGet,
           'GET /api/cgs/methods': cgsMethodsGet,
-          'GET /api/cgs/diag': cgsDiagGet
+          'GET /api/cgs/diag': cgsDiagGet,
+          'GET /api/cgs/reconcile': cgsReconcileGet,
+          'POST /api/cgs/reconcile': cgsReconcilePost
         }[`${m} ${p}`]
         if (cgs) return await cgs({ ...base, params: {} })
         if (p === '/api/trakteer-webhook') {
@@ -143,6 +147,9 @@ const app = {
         // Sinkronisasi Public API Trakteer berhenti otomatis saat CGS aktif (lihat docs/INFAQ.md):
         // selama transisi, donasi CGS juga tercatat di Trakteer dengan ID berbeda.
         if (!env.CGS_APP_API_KEY && env.TRAKTEER_API_KEY && new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 15 === 0) await syncSupports(env, { minInterval: 60000 })
+        // Tiap 5 menit: tanyakan status pembayaran CGS yang belum lunas. Relay bisa tertahan atau
+        // berakhir di Dead Letter walaupun uang sudah masuk; ini jalur pemulihannya.
+        if (env.CGS_APP_API_KEY && new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 5 === 0) await reconcilePending(env, { limit: 10 }).catch(() => {})
       })
     )
   }
