@@ -1,28 +1,30 @@
-// Ajakan memasang aplikasi Android di Play Store — KHUSUS peramban web.
+// Ajakan memasang aplikasi Android — tampil seperti iklan Play Store, khusus peramban web.
 //
-// Muncul dari bawah layar (kartu sendiri, bukan embed/iframe Play) satu kali tiap menit, tampil
-// beberapa detik, lalu turun lagi. Tidak pernah muncul di dalam APK Capacitor, di aplikasi yang
-// dibuka dari Play (TWA), atau di PWA yang sudah dipasang — pengguna di sana sudah memakai
-// aplikasinya.
+// Muncul dari bawah layar (kartu HTML sendiri, bukan embed/iframe) sekali tiap menit. Tombol
+// "Pasang" membuka **langsung** halaman aplikasi di aplikasi Play Store pada perangkat Android
+// (`intent://` → Play Store, dengan URL web sebagai cadangan), jadi pengguna tinggal menekan
+// Pasang di sana. Pemasangan tanpa konfirmasi memang tidak mungkin dari peramban — tidak ada API
+// untuk itu — jadi ini jalur terdekat yang tersedia.
 //
-// Aturan kesopanan yang dipertahankan: tidak muncul saat lembar (popup) sedang terbuka — penting
-// agar tidak menutupi formulir/instruksi pembayaran infaq — dan tidak muncul saat tab tidak aktif.
+// Tidak pernah muncul di dalam APK Capacitor, di aplikasi yang dibuka dari Play (TWA), atau di PWA
+// yang sudah dipasang.
 import { APP } from '../config.js'
 import { icon } from './icons.js'
 import { isNativePlatform } from '../services/platform.js'
 
 /** Irama kemunculan: sekali tiap menit. */
 export const PLAY_CTA_EVERY_MS = 60_000
-/** Lama kartu bertahan sebelum turun sendiri (bisa muncul lagi pada menit berikutnya). */
-export const PLAY_CTA_VISIBLE_MS = 12_000
-/** Jeda setelah pengguna menutupnya sendiri, supaya tidak terasa memaksa. */
+/** Lama kartu bertahan sebelum turun sendiri. */
+export const PLAY_CTA_VISIBLE_MS = 15_000
+/** Kemunculan pertama tidak perlu menunggu semenit penuh. */
+export const PLAY_CTA_FIRST_MS = 9_000
+/** Jeda setelah pengguna menutupnya sendiri. */
 export const PLAY_CTA_SNOOZE_MS = 10 * 60_000
 const SNOOZE_KEY = 'quranku:play-cta-snooze'
-const CTA_ID = 'play-cta'
 
 /**
- * Hanya peramban biasa yang ditawari. `twa` = aplikasi dibuka dari Play Store (referrer
- * `android-app://`), `standalone` = PWA sudah dipasang.
+ * Hanya peramban biasa yang ditawari. `twa` = dibuka dari Play Store (referrer `android-app://`),
+ * `standalone` = PWA sudah dipasang.
  */
 export function playCtaEligible({ native = false, twa = false, standalone = false } = {}) {
   return !native && !twa && !standalone
@@ -33,6 +35,16 @@ export function isPlayWrapper(referrer = typeof document !== 'undefined' ? docum
   return /^android-app:\/\//i.test(String(referrer || ''))
 }
 
+/**
+ * Tujuan tombol "Pasang". Di Android: `intent://` yang membuka aplikasi Play Store tepat di halaman
+ * aplikasi ini (fallback ke situs Play bila aplikasinya tidak ada). Di tempat lain: URL web biasa.
+ */
+export function installHref({ android = false, packageId = APP.packageId, playUrl = APP.playStoreUrl } = {}) {
+  if (!android) return playUrl
+  const target = `intent://details?id=${packageId}#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=${encodeURIComponent(playUrl)};end`
+  return target
+}
+
 const isStandaloneMode = () => {
   try {
     return typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches
@@ -40,6 +52,8 @@ const isStandaloneMode = () => {
     return false
   }
 }
+
+const isAndroidUa = (ua = typeof navigator !== 'undefined' ? navigator.userAgent : '') => /Android/i.test(String(ua))
 
 function snoozedUntil() {
   try {
@@ -55,16 +69,23 @@ function snooze(ms) {
   } catch {}
 }
 
-function markup() {
+function markup(href, { newTab = true } = {}) {
+  // `intent://` (Android) harus dibuka di tab yang sama agar aplikasi Play Store terpicu;
+  // tautan web di desktop lebih nyaman di tab baru.
+  const linkTarget = newTab ? ' target="_blank" rel="noopener noreferrer"' : ''
   return `
     <div class="play-cta-card">
-      <span class="play-cta-badge" aria-hidden="true">${icon('download')}</span>
+      <span class="play-cta-sheen" aria-hidden="true"></span>
+      <img class="play-cta-icon" src="/icons/icon-192-v2.png" alt="" width="56" height="56" decoding="async" aria-hidden="true" />
       <div class="play-cta-text">
-        <strong>QuranKu untuk Android</strong>
-        <p>Aplikasi resmi di Play Store — pasang sekali, buka dari layar utama.</p>
+        <p class="play-cta-eyebrow">Gratis di Google Play</p>
+        <strong>QuranKu — Al-Qur'an digital</strong>
+        <p>Bacaan, murottal, dan pengingat salat dalam satu aplikasi. Tanpa akun, tanpa iklan.</p>
       </div>
-      <a class="play-cta-open" href="${APP.playStoreUrl}" target="_blank" rel="noopener noreferrer" data-play-cta-open>Play Store</a>
-      <button type="button" class="play-cta-close" data-play-cta-close aria-label="Tutup ajakan Play Store">${icon('close')}</button>
+      <div class="play-cta-actions">
+        <a class="play-cta-open" href="${href}"${linkTarget} data-play-cta-open>${icon('download')}<span>Pasang</span></a>
+        <button type="button" class="play-cta-close" data-play-cta-close aria-label="Tutup ajakan Play Store">${icon('close')}</button>
+      </div>
     </div>`
 }
 
@@ -93,11 +114,12 @@ export function initPlayCta(options = {}) {
   const mount = () => {
     if (card && card.isConnected) return card
     card = document.createElement('aside')
-    card.id = CTA_ID
+    card.id = 'play-cta'
     card.className = 'play-cta'
     card.setAttribute('role', 'complementary')
-    card.setAttribute('aria-label', 'Ajakan memasang aplikasi Android di Play Store')
-    card.innerHTML = markup()
+    card.setAttribute('aria-label', 'Ajakan memasang aplikasi QuranKu di Play Store')
+    const android = isAndroidUa()
+    card.innerHTML = markup(installHref({ android }), { newTab: !android })
     card.querySelector('[data-play-cta-close]').addEventListener('click', () => {
       hide()
       snooze(snoozeFor)
@@ -122,14 +144,23 @@ export function initPlayCta(options = {}) {
   }
 
   const stop = () => {
+    clearTimeout(firstTimer)
     clearInterval(timer)
     hide()
-    card && card.remove()
+    if (card) card.remove()
     card = null
   }
 
+  const firstTimer = setTimeout(show, PLAY_CTA_FIRST_MS)
   const timer = setInterval(show, every)
-  return { show, hide, stop, get visible() { return Boolean(card && card.classList.contains('show')) } }
+  return {
+    show,
+    hide,
+    stop,
+    get visible() {
+      return Boolean(card && card.classList.contains('show'))
+    }
+  }
 }
 
 /** Muat otomatis saat aplikasi dibuka (dipanggil dari app.js). */

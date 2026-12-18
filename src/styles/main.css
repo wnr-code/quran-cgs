@@ -5832,21 +5832,21 @@ button.cal-cell:focus-visible {
 .source-head .chip { max-width: 100%; white-space: normal; }
 
 /* ===== Ajakan Play Store (khusus peramban web) ===== */
-/* Kartu sendiri — bukan embed/iframe Play. Naik dari bawah layar tiap menit, turun lagi sendiri.
-   Diletakkan di atas navigasi bawah dan di atas mini player (--player-h) agar tidak menutupi. */
+/* Kartu gaya iklan Play Store — bukan embed/iframe. Naik dari bawah layar tiap menit, turun sendiri.
+   Diletakkan di atas navigasi bawah dan mini player (--player-h) agar tidak menutupi apa pun. */
 .play-cta {
   position: fixed;
   z-index: 30;
-  left: 12px;
-  right: 12px;
+  left: 10px;
+  right: 10px;
   bottom: calc(var(--nav-h) + var(--player-h) + var(--safe-b) + 12px);
-  max-width: 520px;
+  max-width: 560px;
   margin: 0 auto;
   transform: translateY(calc(100% + 24px));
   opacity: 0;
   pointer-events: none;
   transition:
-    transform 0.34s var(--ease-standard),
+    transform 0.36s var(--ease-standard),
     opacity 0.24s var(--ease-standard);
   will-change: transform;
 }
@@ -5856,86 +5856,141 @@ button.cal-cell:focus-visible {
   pointer-events: auto;
 }
 .play-cta-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 12px 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: var(--shadow-floating);
-}
-.play-cta-badge {
-  flex: none;
+  position: relative;
+  overflow: hidden;
   display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  color: var(--primary-ink);
-  background: linear-gradient(150deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--hero-2)));
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--primary) 32%, transparent);
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-areas: 'icon text' 'actions actions';
+  gap: 10px 12px;
+  padding: 14px 14px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, var(--border));
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 62%),
+    linear-gradient(155deg, var(--surface), color-mix(in srgb, var(--accent) 10%, var(--surface)));
+  box-shadow:
+    0 18px 40px color-mix(in srgb, var(--hero-1) 34%, transparent),
+    0 2px 10px color-mix(in srgb, var(--hero-1) 18%, transparent);
 }
-.play-cta-badge .icon {
-  width: 22px;
-  height: 22px;
+/* Kilau melintas pelan seperti banner iklan; murni dekoratif dan dimatikan bila gerak dibatasi. */
+.play-cta-sheen {
+  position: absolute;
+  inset: -40% -60%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 42%, color-mix(in srgb, var(--accent) 26%, transparent) 50%, transparent 58%);
+  transform: translateX(-40%);
+  animation: play-cta-sheen 7s ease-in-out infinite;
+}
+@keyframes play-cta-sheen {
+  0%, 12% { transform: translateX(-45%); opacity: 0; }
+  35% { opacity: 0.9; }
+  70%, 100% { transform: translateX(45%); opacity: 0; }
+}
+.play-cta-icon {
+  grid-area: icon;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--surface-2);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--hero-1) 30%, transparent);
 }
 .play-cta-text {
+  grid-area: text;
   min-width: 0;
-  flex: 1 1 auto;
+  position: relative;
+  z-index: 1;
+}
+.play-cta-eyebrow {
+  margin: 0 0 2px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--primary) 78%, var(--accent));
 }
 .play-cta-text strong {
   display: block;
-  font-size: 0.92rem;
+  font-size: 1rem;
   line-height: 1.25;
+  letter-spacing: -0.01em;
 }
-.play-cta-text p {
-  margin-top: 2px;
+.play-cta-text p:not(.play-cta-eyebrow) {
+  margin-top: 3px;
   color: var(--muted);
-  font-size: 0.76rem;
-  line-height: 1.35;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.play-cta-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
 }
 .play-cta-open {
-  flex: none;
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  padding: 0 14px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 20px;
   border-radius: 999px;
-  background: var(--primary);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--primary) 88%, #ffffff), var(--primary));
   color: var(--primary-ink);
-  font-size: 0.82rem;
-  font-weight: 700;
-  white-space: nowrap;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 34%, transparent);
+  transition: transform 0.14s var(--ease-standard), box-shadow 0.14s var(--ease-standard);
+}
+.play-cta-open .icon {
+  width: 18px;
+  height: 18px;
 }
 .play-cta-open:active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.995);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 .play-cta-close {
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-left: -4px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   color: var(--muted);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
 }
 .play-cta-close .icon {
   width: 16px;
   height: 16px;
 }
-@media (max-width: 360px) {
-  .play-cta-text p {
-    display: none;
+@media (min-width: 520px) {
+  .play-cta-card {
+    grid-template-areas: 'icon text actions';
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .play-cta-actions {
+    flex: none;
+  }
+  .play-cta-open {
+    padding: 0 22px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .play-cta {
     transition: none;
   }
+  .play-cta-sheen {
+    animation: none;
+    opacity: 0;
+  }
 }
 :root[data-theme^='tactile'] .play-cta-card {
   border-color: var(--neu-edge);
-  box-shadow: 0 12px 26px color-mix(in srgb, var(--neu-dark) 60%, transparent);
+  box-shadow: 0 16px 34px color-mix(in srgb, var(--neu-dark) 65%, transparent);
 }

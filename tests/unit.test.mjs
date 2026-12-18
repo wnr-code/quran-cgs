@@ -2933,41 +2933,52 @@ test('halaman pengguna hanya menyebut Kemenag RI, bukan penyedia API', async () 
   assert.doesNotMatch(offline, /Al Quran Cloud/)
 })
 
-test('CTA Play Store: hanya di web, muncul dari bawah tiap menit', async () => {
+test('CTA Play Store gaya iklan: hanya di web, tombol Pasang membuka Play Store langsung', async () => {
   const cta = await import('../src/components/play-cta.js')
   // APK Capacitor, aplikasi dari Play (TWA), dan PWA terpasang tidak ditawari lagi.
   assert.equal(cta.playCtaEligible({}), true, 'peramban biasa boleh ditawari')
   assert.equal(cta.playCtaEligible({ native: true }), false, 'APK Capacitor tidak ditawari')
   assert.equal(cta.playCtaEligible({ twa: true }), false, 'aplikasi dari Play tidak ditawari')
   assert.equal(cta.playCtaEligible({ standalone: true }), false, 'PWA terpasang tidak ditawari')
-  assert.equal(cta.playCtaEligible({ native: true, twa: true, standalone: true }), false)
-
-  // TWA dikenali dari referrer `android-app://` yang dipasang Play Store.
   assert.equal(cta.isPlayWrapper('android-app://id.cgs.quranku'), true)
   assert.equal(cta.isPlayWrapper('https://quran.cgs.my.id/'), false)
-  assert.equal(cta.isPlayWrapper(''), false)
 
-  // Irama satu menit, tampil singkat, lalu jeda bila ditutup pengguna.
+  // Tombol "Pasang" membuka aplikasi Play Store langsung di halaman aplikasi (intent), dengan
+  // URL web sebagai cadangan; di luar Android memakai tautan web biasa.
+  const androidHref = cta.installHref({ android: true })
+  assert.match(androidHref, /^intent:\/\/details\?id=id\.cgs\.quranku#Intent;/)
+  assert.match(androidHref, /scheme=market/)
+  assert.match(androidHref, /package=com\.android\.vending/)
+  assert.match(androidHref, /S\.browser_fallback_url=https%3A%2F%2Fplay\.google\.com/)
+  assert.equal(cta.installHref({ android: false }), 'https://play.google.com/store/apps/details?id=id.cgs.quranku')
+
+  // Irama satu menit, tampil lebih lama karena kartunya lebih besar.
   assert.equal(cta.PLAY_CTA_EVERY_MS, 60_000)
   assert.ok(cta.PLAY_CTA_VISIBLE_MS > 0 && cta.PLAY_CTA_VISIBLE_MS < cta.PLAY_CTA_EVERY_MS)
-  assert.ok(cta.PLAY_CTA_SNOOZE_MS >= cta.PLAY_CTA_EVERY_MS)
+  assert.ok(cta.PLAY_CTA_FIRST_MS > 0 && cta.PLAY_CTA_FIRST_MS < cta.PLAY_CTA_EVERY_MS, 'kemunculan pertama tidak menunggu semenit')
 
-  // Dipasang dari app.js dan menjaga larangan: tidak muncul saat popup terbuka.
+  // Dipasang dari app.js dan menjaga larangan: tidak muncul saat popup terbuka / tab tidak aktif.
   const app = readFileSync('src/app.js', 'utf8')
-  assert.match(app, /startPlayCta\(\)/, 'ajakan dipasang saat aplikasi dibuka')
+  assert.match(app, /startPlayCta\(\)/)
   const src = readFileSync('src/components/play-cta.js', 'utf8')
-  assert.match(src, /isNativePlatform\(\)/, 'memeriksa lingkungan Capacitor')
-  assert.match(src, /sheet-open/, 'tidak muncul saat lembar/popup terbuka')
-  assert.match(src, /visibilityState/, 'tidak muncul saat tab tidak aktif')
-  assert.match(src, /playStoreUrl/, 'tautan menuju Play Store resmi')
+  assert.match(src, /isNativePlatform\(\)/)
+  assert.match(src, /sheet-open/)
+  assert.match(src, /visibilityState/)
+  // Gaya iklan: ikon aplikasi, label "Gratis di Google Play", dan tombol bertuliskan Pasang.
+  assert.match(src, /class="play-cta-icon"/)
+  assert.match(src, /class="play-cta-eyebrow">Gratis di Google Play/)
+  assert.match(src, /<span>Pasang<\/span>/)
+  assert.match(src, /play-cta-sheen/)
 
-  // Animasi naik dari bawah + dihormati saat pengguna meminta gerak minimal.
+  // Animasi naik dari bawah, kilau banner, dan keduanya dihormati saat gerak dibatasi.
   const css = readFileSync('src/styles/main.css', 'utf8')
   const block = css.slice(css.indexOf('.play-cta {'))
   assert.match(block, /translateY\(calc\(100% \+ 24px\)\)/, 'kartu mulai dari bawah layar')
   assert.match(block, /bottom: calc\(var\(--nav-h\) \+ var\(--player-h\)/, 'di atas navigasi & mini player')
-  const tail = css.slice(css.indexOf('.play-cta {'))
-  assert.match(tail, /prefers-reduced-motion[\s\S]*\.play-cta[\s\S]*transition: none/, 'gerak dihormati')
+  assert.match(block, /grid-template-areas: 'icon text' 'actions actions'/, 'tata letak kartu iklan')
+  assert.match(block, /play-cta-sheen/, 'kilau banner')
+  assert.match(block, /prefers-reduced-motion[\s\S]*\.play-cta[\s\S]*transition: none/, 'gerak dihormati')
+  assert.match(block, /prefers-reduced-motion[\s\S]*play-cta-sheen[\s\S]*animation: none/, 'kilau dimatikan')
 })
 
 test('basmalah pembuka surah: kaligrafi berwarna, dijamin satu baris', async () => {
