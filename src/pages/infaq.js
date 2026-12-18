@@ -13,6 +13,7 @@ import { qrisCardAssets, qrisCardPng, qrisCardSvg } from '../components/qris-car
 import { confirmDialog, openSheet } from '../components/modal.js'
 import { $, downloadImage, esc, openExternal, sleep, toast } from '../utils/helpers.js'
 import { formatDateTime } from '../utils/format.js'
+import { notifyInfaqPaid, preparePaidNotification } from '../services/payment-notify.js'
 import { Capacitor } from '@capacitor/core'
 
 export const MIN_AMOUNT = 1000
@@ -710,6 +711,9 @@ export default function infaq(root) {
       return
     }
     setBusy(true)
+    // Izin notifikasi diminta di sini karena hanya gestur pengguna yang diizinkan peramban.
+    // Konfirmasi "infaq diterima" nanti dikirim lewat notifikasi sistem (Android/Web).
+    void preparePaidNotification()
     const payload = { amount, message, name, paymentMethod: method || methodId, rounding }
     let res
     try {
@@ -779,6 +783,7 @@ export default function infaq(root) {
     if (res.status === 'PAID') {
       // Nominal dibaca SEBELUM clearPending() mengosongkan `pending`.
       const paidAmount = Number(res.amount || pending.amount) || 0
+      void notifyInfaqPaid({ id: res.attempt_id, amount: paidAmount })
       clearPending()
       cardPaid(paidAmount)
       load(true)
@@ -889,6 +894,7 @@ export default function infaq(root) {
       if (s) {
         if (s.status === 'PAID') {
           const amount = Number(s.amount || pending.amount)
+          void notifyInfaqPaid({ id, amount })
           clearPending()
           cardPaid(amount)
           return load(true)
