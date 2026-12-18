@@ -7,11 +7,12 @@ Berkas: 16 kategori · 346 bacaan · status indeks: belum_diverifikasi
 > (`status: belum_diverifikasi`). Teks di bawah adalah kutipan apa adanya dari berkas CDN;
 > skrip ini tidak mengarang teks. Periksa kembali sebelum dipakai untuk ibadah.
 
-## Terisi: **1**
+## Terisi: **0**
 
-- Pernikahan & Rumah Tangga → Doa Mohon Keluarga Berkah ← “Mohon Rumah Tangga Berkah” · 1 bacaan · padanan ditetapkan manual
+Tautan sumber diarahkan ke halaman doa yang tepat: **86** item diperbarui.
 
-## Sudah berisi teks sebelumnya: Waktu Tertentu, Kualitas Diri, Hamil & Persalinan, Para Nabi di Al-Qur’an, Baca Al-Qur’an, Haji & Umrah, Kematian
+
+## Sudah berisi teks sebelumnya: Waktu Tertentu, Kualitas Diri, Pernikahan & Rumah Tangga, Hamil & Persalinan, Para Nabi di Al-Qur’an, Baca Al-Qur’an, Haji & Umrah, Kematian
 
 ## Belum ada padanan bagian: **0**
 
