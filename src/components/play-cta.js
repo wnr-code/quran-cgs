@@ -20,7 +20,9 @@ export const PLAY_CTA_VISIBLE_MS = 15_000
 export const PLAY_CTA_FIRST_MS = 5_000
 /** Jeda setelah pengguna menutupnya sendiri (sengaja pendek agar iklan tetap terlihat). */
 export const PLAY_CTA_SNOOZE_MS = 2 * 60_000
-const SNOOZE_KEY = 'quranku:play-cta-snooze'
+// Kunci versi-baru: jeda panjang dari skrip lama (10/60 menit) tidak boleh ikut memblokir.
+const SNOOZE_KEY = 'quranku:play-cta-snooze:v2'
+const SNOOZE_MAX_MS = PLAY_CTA_SNOOZE_MS * 6
 
 /**
  * Hanya peramban biasa yang ditawari. `twa` = dibuka dari Play Store (referrer `android-app://`),
@@ -30,9 +32,18 @@ export function playCtaEligible({ native = false, twa = false, standalone = fals
   return !native && !twa && !standalone
 }
 
-/** Aplikasi ini dibuka sebagai TWA (hasil pasang dari Play Store)? */
-export function isPlayWrapper(referrer = typeof document !== 'undefined' ? document.referrer : '') {
-  return /^android-app:\/\//i.test(String(referrer || ''))
+/**
+ * Aplikasi ini dibuka sebagai TWA (hasil pasang dari Play Store)? Hanya TWA **milik aplikasi ini**
+ * yang dihitung: peramban dalam aplikasi lain (WhatsApp, Facebook, Instagram, Google) juga memakai
+ * referrer `android-app://…`, dan dulu referrer semacam itu membuat ajakan ikut hilang di peramban
+ * biasa — penyebab "di web tidak muncul".
+ */
+export function isPlayWrapper(
+  referrer = typeof document !== 'undefined' ? document.referrer : '',
+  packageId = APP.packageId
+) {
+  const paket = /^android-app:\/\/([^/?#]+)/i.exec(String(referrer || '').trim())
+  return Boolean(paket) && paket[1].toLowerCase() === String(packageId).toLowerCase()
 }
 
 /**
@@ -85,7 +96,9 @@ export function playCtaStatus() {
 
 function snoozedUntil() {
   try {
-    return Number(sessionStorage.getItem(SNOOZE_KEY) || 0)
+    const sampai = Number(sessionStorage.getItem(SNOOZE_KEY) || 0)
+    // Sisa jeda tidak pernah lebih lama dari batas, walau isi penyimpanan diubah dari luar.
+    return Math.min(sampai, Date.now() + SNOOZE_MAX_MS)
   } catch {
     return 0
   }
@@ -131,6 +144,8 @@ export function initPlayCta(options = {}) {
 
   let card = null
   let hideTimer = 0
+  let nudgeTimer = 0
+  let lastShownAt = 0
 
   const busy = () => document.body.classList.contains('sheet-open') || document.visibilityState === 'hidden'
 
@@ -163,6 +178,7 @@ export function initPlayCta(options = {}) {
 
   const show = () => {
     if (snoozedUntil() > Date.now() || busy()) return false
+    lastShownAt = Date.now()
     const el = mount()
     // Dua bingkai agar transisi `translateY` benar-benar berjalan dari posisi tersembunyi.
     requestAnimationFrame(() => el.classList.add('show'))
@@ -173,14 +189,39 @@ export function initPlayCta(options = {}) {
 
   const stop = () => {
     clearTimeout(firstTimer)
+    clearTimeout(nudgeTimer)
     clearInterval(timer)
+    document.removeEventListener('visibilitychange', onVisible)
+    window.removeEventListener('pageshow', nudge)
+    document.removeEventListener('pointerdown', nudge)
+    document.removeEventListener('keydown', nudge)
     hide()
     if (card) card.remove()
     card = null
   }
 
+  /**
+   * Jangan menunggu satu putaran penuh bila momen 5/30 detik jatuh saat tab tidak aktif, saat popup
+   * terbuka, atau saat peramban menunda timer latar belakang: coba lagi begitu tab terlihat atau
+   * pengguna menyentuh layar (dibatasi 10 detik sejak tampil terakhir agar tidak terasa mengganggu).
+   */
+  function nudge() {
+    if (document.visibilityState === 'hidden') return
+    if (Date.now() - lastShownAt < 10_000) return
+    clearTimeout(nudgeTimer)
+    nudgeTimer = setTimeout(show, 350)
+  }
+
+  function onVisible() {
+    if (document.visibilityState === 'visible') nudge()
+  }
+
   const firstTimer = setTimeout(show, PLAY_CTA_FIRST_MS)
   const timer = setInterval(show, every)
+  document.addEventListener('visibilitychange', onVisible)
+  window.addEventListener('pageshow', nudge)
+  document.addEventListener('pointerdown', nudge, { passive: true })
+  document.addEventListener('keydown', nudge)
   return {
     show,
     hide,
@@ -200,8 +241,16 @@ export function startPlayCta() {
   let ctl = null
   try {
     ctl = initPlayCta()
-  } catch {
+  } catch (err) {
     ctl = null
+    if (typeof console !== 'undefined') console.warn('[play-cta] gagal dipasang:', err)
+  }
+  // Satu baris di konsol supaya bisa dipastikan bundel baru benar-benar termuat dan alasan
+  // kartu (tidak) muncul langsung terbaca: "playCta.status()".
+  if (typeof console !== 'undefined' && console.info) {
+    const st = playCtaStatus()
+    if (ctl) console.info('[play-cta] aktif — tiap', PLAY_CTA_EVERY_MS / 1000, 'dtk; periksa: playCta.status()')
+    else console.info('[play-cta] tidak ditampilkan —', st.reason)
   }
   if (typeof window !== 'undefined') {
     window.playCta = {
