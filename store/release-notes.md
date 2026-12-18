@@ -4,7 +4,7 @@ Teks untuk **Play Console → Test and release → Rilis → "Apa yang baru"** (
 Batas resmi: **500 karakter per bahasa**. Satu catatan per rilis; rilis berikutnya menimpa yang lama,
 jadi catatan ini hanya perlu memuat perubahan sejak versi yang sedang dipakai pengguna.
 
-## 1.4.87 — 18 Desember 2026 (untuk rilis yang akan datang)
+## 1.4.88 — 18 Desember 2026 (untuk rilis yang akan datang)
 
 ```
 Infaq: pilih metode dalam popup, ganti kapan saja, batalkan, dan lunas langsung tercatat.
