@@ -20,9 +20,16 @@ Terakhir diperbarui: 16 Desember 2026 (versi 1.4.65 + infaq CGS Pay: semua instr
 - **Sebab:** verifikasi lama **mewajibkan** header berbentuk `sha256=<hex>` dan tanda tangan atas `ts.body`. Relay
   CGS mengirim varian lain (hex tanpa prefix, base64, atau hanya body), sehingga callback sah ditolak.
 - **Perbaikan:** `verifyCallbackSignature` menerima empat nama header, hex/base64, prefix `sha256=`/`v1=` atau tanpa
-  prefix, pesan `ts.body`/`body`/`tsbody`/`body.ts`, stempel detik atau milidetik, serta secret dengan/tanpa
-  spasi-kutip-`cgs_whsec_`. Diagnosa `/api/cgs/diag` kini menyebut `sig_header`, `sig_len`, `sig_form`, `scheme`,
-  dan bentuk `webhook_secret` (tanpa nilainya).
+  prefix, stempel detik/milidetik, serta secret dengan/tanpa spasi-kutip. Diagnosa `/api/cgs/diag` menyebut
+  `sig_header`, `sig_len`, `sig_form`, `scheme`, dan bentuk `webhook_secret` + `fingerprint` (tanpa nilainya).
+- **Dikonfirmasi pengembang CGS Pay (2026-12):** kunci = `whSecret` utuh sebagai UTF-8; pesan `timestamp.body`;
+  digest 64 hex dengan prefix `sha256=`; timestamp 10 digit detik. Event id `cgs_test_evt_<uuid>` / `cgs_pevt_<uuid>`,
+  `X-CGS-Delivery-Id` tetap per delivery. Retry maks 10 percobaan (jeda 1–256 menit) lalu `DEAD`; **timestamp dan
+  tanda tangan dibuat ulang tiap percobaan**; replay lewat dasbor atau `POST /api/v1/webhooks/replay` (admin).
+- **Penyesuaian lanjutan:** pesan atas **body saja** kini DITOLAK (timestamp wajib terautentikasi), jendela umur
+  pesan 12 jam (cukup untuk seluruh siklus retry, tetap membatasi replay), dan `scheme: "strict"` menandai callback
+  yang persis mengikuti spesifikasi. Sisa dugaan utama untuk `401` adalah **nilai `whSecret` tidak sama** dengan
+  yang tersimpan di Worker — dicek lewat `fingerprint` di `/api/cgs/diag`.
 - **Tes:** 185 lulus, termasuk empat varian tanda tangan, stempel milidetik, secret berspasi/kutip, dan diagnosa
   `invalid_signature` yang tidak membocorkan rahasia.
 

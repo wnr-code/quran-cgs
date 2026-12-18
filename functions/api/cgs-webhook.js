@@ -13,9 +13,15 @@ import { CURRENCY, SIGNATURE_HEADERS, TIMESTAMP_HEADERS, decodeJson, headerValue
 
 /** Toleransi jam yang terlalu maju (detik). */
 const MAX_FUTURE_SECONDS = 300
-/** Umur maksimum pesan yang masih diterima — jauh lebih longgar agar replay Relay tetap diproses. */
-const MAX_AGE_SECONDS = 30 * 24 * 60 * 60
-/** Di atas ini pesan dianggap kiriman ulang; dicatat di diagnosa, bukan ditolak. */
+/**
+ * Umur maksimum pesan. Pengembang CGS Pay memastikan tanda tangan & timestamp DIBUAT ULANG pada
+ * setiap percobaan (maks 10 percobaan, jeda 1–256 menit), jadi pesan tua memang tidak seharusnya
+ * datang. Batas 12 jam tetap longgar untuk seluruh siklus retry bila ada jalur yang memakai ulang
+ * header asli, dan tetap membatasi replay lama. Tanda tangan mencakup timestamp, sehingga pesan
+ * hanya sah untuk stempel waktunya sendiri.
+ */
+const MAX_AGE_SECONDS = 12 * 60 * 60
+/** Di atas ini pesan dianggap kiriman ulang; hanya dicatat di diagnosa. */
 const FRESH_SECONDS = 300
 
 const replay = (body, status = 400) => new Response(JSON.stringify({ ok: false, error: body }), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })

@@ -5,7 +5,7 @@
 // API key, whSecret, nama, pesan donatur, atau isi callback. Butuh token: CGS_DIAG_TOKEN
 // (disarankan) atau TRAKTEER_WEBHOOK_TOKEN yang sudah ada; tanpa token, jawabannya 404.
 import { ensureSchema, json, metaGet } from '../lib/db.js'
-import { CGS_BASE, CHECKOUT_HOSTS, cgsConfigured, DEPLOY_MARKER } from '../lib/cgs.js'
+import { CGS_BASE, CHECKOUT_HOSTS, cgsConfigured, DEPLOY_MARKER, hmacHex } from '../lib/cgs.js'
 
 const notFound = () => new Response(JSON.stringify({ ok: false, error: 'not_found' }), { status: 404, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
 
@@ -50,17 +50,7 @@ export async function onRequestGet({ request, env }) {
     },
     // Petunjuk bentuk CGS_WH_SECRET (tanpa nilainya) — untuk membedakan salah tempel API key
     // dengan secret webhook, atau ada spasi/kutip yang ikut tersimpan.
-    webhook_secret: (() => {
-      const raw = String(env.CGS_WH_SECRET || '')
-      const value = raw.trim().replace(/^["']|["']$/g, '').trim()
-      return {
-        present: Boolean(value),
-        whsec_prefix: /^cgs_whsec_/i.test(value),
-        api_key_prefix: /^cgs_live_/i.test(value),
-        untrimmed: raw !== value,
-        long_enough: value.length >= 32
-      }
-    })(),
+    webhook_secret: null,
     last_error: null,
     last_webhook: null,
     last_reconcile: null,
@@ -68,6 +58,32 @@ export async function onRequestGet({ request, env }) {
     methods: null,
     recent: []
   }
+
+  // Bentuk CGS_WH_SECRET (tanpa nilainya) + sidik jari untuk dicocokkan dengan sisi CGS:
+  // sidik jari = 8 karakter pertama HMAC-SHA256(whSecret, "quranku-cgs-webhook"). Bisa dikirim ke
+  // operator CGS agar mereka menghitung hal yang sama dari secret tersimpan — cocok/tidak cocok
+  // terbukti tanpa pernah mengirim rahasianya. 32 bit tidak cukup untuk menebak secret.
+  out.webhook_secret = await (async () => {
+    const raw = String(env.CGS_WH_SECRET || '')
+    const value = raw.trim().replace(/^["']|["']$/g, '').trim()
+    const info = {
+      present: Boolean(value),
+      whsec_prefix: /^cgs_whsec_/i.test(value),
+      api_key_prefix: /^cgs_live_/i.test(value),
+      untrimmed: raw !== value,
+      long_enough: value.length >= 32,
+      fingerprint: null,
+      fingerprint_algo: 'HMAC-SHA256(whSecret, "quranku-cgs-webhook")[0..8]'
+    }
+    if (value) {
+      try {
+        info.fingerprint = (await hmacHex(value, 'quranku-cgs-webhook')).slice(0, 8)
+      } catch {
+        info.fingerprint = null
+      }
+    }
+    return info
+  })()
 
   try {
     const row = await metaGet(env.DB, 'cgs:last_error')

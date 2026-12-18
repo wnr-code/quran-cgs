@@ -105,15 +105,20 @@ ditampilkan sebelum halaman pembayaran dibuka.
   `X-CGS-Signature: sha256=<64 hex>`.
 - Tanda tangan = `HMAC-SHA256(CGS_WH_SECRET, timestamp + "." + body mentah)`, dihitung dari **byte** body sebelum
   `JSON.parse`, dibandingkan waktu-konstan (`functions/lib/cgs.js`).
-- **Verifikasi toleran antar varian penyedia.** Yang diterima: header `X-CGS-Signature` (juga `X-Signature`,
-  `X-Webhook-Signature`, `X-Hub-Signature-256`), digest **hex** atau **base64**, dengan atau tanpa prefix
-  `sha256=`/`v1=`, atas pesan `ts.body` (dokumentasi) maupun **body saja**, serta stempel waktu **detik atau
-  milidetik**. `CGS_WH_SECRET` juga dicocokkan dengan/tanpa spasi, kutip, atau prefix `cgs_whsec_`. Semua varian
-  tetap menuntut secret, jadi kelonggaran ini tidak membuka pemalsuan — sebelumnya prefix `sha256=` **wajib**, dan
-  itu yang membuat tombol **Tes webhook** di dasbor menjawab `401 invalid_signature`.
-- Bila tetap `401`, `/api/cgs/diag` menampilkan `sig_header`, `sig_len`, `sig_form`, `scheme`, dan `webhook_secret`
-  (`whsec_prefix`, `api_key_prefix`, `untrimmed`, `long_enough`) — cukup untuk membedakan format salah dari secret
-  yang salah tanpa membocorkan nilainya.
+- **Spesifikasi resmi (dikonfirmasi pengembang CGS Pay, 2026-12).** Kunci = **seluruh nilai `whSecret` sebagai teks
+  UTF-8** (termasuk prefix `cgs_whsec_`, jangan di-decode). Pesan = `timestamp + "." + body` dengan body persis
+  seperti byte yang dikirim. Digest = **HMAC-SHA256, 64 hex lowercase**, header `X-CGS-Signature: sha256=<hex>`.
+  Timestamp = Unix detik (10 digit) yang dibuat saat pengiriman. Header lain: `X-CGS-Event-Id`
+  (`cgs_test_evt_<uuid>` / `cgs_pevt_<uuid>`) dan `X-CGS-Delivery-Id`.
+- **Toleransi yang masih diterima** (semuanya tetap menuntut `whSecret`): digest hex tanpa prefix `sha256=`, base64,
+  prefix `v1=`, stempel waktu 13 digit (milidetik), serta `CGS_WH_SECRET` dengan spasi/kutip di tepi. Tanda tangan
+  atas **body saja ditolak** — timestamp wajib ikut ditandatangani agar tidak bisa dipasangkan dengan waktu baru.
+- **Jendela umur pesan 12 jam.** CGS membuat ulang timestamp pada setiap percobaan, tetapi antrean bisa tertunda;
+  12 jam menutup seluruh siklus retry (maks 10 percobaan, jeda 1–256 menit) tanpa membuka ruang replay lama.
+- Bila tetap `401`, `/api/cgs/diag` menampilkan `sig_header`, `sig_len`, `sig_form`, `scheme` (`strict` = jalur sesuai
+  spesifikasi CGS), dan `webhook_secret` (`whsec_prefix`, `api_key_prefix`, `untrimmed`, `long_enough`, `fingerprint`).
+  `fingerprint` = 8 karakter pertama `HMAC-SHA256(whSecret, "quranku-cgs-webhook")`; kirim nilai itu ke operator CGS
+  untuk dihitung ulang dari secret tersimpan mereka. Cocok/tidaknya terbukti tanpa pernah mengirim rahasia.
 - Event harus `payment.paid` dengan `data.status === "PAID"`; `payment_id`, `order_id`, `external_reference`,
   `amount`, dan `currency` harus cocok dengan baris D1.
 - **ID pembayaran dibaca dari `data.payment_id`** (bentuk di dokumentasi CGS), dengan `paymentId`/`id` hanya sebagai
@@ -159,8 +164,11 @@ Pemulihan langkah demi langkah:
    `build` yang sama seperti `/api/cgs/methods`.
 2. `GET /api/cgs/reconcile?token=…` — bila `paid ≥ 1`, status di aplikasi langsung berubah menjadi lunas tanpa
    menyentuh Relay. `results` menyebut `reason` tiap upaya (mis. `payment_mismatch`, `unreachable`).
-3. Bila ingin Relay bersih juga: di dasbor CGS → **Relay**, tekan **Replay**. Balasan harus `200`
-   (duplikat juga `200` dengan `duplicate: true`) dan status delivery menjadi `DELIVERED`.
+3. Bila ingin Relay bersih juga: di dasbor CGS → **Relay**, tekan **Replay** — atau minta admin CGS memanggil
+   `POST /api/v1/webhooks/replay` dengan `delivery_id`. Balasan harus `200` (duplikat juga `200` dengan
+   `duplicate: true`) dan status delivery menjadi `DELIVERED`. Status percobaan per delivery bisa dibaca lewat
+   `GET /api/v1/admin/webhook-deliveries` (butuh autentikasi admin CGS); body respons QuranKu tidak disimpan relay.
+   Kebijakan retry CGS: maksimal **10 percobaan** (jeda ±1, 2, 4, 8, 16, 32, 64, 128, 256 menit) lalu status `DEAD`.
 4. `GET /api/cgs/diag?token=…` → `last_webhook` menunjukkan `status`/`reason`/`age` panggilan terakhir, dan
    `last_reconcile` menampilkan pelunasan lewat jalur mana (`source: "provider-api"`).
 5. Selisih nominal (mis. diminta Rp1.500, dibayar Rp2.000) adalah pembulatan QRIS yang disetujui pengguna; selisih

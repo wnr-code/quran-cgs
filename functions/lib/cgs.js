@@ -288,11 +288,14 @@ export function signatureDigests(raw) {
   return Array.from(out).filter(Boolean)
 }
 
-/** Pesan yang mungkin ditandatangani: `ts.body` (dokumentasi), body saja, ts mentah, dsb. */
+/**
+ * Pesan yang ditandatangani — dikonfirmasi pengembang CGS Pay (2026-12): `timestamp + "." + body`,
+ * body JSON persis seperti byte yang dikirim. Timestamp WAJIB ikut ditandatangani; jangan pernah
+ * menerima tanda tangan atas body saja, karena itu membuat stempel waktu tidak terautentikasi
+ * (replay bisa memakai waktu baru).
+ */
 export function signatureMessages(timestamp, body) {
-  const messages = [`${timestamp}.${body}`, body, `${timestamp}${body}`, `${body}${timestamp}`]
-  if (timestamp) messages.push(`${timestamp}:${body}`, `${body}.${timestamp}`)
-  return Array.from(new Set(messages))
+  return [`${timestamp}.${body}`]
 }
 
 /** Secret yang mungkin tersimpan: apa adanya, tanpa spasi/kutip di tepi, dan tanpa prefix. */
@@ -327,15 +330,17 @@ export async function verifyCallbackSignature({ headers, timestamp, body, secret
 
   const messages = signatureMessages(timestamp, body)
   const secrets = secretVariants(secret)
+  const canonical = digests.some((d) => HEX64.test(d)) && /^sha256=/i.test(String(raw || '').trim())
   for (const candidateSecret of secrets) {
     for (const message of messages) {
       const hex = await hmacHex(candidateSecret, message)
       const base64 = base64FromHex(hex)
       for (const digest of digests) {
         if (equalHex(digest, hex) || digest === base64) {
-          const variant = message === body ? 'body' : message.startsWith(`${timestamp}.`) ? 'ts.body' : 'other'
           info.ok = true
-          info.scheme = `${variant}|${digest === base64 ? 'base64' : 'hex'}`
+          const exactSecret = candidateSecret === (typeof secret === 'string' ? secret : '')
+          // `strict` = persis seperti spesifikasi CGS: sha256= + 64 hex, secret apa adanya.
+          info.scheme = canonical && exactSecret && equalHex(digest, hex) ? 'strict' : `compat|${digest === base64 ? 'base64' : 'hex'}`
           return info
         }
       }
