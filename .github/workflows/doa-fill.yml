@@ -30,7 +30,7 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || (contains(github.event.head_commit.message, '[doa-fill]') && !contains(github.event.head_commit.message, '[doa-fill-skip]')) }}
     runs-on: ubuntu-24.04
     env:
-      MODE: ${{ github.event.inputs.mode || 'laporan' }}
+      MODE: ${{ github.event.inputs.mode || (contains(github.event.head_commit.message, '[doa-fill-tulis]') && 'tulis' || 'laporan') }}
     steps:
       - uses: actions/checkout@v5
         with:
