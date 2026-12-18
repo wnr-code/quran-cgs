@@ -149,6 +149,7 @@ async function main() {
   const files = new Map((index.items || []).map((row) => [row.slug, row]))
 
   const filled = []
+  const diag = []
   const missing = []
   const failed = []
   let changed = 0
@@ -187,9 +188,20 @@ async function main() {
           break
         }
       }
+      // Judul kadang menempel dengan nomor atau tautan “#”; cari yang memuat judulnya.
+      if (idx < 0) {
+        for (let i = cursor; i < lines.length; i++) {
+          const n = norm(lines[i])
+          if (n.length <= key.length + 24 && n.includes(key)) {
+            idx = i
+            break
+          }
+        }
+      }
       if (idx >= 0) cursor = idx + 1
       order.push({ section, start: idx })
     }
+    diag.push({ cat: cat.name, lines: lines.length, found: order.filter((row) => row.start >= 0).length, sections: sections.length, sample: lines.filter((line) => isArabic(line)).length })
     for (let k = 0; k < order.length; k++) {
       const next = order.slice(k + 1).find((row) => row.start >= 0)
       const entry = order[k]
@@ -244,6 +256,9 @@ async function main() {
     `Kategori gagal diambil: **${failed.length}**`,
     ''
   ]
+  lines.push('## Diagnosa halaman', '')
+  for (const row of diag) lines.push(`- ${row.cat}: ${row.lines} baris · ${row.sample} baris Arab · bagian ditemukan ${row.found}/${row.sections}`)
+  lines.push('')
   for (const row of filled.slice(0, 120)) lines.push(`- ${row.cat} → ${row.title} · bacaan ${row.part}: ${row.latin.slice(0, 90)}${row.latin.length > 90 ? '…' : ''}`)
   if (missing.length) {
     lines.push('', '## Perlu ditinjau', '')
