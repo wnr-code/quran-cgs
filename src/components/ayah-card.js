@@ -80,7 +80,7 @@ export function pagesHtml(surah, marks, { basmalah = '', tajweed = false, tajwee
       const last = g.ayat[g.ayat.length - 1].nomorAyat
       const head =
         i === 0
-          ? `<div class="mpage-title"><span lang="ar">${esc(surah.nama)}</span><small dir="ltr">${esc(surah.namaLatin)} · ${esc(surah.arti)}</small></div>${basmalah ? `<p class="basmalah basmalah-cartouche">${basmalah}</p>` : ''}`
+          ? `<div class="mpage-title"><span lang="ar">${esc(surah.nama)}</span><small dir="ltr">${esc(surah.namaLatin)} · ${esc(surah.arti)}</small></div>${basmalah ? `<p class="basmalah basmalah-cartouche" dir="rtl">${basmalah}</p>` : ''}`
           : ''
       const body = g.ayat
         .map((a) => {

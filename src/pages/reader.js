@@ -20,7 +20,8 @@ import { juzOf, pageOf } from '../utils/quran-meta.js'
 import { tempatTurunLabel } from '../utils/format.js'
 import { isSurahNo } from '../utils/validation.js'
 import { navigate, rerender } from '../router.js'
-import { BASMALAH, APP } from '../config.js'
+import { APP } from '../config.js'
+import { basmalahCartouche, basmalahLine } from '../components/basmalah.js'
 
 export default async function reader(root, { params, query, initial }) {
   const n = parseInt(params.n, 10)
@@ -106,7 +107,7 @@ export default async function reader(root, { params, query, initial }) {
         </div>
         ${surah.source !== 'equran' ? `<p class="source-note">${icon('info')} Sumber cadangan dipakai — edisi teks & terjemahan dapat berbeda dari terjemahan Kementerian Agama RI.</p>` : ''}
       </section>
-      ${showBasmalah ? `<p class="basmalah basmalah-cartouche" lang="ar" dir="rtl">${BASMALAH}</p>` : ''}
+      ${showBasmalah ? basmalahCartouche() : ''}
       <div class="mushaf" id="reader-mode-panel" data-content role="tabpanel" tabindex="0"></div>
       <nav class="surah-nav">
         ${n > 1 ? `<a class="btn" href="/surah/${n - 1}">${icon('back')}Surah sebelumnya</a>` : '<span></span>'}
@@ -244,7 +245,7 @@ export default async function reader(root, { params, query, initial }) {
       content.setAttribute('dir', 'rtl')
       content.setAttribute('lang', 'ar')
     }
-    content.innerHTML = mode === 'focus' ? focusHtml(surah, marks, { tajweed, tajweedIndex }) : pageMode ? pagesHtml(surah, marks, { basmalah: showBasmalah ? BASMALAH : '', tajweed, tajweedIndex }) : flowHtml(surah, marks, { tajweed, tajweedIndex })
+    content.innerHTML = mode === 'focus' ? focusHtml(surah, marks, { tajweed, tajweedIndex }) : pageMode ? pagesHtml(surah, marks, { basmalah: showBasmalah ? basmalahLine() : '', tajweed, tajweedIndex }) : flowHtml(surah, marks, { tajweed, tajweedIndex })
     ayahEls = $$('.ayah', content)
     pageEls = pageMode ? $$('.mpage', content) : []
     $$('.rd-tabs [data-mode]', readerEl).forEach((b) => {

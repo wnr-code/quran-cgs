@@ -33,6 +33,23 @@ Terakhir diperbarui: 16 Desember 2026 (versi 1.4.65 + infaq CGS Pay: semua instr
 - **Tes:** 185 lulus, termasuk empat varian tanda tangan, stempel milidetik, secret berspasi/kutip, dan diagnosa
   `invalid_signature` yang tidak membocorkan rahasia.
 
+### Basmalah pembuka surah: kaligrafi satu baris
+
+Sebelumnya basmalah memakai `text-wrap: balance` sehingga bisa pecah menjadi dua baris di layar
+sempit. Sekarang (`src/components/basmalah.js` + `.basmalah-line` di `src/styles/reader.css`):
+
+- **Satu baris dijamin**: `white-space: nowrap` dan ukuran huruf dihitung dari lebar bingkai lewat
+  container query — `font-size: min(2.05rem, 8.2cqw)` dengan `container-type: inline-size` pada
+  `.basmalah-cartouche`. Rasio ini dipilih dari metrik font Amiri Quran (asenden 1,81 em, lebar
+  bentuk sambung ±9 em) sehingga baris tidak pecah dan tidak meluber hingga layar 320 px.
+- **Kaligrafi berwarna**: font Amiri Quran (sudah dibundel) + gradasi emas `background-clip: text`
+  dengan tiga token `--bsm-gold-edge/--bsm-gold-mid/--bsm-gold-core` yang mengikuti palet bacaan
+  (tema, ivory, classic, dark, night). Bila peramban tidak mendukung teks bergradasi, warnanya jatuh
+  ke `--bsm-gold-core` — tetap terbaca.
+- **Hanya basmalah awal surah**: `showBasmalah = n !== 1 && n !== 9` (QS 1:1 adalah ayat pertama,
+  QS 9 tanpa basmalah). Basmalah di dalam ayat tidak pernah memakai gaya ini.
+- Dipakai di mode gulir (kartu di atas awal surah) dan mode halaman mushaf (`pagesHtml`).
+
 ### CTA "Unduh di Play Store" (khusus web)
 
 `src/components/play-cta.js` + `.play-cta` di `src/styles/main.css`:
