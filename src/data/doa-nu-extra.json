@@ -2,7 +2,7 @@
   "source": {
     "name": "Quran NU Online",
     "url": "https://quran.nu.or.id/doa",
-    "note": "Delapan kategori tambahan dihimpun dari daftar kategori Quran NU Online. Teks Arab dan terjemahnya diambil dari koleksi NU pada server Quran Edge (cdn.v1.quran.cgs.my.id/NU/online/doa) yang disusun AI dan belum diverifikasi manusia; Latin belum tersedia di sumber. Tautan tiap item menuju halaman doa yang bersangkutan di quran.nu.or.id."
+    "note": "Delapan kategori tambahan dihimpun dari daftar kategori Quran NU Online. Teks Arab dan terjemahnya diambil dari koleksi NU pada server Quran Edge (cdn.v1.quran.cgs.my.id/NU/online/doa) yang disusun AI dan belum diverifikasi manusia; transliterasi Latin diambil dari halaman resmi quran.nu.or.id. Tautan sumber tiap doa dijelaskan pada halaman Sumber Data di aplikasi."
   },
   "categories": [
     {
@@ -1837,7 +1837,7 @@
       "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian"
     }
   ],
-  "note": "Delapan kategori tambahan ini memuat judul dari daftar kategori Quran NU Online. Teks Arab dan terjemah disalin apa adanya dari koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia); tidak ada teks yang dikarang aplikasi. Latin belum tersedia di sumber sehingga tidak ditampilkan. Satu judul, “Doa Mohon Keluarga Berkah”, memakai teks bagian “Mohon Rumah Tangga Berkah” karena keduanya doa yang sama. Periksa kembali sebelum dipakai untuk ibadah dan laporkan kekeliruan lewat halaman Tentang.",
+  "note": "Delapan kategori tambahan ini memuat judul dari daftar kategori Quran NU Online. Teks Arab dan terjemah disalin apa adanya dari koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia); transliterasi Latin disalin dari halaman resmi quran.nu.or.id. Tidak ada teks yang dikarang aplikasi. Satu judul, “Doa Mohon Keluarga Berkah”, memakai teks bagian “Mohon Rumah Tangga Berkah” karena keduanya doa yang sama. Periksa kembali sebelum dipakai untuk ibadah dan laporkan kekeliruan lewat halaman Tentang.",
   "keterangan_verifikasi": {
     "status": "belum_diverifikasi",
     "sumber_penyusunan": "AI",
