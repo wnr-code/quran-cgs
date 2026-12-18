@@ -135,10 +135,13 @@ async function handle({ request, env }, hit = {}) {
   // Stempel waktu: detik (10 digit) atau milidetik (13 digit). Nilai mentah tetap dipakai untuk
   // verifikasi karena penyedia menandatangani persis apa yang dikirimnya.
   const tsNumber = /^\d{13}$/.test(timestampHeader) ? Math.floor(Number(timestampHeader) / 1000) : Number(timestampHeader)
-  if (!/^\d{10}|^\d{13}$/.test(timestampHeader) || !Number.isFinite(tsNumber) || tsNumber <= 0) return replay('invalid_timestamp', 401)
+  // Kode status dibedakan per sebab supaya dasbor CGS ("HTTP terakhir") sudah menjelaskan
+  // masalahnya tanpa perlu membuka /api/cgs/diag: 401 = HMAC tidak cocok (secret beda),
+  // 408 = stempel waktu kedaluwarsa, 425 = jam terlalu maju, 400 = format stempel salah.
+  if (!/^\d{10}|^\d{13}$/.test(timestampHeader) || !Number.isFinite(tsNumber) || tsNumber <= 0) return replay('invalid_timestamp', 400)
   const age = Math.floor(Date.now() / 1000) - tsNumber
-  if (age < -MAX_FUTURE_SECONDS) return replay('future_timestamp', 401)
-  if (age > MAX_AGE_SECONDS) return replay('stale_timestamp', 401)
+  if (age < -MAX_FUTURE_SECONDS) return replay('future_timestamp', 425)
+  if (age > MAX_AGE_SECONDS) return replay('stale_timestamp', 408)
   if (age > FRESH_SECONDS) hit.age = age
 
   // Tanda tangan: terima varian yang lazim (prefix `sha256=`/`v1=`, hex atau base64, dan pesan

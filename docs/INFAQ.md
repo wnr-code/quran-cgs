@@ -118,6 +118,9 @@ ditampilkan sebelum halaman pembayaran dibuka.
   tetap diproses, sekaligus membatasi replay. Ini **tidak** menjelaskan `invalid_signature`: timestamp kedaluwarsa
   ditolak sebagai `stale_timestamp`, sedangkan `invalid_signature` berarti hasil HMAC tidak cocok — biasanya karena
   nilai `whSecret` di Worker berbeda dari yang tersimpan di CGS.
+- **Kode status menjawab sebabnya** (terlihat di kolom “HTTP terakhir” pada Relai): `401` = HMAC tidak cocok
+  (nilai `CGS_WH_SECRET` berbeda), `408` = stempel waktu kedaluwarsa, `425` = jam terlalu maju, `400` = format
+  stempel salah, `503` = `CGS_WH_SECRET` belum diisi. Semua non-2xx tetap memicu retry.
 - Bila tetap `401`, `/api/cgs/diag` menampilkan `sig_header`, `sig_len`, `sig_form`, `scheme` (`strict` = jalur sesuai
   spesifikasi CGS), dan `webhook_secret` (`whsec_prefix`, `api_key_prefix`, `untrimmed`, `long_enough`, `fingerprint`).
   `fingerprint` = 8 karakter pertama `HMAC-SHA256(whSecret, "quranku-cgs-webhook")`; kirim nilai itu ke operator CGS
