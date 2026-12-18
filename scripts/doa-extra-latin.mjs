@@ -23,7 +23,11 @@ const REPORT = 'docs/DOA-EXTRA-LATIN-REPORT.md'
 const write = process.argv.includes('--write')
 const report = write || process.argv.includes('--report')
 
-const ALIAS = { 'doa-mohon-keluarga-berkah': 'Mohon Rumah Tangga Berkah' }
+const ALIAS = {
+  'doa-mohon-keluarga-berkah': 'Mohon Rumah Tangga Berkah',
+  // Judul katalog menambahkan keterangan “dua permohonan”.
+  'doa-nabi-luth': 'Doa Nabi Luth'
+}
 
 const norm = (s) =>
   String(s || '')
@@ -56,14 +60,26 @@ function similarity(a, b) {
 }
 
 const LATIN_CHARS = /^[\p{Script=Latin}0-9\s'’‘.,()\-–—:;!??"/&%+*=×…]+$/u
-/** Baris Latin yang sah: bukan Arab, berhuruf Latin, minimal dua kata, dan bukan terjemahan. */
+/** Seberapa mirip dua teks Indonesia (kata fungsi ikut dihitung, bukan hanya kata panjang). */
+function idSimilarity(a, b) {
+  const bag = (s) => new Set(norm(s).split(' ').filter(Boolean))
+  const wa = bag(a)
+  const wb = bag(b)
+  if (!wa.size || !wb.size) return 0
+  let same = 0
+  for (const w of wa) if (wb.has(w)) same++
+  return same / Math.max(wa.size, wb.size)
+}
+/**
+ * Baris Latin yang sah: bukan Arab, berhuruf Latin, minimal dua kata, dan bukan terjemahan
+ * (dibandingkan dengan terjemahan yang sudah tersimpan). Transliterasi tetap boleh memuat kata
+ * seperti “Allah” atau “dan”, jadi penilaian dilakukan lewat kemiripan dengan terjemahan.
+ */
 function looksLatin(line, arti) {
   const s = String(line || '').trim()
   if (!s || isArabic(s) || !LATIN_CHARS.test(s)) return false
   if (s.split(/\s+/).length < 2) return false
-  if (arti && norm(s) === norm(arti)) return false
-  // Terjemahan Indonesia hampir selalu memuat kata fungsi khas; transliterasi tidak.
-  if (/\b(yang|dan|dengan|kepada|dari|untuk|adalah|kami|aku|engkau|allah|tuhan)\b/i.test(s) && /[.,]/.test(s) && s.length > 120) return false
+  if (arti && idSimilarity(s, arti) >= 0.5) return false
   return true
 }
 
