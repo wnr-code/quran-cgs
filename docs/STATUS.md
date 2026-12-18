@@ -69,13 +69,18 @@ tautan, tetapi **banner iklan Play Store** yang tombolnya langsung menuju pemasa
 - **Hanya peramban web**: tidak muncul di APK Capacitor (`isNativePlatform()`), di aplikasi hasil
   pasang Play/TWA (`document.referrer` `android-app://`), atau di PWA terpasang
   (`display-mode: standalone`).
-- **Irama**: kemunculan pertama `PLAY_CTA_FIRST_MS` (9 s) supaya langsung terlihat seperti iklan,
-  lalu **sekali tiap menit** (`PLAY_CTA_EVERY_MS`), bertahan `PLAY_CTA_VISIBLE_MS` (15 s), lalu turun.
+- **Irama**: kemunculan pertama `PLAY_CTA_FIRST_MS` (5 s), lalu **sekali tiap 30 detik**
+  (`PLAY_CTA_EVERY_MS`), bertahan `PLAY_CTA_VISIBLE_MS` (15 s), lalu turun — jadi separuh waktu
+  kartu terlihat.
+- **Diagnosa di konsol peramban**: `window.playCta.status()` menjelaskan kenapa kartu muncul atau
+  tidak (`eligible`, `reason` — "peramban web" / "APK Capacitor" / "TWA" / "PWA terpasang", sisa
+  jeda, irama), `window.playCta.show()` memaksa tampil sekarang, `window.playCta.retry()` memasang
+  ulang bila pemasangan awal gagal, `window.playCta.hide()` menutupnya.
 - Bukan embed/iframe Play. Tidak pernah muncul saat lembar/popup terbuka (`body.sheet-open`) atau
   saat tab tidak aktif (`visibilityState`), dan diletakkan di atas navigasi bawah plus mini player
   (`bottom: calc(var(--nav-h) + var(--player-h) + var(--safe-b) + 12px)`).
-- Tombol tutup memberi jeda `PLAY_CTA_SNOOZE_MS` (10 menit) per sesi; menekan **Pasang** menjeda
-  6× lebih lama karena pengguna sudah diarahkan ke Play.
+- Tombol tutup memberi jeda `PLAY_CTA_SNOOZE_MS` (**2 menit**) per sesi — sengaja pendek agar iklan
+  cepat kembali; menekan **Pasang** menjeda 6× lebih lama karena pengguna sudah diarahkan ke Play.
 - `prefers-reduced-motion`: transisi dan kilau dimatikan (kartu muncul langsung).
 
 ### Atribusi sumber: hanya Kemenag RI di halaman pengguna
