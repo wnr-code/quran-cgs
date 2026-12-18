@@ -2,7 +2,7 @@
   "source": {
     "name": "Quran NU Online",
     "url": "https://quran.nu.or.id/doa",
-    "note": "Delapan kategori tambahan ditampilkan sebagai katalog judul dan tautan kategori resmi. Teks Arab, Latin, dan terjemah belum disalin atau diverifikasi untuk penggunaan offline."
+    "note": "Delapan kategori tambahan dihimpun dari daftar kategori Quran NU Online. Teks Arab dan terjemahnya diambil dari koleksi NU pada server Quran Edge (cdn.v1.quran.cgs.my.id/NU/online/doa) yang disusun AI dan belum diverifikasi manusia; Latin belum tersedia di sumber. Satu judul belum punya padanan teks dan tetap ditampilkan sebagai katalog dengan tautan ke sumber resmi."
   },
   "categories": [
     {
@@ -264,8 +264,7 @@
           "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Malam Idul Fitri atau Idul Adha”. Latin tidak tersedia di sumber; bacalah dari tulisan Arab."
         }
       ],
-      "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu",
-      "sourceOnly": true
+      "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu"
     },
     {
       "slug": "doa-kualitas-diri",
@@ -405,8 +404,7 @@
           "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Husnul Khatimah”. Latin tidak tersedia di sumber; bacalah dari tulisan Arab."
         }
       ],
-      "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri",
-      "sourceOnly": true
+      "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri"
     },
     {
       "slug": "doa-pernikahan-rumah-tangga",
@@ -613,8 +611,7 @@
           "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Amalan Menempati Rumah Baru”. Latin tidak tersedia di sumber; bacalah dari tulisan Arab."
         }
       ],
-      "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga",
-      "sourceOnly": true
+      "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga"
     },
     {
       "slug": "doa-hamil-dan-persalinan",
@@ -765,8 +762,7 @@
           "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa agar Diberi Anak Laki-laki”. Latin tidak tersedia di sumber; bacalah dari tulisan Arab."
         }
       ],
-      "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan",
-      "sourceOnly": true
+      "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan"
     },
     {
       "slug": "doa-para-nabi-di-al-quran",
@@ -1148,8 +1144,7 @@
           "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Muhammad”. Latin tidak tersedia di sumber; bacalah dari tulisan Arab."
         }
       ],
-      "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran",
-      "sourceOnly": true
+      "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran"
     },
     {
       "slug": "doa-baca-al-quran",
@@ -1345,8 +1340,7 @@
           "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Usai Baca Surat al-Mulk”. Latin tidak tersedia di sumber; bacalah dari tulisan Arab."
         }
       ],
-      "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran",
-      "sourceOnly": true
+      "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran"
     },
     {
       "slug": "doa-haji-umrah",
@@ -1644,8 +1638,7 @@
           "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa ketika Pulang Haji/Umrah”. Latin tidak tersedia di sumber; bacalah dari tulisan Arab."
         }
       ],
-      "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah",
-      "sourceOnly": true
+      "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah"
     },
     {
       "slug": "doa-kematian",
@@ -1833,9 +1826,16 @@
           "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa untuk Orang Mati (Perempuan)”. Latin tidak tersedia di sumber; bacalah dari tulisan Arab."
         }
       ],
-      "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian",
-      "sourceOnly": true
+      "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian"
     }
   ],
-  "note": "Delapan kategori tambahan dihimpun sebagai katalog judul dan tautan ke halaman sumber resmi. Teks Arab, Latin, dan terjemah tidak disalin ke data aplikasi; item katalog ini tidak ditampilkan sebagai teks bacaan offline."
+  "note": "Delapan kategori tambahan ini memuat judul dari daftar kategori Quran NU Online. Teks Arab dan terjemah disalin apa adanya dari koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia); tidak ada teks yang dikarang aplikasi. Latin belum tersedia di sumber sehingga tidak ditampilkan. Periksa kembali sebelum dipakai untuk ibadah dan laporkan kekeliruan lewat halaman Tentang.",
+  "keterangan_verifikasi": {
+    "status": "belum_diverifikasi",
+    "sumber_penyusunan": "AI",
+    "keterangan": "Konten teks pada delapan kategori ini disusun oleh AI di server Quran Edge dan belum diverifikasi oleh manusia.",
+    "diambil": "2026-12-18",
+    "berkas": "https://cdn.v1.quran.cgs.my.id/NU/online/doa/index.json",
+    "skrip": "scripts/doa-extra-fill.mjs"
+  }
 }
