@@ -2,7 +2,7 @@
 
 Sumber Latin: https://quran.nu.or.id/doa/{kategori} (halaman resmi Quran NU Online) · 2026-12-18
 
-Bacaan terisi: **1**
+Bacaan terisi: **0**
 Bagian bermasalah: **8**
 Kategori gagal diambil: **0**
 
@@ -17,7 +17,6 @@ Kategori gagal diambil: **0**
 - Haji & Umrah: 139 baris · 24 baris Arab · bagian ditemukan 21/21
 - Kematian: 111 baris · 26 baris Arab · bagian ditemukan 6/6
 
-- Waktu Tertentu → Doa Bulan Rajab · bacaan 1: Allâhumma bârik lanâ fî rajaba wa sya‘bâna wa ballighnâ ramadlânâ
 
 ## Perlu ditinjau
 
