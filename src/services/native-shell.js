@@ -10,7 +10,7 @@ let initialized = false
 
 async function syncStatusBar() {
   const theme = document.documentElement.dataset.theme
-  const style = theme === 'dark' || theme === 'ramadan' ? Style.Dark : Style.Light
+  const style = theme === 'dark' || theme === 'ramadan' || theme === 'tactile-night' ? Style.Dark : Style.Light
   await StatusBar.setStyle({ style }).catch(() => {})
 }
 

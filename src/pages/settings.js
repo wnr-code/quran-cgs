@@ -40,8 +40,8 @@ export default function settings(root) {
     const native = isNativePlatform()
     body.innerHTML = `
       <section class="card"><p class="eyebrow">Tampilan</p>
-        <div class="field"><span>Tema</span>${seg('theme', [['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap'], ['ramadan', 'Ramadan'], ['custom', 'Kustom']], s.theme)}</div>
-        <p class="hint">Tema Ramadan memakai palet malam zamrud-emas dan lentera dekoratif.</p>
+        <div class="field"><span>Tema</span>${seg('theme', [['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap'], ['ramadan', 'Ramadan'], ['custom', 'Kustom'], ['tactile', 'Tactile Siang'], ['tactile-night', 'Tactile Malam']], s.theme)}</div>
+        <p class="hint">Tema Ramadan memakai palet malam zamrud-emas dan lentera dekoratif. Soft Tactile memakai palet hijau sage dengan tombol timbul yang empuk saat ditekan, tersedia versi siang dan malam.</p>
         ${s.theme === 'custom' ? customPanel(s.customTheme) : ''}
         <div class="field"><span>Format angka Al-Qur'an</span>${seg('numerals', [['arabic', `Arab-Indic (${toArabicIndic(123)})`], ['latin', 'Latin (123)']], s.numerals)}</div>
         <div class="field"><span>Font Arab</span>${seg('arabicFont', [['amiri', 'Amiri Quran'], ['scheherazade', 'Scheherazade New']], s.arabicFont)}</div>

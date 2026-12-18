@@ -1005,6 +1005,14 @@ input[type='checkbox'], input[type='radio'] {
   color: var(--primary);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
+/* Pemilih tema punya tujuh pilihan (termasuk Soft Tactile siang & malam); bungkus menjadi
+   beberapa baris agar tetap terbaca dan tersentuh nyaman di layar ponsel. */
+.seg[data-seg='theme'] {
+  flex-wrap: wrap;
+}
+.seg[data-seg='theme'] button {
+  flex: 1 1 30%;
+}
 .control-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
