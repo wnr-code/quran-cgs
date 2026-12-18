@@ -4,13 +4,14 @@
 // tanpa nama/pesan donatur. `PAID` di sini hanya berasal dari D1 yang ditulis callback
 // bertanda tangan (/api/cgs/webhook), bukan dari parameter browser.
 import { ensureSchema, json } from '../lib/db.js'
-import { CGS_BASE, cgsConfigured, isTerminalFailure, paymentInstructions } from '../lib/cgs.js'
+import { cgsConfigured } from '../lib/cgs.js'
+import { reconcileOne } from '../lib/cgs-reconcile.js'
 
 const loadAttempt = (db, id) =>
   db
     .prepare(
       `SELECT attempt_id, cgs_payment_id, cgs_order_id, status, requested_amount, amount, currency,
-              provider_checkout_ready, checkout_url, qr_string, expires_at, paid_at
+              provider_checkout_ready, checkout_url, qr_string, expires_at, paid_at, updated_at
          FROM cgs_payment_attempts WHERE attempt_id = ? LIMIT 1`
     )
     .bind(id)
@@ -25,50 +26,19 @@ export async function onRequestGet({ request, env }) {
   let row = await loadAttempt(env.DB, id)
   if (!row) return json({ ok: false, error: 'not_found' }, 404)
 
-  // Checkout belum siap: tanya CGS (server-to-server) lalu simpan hanya kesiapan/status akhir.
-  if (row.status === 'PENDING' && row.cgs_payment_id && !row.provider_checkout_ready && cgsConfigured(env)) {
-    try {
-      const response = await fetch(`${CGS_BASE}/api/v1/payments/${encodeURIComponent(row.cgs_payment_id)}`, {
-        headers: { authorization: `Bearer ${env.CGS_APP_API_KEY}` },
-        signal: AbortSignal.timeout(8000)
-      })
-      if (response.ok) {
-        const cgs = await response.json()
-        // Cocokkan identitas & nominal: jangan menulis status dari respons yang tidak cocok.
-        // `payment_id` bisa bernama `id` pada sebagian respons status; keduanya diterima.
-        // Medan opsional (order_id/amount/currency) hanya dibandingkan bila penyedia mengirimnya —
-        // kalau tidak, jangan menolak instruksi yang sah.
-        const samePayment = String(cgs.payment_id || cgs.id || '') === String(row.cgs_payment_id)
-        const sameOrder = !cgs.order_id || !row.cgs_order_id || cgs.order_id === row.cgs_order_id
-        const sameAmount = cgs.amount === undefined || cgs.amount === null || row.amount === null || Number(cgs.amount) === Number(row.amount)
-        const sameCurrency = !cgs.currency || String(cgs.currency).toUpperCase() === String(row.currency).toUpperCase()
-        if (!samePayment || !sameOrder || !sameAmount || !sameCurrency) {
-          return json({ ok: false, error: 'payment_mismatch' }, 502)
-        }
-        const now = Date.now()
-        if (isTerminalFailure(cgs.status)) {
-          const localStatus = cgs.status === 'EXPIRED' ? 'EXPIRED' : 'FAILED'
-          await env.DB.prepare(`UPDATE cgs_payment_attempts SET status = ?, updated_at = ? WHERE attempt_id = ? AND status = 'PENDING'`)
-            .bind(localStatus, now, id)
-            .run()
-        } else if (cgs.provider_checkout_ready === true || paymentInstructions(cgs).qr) {
-          // Instruksi bisa menyusul setelah 202: simpan QR inline agar halaman bisa menampilkannya
-          // tanpa berpindah ke halaman pembayaran CGS.
-          const qr = paymentInstructions(cgs).qr
-          await env.DB.prepare(
-            `UPDATE cgs_payment_attempts
-                SET provider_checkout_ready = 1,
-                    qr_string = CASE WHEN ? = '' THEN qr_string ELSE ? END,
-                    expires_at = COALESCE(?, expires_at), updated_at = ?
-              WHERE attempt_id = ? AND status = 'PENDING'`
-          )
-            .bind(qr, qr, typeof cgs.expires_at === 'string' ? cgs.expires_at : null, now, id)
-            .run()
-        }
-        row = await loadAttempt(env.DB, id)
-      }
-    } catch {
-      // Gangguan sementara: kembalikan status tersimpan agar frontend bisa polling lagi.
+  // Tanya CGS (server-to-server) selama belum lunas:
+  // 1. melengkapi QR/instruksi saat penyedia masih menyiapkan sesi, dan
+  // 2. menyelamatkan pembayaran yang callback-nya tertahan/ditahan Relay — bila penyedia
+  //    menyatakan PAID dengan identitas & nominal yang cocok, status lokal ikut dilunasi.
+  // Penundaan singkat (SYNC_INTERVAL_MS) mencegah polling halaman membanjiri API CGS.
+  // `?sync=1` dipakai tombol "Periksa status" (permintaan eksplisit pengguna); polling latar
+  // belakang tidak memanggil CGS terus-menerus — pemulihan otomatis ditangani cron tiap 5 menit.
+  const manualSync = new URL(request.url).searchParams.get('sync') === '1'
+  if (row.status !== 'PAID' && row.cgs_payment_id && cgsConfigured(env)) {
+    const needInstructions = !row.provider_checkout_ready
+    if (needInstructions || manualSync) {
+      await reconcileOne(env, row, { force: true }).catch(() => {})
+      row = await loadAttempt(env.DB, id)
     }
   }
 

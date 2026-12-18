@@ -239,7 +239,7 @@ export async function fetchMethods(env, { maxAge = METHODS_TTL, force = false } 
 }
 
 /** Penanda build rute CGS. Dipakai untuk memastikan domain dilayani kode yang benar. */
-export const DEPLOY_MARKER = 'cgs-routes-2026-11'
+export const DEPLOY_MARKER = 'cgs-routes-2026-12'
 
 /** Status CGS yang dianggap berakhir tanpa pembayaran. */
 export const isTerminalFailure = (status) => ['FAILED', 'EXPIRED', 'CANCELLED'].includes(status)

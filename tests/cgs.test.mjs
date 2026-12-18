@@ -64,7 +64,7 @@ const paidPayload = (over = {}) => ({
 })
 
 /** Buat upaya lewat endpoint create dengan CGS tiruan, lalu kembalikan attempt_id + ref. */
-async function makeAttempt(env, { amount = 10000, key = reqKey() } = {}) {
+async function makeAttempt(env, { amount = 10000, key = reqKey(), over = {} } = {}) {
   let out
   await withFetch(
     async () =>
@@ -72,7 +72,8 @@ async function makeAttempt(env, { amount = 10000, key = reqKey() } = {}) {
         checkout({
           requested_amount: amount,
           amount,
-          metadata: { external_reference: 'diabaikan' }
+          metadata: { external_reference: 'diabaikan' },
+          ...over
         })
       ),
     async () => {
@@ -261,12 +262,14 @@ test('webhook: tanda tangan, identitas, dan deduplikasi', async () => {
   const payload = paidPayload()
   payload.data.metadata.external_reference = a.reference
 
-  // Tanda tangan salah / kedaluwarsa / bukan event lunas → ditolak, tidak ada perubahan.
+  // Tanda tangan salah / terlalu tua / jam terlalu maju / bukan event lunas → ditolak.
   assert.equal((await webhook(env, payload, { secret: 'salah' })).status, 401)
-  assert.equal((await webhook(env, payload, { ts: Math.floor(Date.now() / 1000) - 3600 })).status, 401)
+  assert.equal((await webhook(env, payload, { ts: Math.floor(Date.now() / 1000) - 40 * 24 * 3600 })).status, 401, 'lebih dari 30 hari ditolak')
+  assert.equal((await webhook(env, payload, { ts: Math.floor(Date.now() / 1000) + 3600 })).status, 401, 'jam terlalu maju ditolak')
   assert.equal((await webhook(env, { ...payload, event: 'payment.created' })).status, 400)
-  assert.equal((await webhook(env, paidPayload())).status, 422, 'rujukan kosong ditolak')
-  const unknown = paidPayload()
+  const stranger = paidPayload({ payment_id: 'pay_tak_dikenal', order_id: 'ord_tak_dikenal' })
+  assert.equal((await webhook(env, stranger)).status, 404, 'tanpa rujukan & payment_id asing → tidak ditemukan')
+  const unknown = paidPayload({ payment_id: 'pay_tak_dikenal', order_id: 'ord_tak_dikenal' })
   unknown.data.metadata.external_reference = 'QK-' + '0'.repeat(32)
   assert.equal((await webhook(env, unknown)).status, 404, 'rujukan tidak dikenal')
   const mismatch = paidPayload({ amount: 25000 })
@@ -277,16 +280,18 @@ test('webhook: tanda tangan, identitas, dan deduplikasi', async () => {
 
   // Callback sah: lunas + event tercatat.
   const ok = await webhook(env, payload)
-  assert.equal(ok.status, 204)
+  assert.equal(ok.status, 200, 'callback sah dijawab 200 supaya Relay berhenti mengulang')
   const row = env.DB._db.prepare('SELECT status, paid_at, paid_event_id, amount FROM cgs_payment_attempts').get()
   assert.equal(row.status, 'PAID')
   assert.equal(row.amount, 10000)
   assert.ok(row.paid_at > 0)
   assert.equal(row.paid_event_id, 'cgs_evt_1')
   assert.equal(env.DB._db.prepare('SELECT COUNT(*) AS c FROM cgs_webhook_events').get().c, 1)
-  // Pengiriman ulang (retry CGS) dijawab 204 tanpa menggandakan apa pun.
+  // Pengiriman ulang (retry CGS) dijawab 200 tanpa menggandakan apa pun.
   const paidAt = row.paid_at
-  assert.equal((await webhook(env, payload)).status, 204)
+  const again = await webhook(env, payload)
+  assert.equal(again.status, 200)
+  assert.equal((await again.json()).duplicate, true)
   assert.equal(env.DB._db.prepare('SELECT COUNT(*) AS c FROM cgs_webhook_events').get().c, 1)
   assert.equal(env.DB._db.prepare('SELECT paid_at FROM cgs_payment_attempts').get().paid_at, paidAt)
   // Event lain untuk pembayaran yang sudah lunas tidak mengubah nominal.
@@ -304,6 +309,129 @@ test('webhook: tanda tangan, identitas, dan deduplikasi', async () => {
     assert.equal(s.amount, 10000)
     assert.equal(s.checkout_url, null)
   })
+})
+
+test('webhook: retry Relay bertanda tangan lama tetap diterima (bukan Dead Letter)', async () => {
+  const env = baseEnv()
+  const a = await makeAttempt(env)
+  const payload = paidPayload()
+  payload.data.metadata.external_reference = a.reference
+  // Relay mengirim ulang dengan header asli — tanda tangan tetap sah, hanya umurnya lewat 5 menit.
+  const late = await webhook(env, payload, { ts: Math.floor(Date.now() / 1000) - 3 * 3600 })
+  assert.equal(late.status, 200, 'kiriman ulang 3 jam tetap diproses')
+  assert.equal(env.DB._db.prepare('SELECT status FROM cgs_payment_attempts').get().status, 'PAID')
+  const diagEnv = { ...env, CGS_DIAG_TOKEN: 'tok' }
+  const diag = await (await call(diagEnv, '/api/cgs/diag?token=tok')).json()
+  assert.ok(diag.last_webhook.age > 0, 'umur pesan tercatat untuk diagnosa')
+})
+
+test('webhook: toleran pada bentuk nilai (status/currency huruf kecil, nominal teks) dan id event bebas', async () => {
+  const env = baseEnv()
+  const a = await makeAttempt(env)
+  const res = await webhook(
+    env,
+    {
+      id: 'evt.9f1c2b7a-relay',
+      event: 'payment.paid',
+      data: { payment_id: 'pay_1', status: 'paid', amount: '10000', currency: 'idr', external_reference: a.reference }
+    },
+    { eventId: 'evt.9f1c2b7a-relay' }
+  )
+  assert.equal(res.status, 200, 'status "paid", currency "idr", dan nominal teks diterima')
+  assert.equal(env.DB._db.prepare('SELECT status FROM cgs_payment_attempts').get().status, 'PAID')
+  assert.equal(env.DB._db.prepare('SELECT COUNT(*) AS c FROM cgs_webhook_events').get().c, 1)
+})
+
+test('webhook: tanpa external_reference tetap dicocokkan lewat payment_id tersimpan', async () => {
+  const env = baseEnv()
+  await makeAttempt(env)
+  const res = await webhook(env, paidPayload(), { eventId: 'cgs_evt_by_payment_id' })
+  assert.equal(res.status, 200, 'payment_id sudah tersimpan sejak pembayaran dibuat')
+  assert.equal(env.DB._db.prepare('SELECT status FROM cgs_payment_attempts').get().status, 'PAID')
+})
+
+test('rekonsiliasi: status menanyakan CGS dan melunasi walau callback tidak pernah datang', async () => {
+  const env = baseEnv()
+  const a = await makeAttempt(env)
+  // Relay tertahan: tidak ada callback sama sekali. Aplikasi menekan "Periksa status".
+  await withFetch(
+    async (url) => {
+      assert.match(url, /\/api\/v1\/payments\/pay_1$/)
+      return jsonResponse({ payment_id: 'pay_1', order_id: 'ord_1', status: 'PAID', amount: 10000, currency: 'IDR' })
+    },
+    async () => {
+      const s = await (await call(env, `/api/cgs/infaq/status?attempt_id=${a.attempt_id}&sync=1`)).json()
+      assert.equal(s.status, 'PAID', 'status dari penyedia yang identitas & nominalnya cocok')
+    }
+  )
+  const row = env.DB._db.prepare('SELECT status, paid_event_id, amount FROM cgs_payment_attempts WHERE attempt_id = ?').get(a.attempt_id)
+  assert.equal(row.status, 'PAID')
+  assert.equal(row.amount, 10000)
+  assert.match(row.paid_event_id, /^sync:pay_1$/, 'sumber pelunasan dicatat')
+  const diag = await (await call({ ...env, CGS_DIAG_TOKEN: 'tok' }, '/api/cgs/diag?token=tok')).json()
+  assert.equal(diag.last_reconcile.source, 'provider-api')
+})
+
+test('rekonsiliasi: nominal berbeda ditolak; butuh token; sapuan menyelamatkan banyak upaya', async () => {
+  const env = { ...baseEnv(), CGS_DIAG_TOKEN: 'tok' }
+  await ensureSchema(env.DB)
+  const a = await makeAttempt(env)
+  const b = await makeAttempt(env, { key: reqKey('c'), over: { payment_id: 'pay_2', order_id: 'ord_2' } })
+
+  // Tanpa token endpoint ini tidak ada.
+  assert.equal((await call(env, '/api/cgs/reconcile')).status, 404)
+  assert.equal((await call(env, '/api/cgs/reconcile?token=salah')).status, 404)
+
+  // Nominal tidak cocok → status tidak diubah.
+  await withFetch(
+    async () => jsonResponse({ payment_id: 'pay_1', status: 'PAID', amount: 99000, currency: 'IDR' }),
+    async () => {
+      const s = await (await call(env, `/api/cgs/infaq/status?attempt_id=${a.attempt_id}&sync=1`)).json()
+      assert.equal(s.status, 'PENDING', 'nominal beda tidak boleh melunasi')
+    }
+  )
+
+  const [body, seen] = await withFetch(
+    async (url) => {
+      if (url.includes('pay_1')) return jsonResponse({ payment_id: 'pay_1', status: 'PAID', amount: 10000, currency: 'IDR' })
+      return jsonResponse({ payment_id: 'pay_2', status: 'PENDING', currency: 'IDR' })
+    },
+    async () => (await call(env, '/api/cgs/reconcile?token=tok&limit=5')).json()
+  )
+  assert.equal(body.ok, true)
+  assert.equal(body.checked, 2)
+  assert.equal(body.paid, 1, 'hanya upaya yang benar-benar lunas diubah')
+  assert.ok(seen.some((x) => x.url.includes('/api/v1/payments/')))
+  assert.equal(env.DB._db.prepare('SELECT COUNT(*) AS c FROM cgs_payment_attempts WHERE status = ?').get('PAID').c, 1)
+  assert.equal(env.DB._db.prepare('SELECT status FROM cgs_payment_attempts WHERE attempt_id = ?').get(b.attempt_id).status, 'PENDING')
+})
+
+test('status: polling latar tidak memanggil CGS; hanya ?sync=1 yang menanyakannya', async () => {
+  const env = baseEnv()
+  const a = await makeAttempt(env) // instruksi sudah siap → tidak perlu tanya penyedia
+  let calls = 0
+  await withFetch(
+    async () => {
+      calls += 1
+      return jsonResponse({ payment_id: 'pay_1', status: 'PENDING' })
+    },
+    async () => {
+      const s = await (await call(env, `/api/cgs/infaq/status?attempt_id=${a.attempt_id}`)).json()
+      assert.equal(s.status, 'PENDING')
+    }
+  )
+  assert.equal(calls, 0, 'polling berkala tidak membanjiri API CGS')
+  // Permintaan eksplisit tetap menanyakan status ke penyedia.
+  await withFetch(
+    async () => {
+      calls += 1
+      return jsonResponse({ payment_id: 'pay_1', status: 'PENDING', currency: 'IDR' })
+    },
+    async () => {
+      await call(env, `/api/cgs/infaq/status?attempt_id=${a.attempt_id}&sync=1`)
+    }
+  )
+  assert.equal(calls, 1)
 })
 
 test('webhook: tanpa whSecret tidak memproses apa pun', async () => {
@@ -522,9 +650,9 @@ test('webhook: tes dari dasbor CGS dijawab 200 dengan challenge, tanpa menandai 
   assert.equal(rows.c, 0, 'tes webhook tidak mencatat event pembayaran')
   const donations = env.DB._db.prepare('SELECT COUNT(*) AS c FROM donations').get()
   assert.equal(donations.c, 0)
-  // `id` body yang berbeda dari header ditolak.
+  // `id` body yang berbeda dari header hanya dicatat (tanda tangan tetap penentu keamanan).
   const mismatch = await webhook(env, { id: 'cgs_evt_lain', event: 'webhook.test', data: { challenge: 'x' } }, { eventId: 'cgs_evt_1' })
-  assert.equal(mismatch.status, 400)
+  assert.equal(mismatch.status, 200)
   // Event lain tetap ditolak agar CGS mengirim ulang hanya yang penting.
   const other = await webhook(env, { id: 'cgs_evt_2', event: 'payment.created', data: {} }, { eventId: 'cgs_evt_2' })
   assert.equal(other.status, 400)
@@ -535,7 +663,7 @@ test('webhook: menerima data.payment_id (bentuk resmi CGS) dan bentuk lama data.
     const env = baseEnv()
     const { reference } = await makeAttempt(env)
     const res = await webhook(env, { id: 'cgs_evt_shape', event: 'payment.paid', data: { [field]: 'pay_1', order_id: 'ord_1', status: 'PAID', amount: 10000, currency: 'IDR', external_reference: reference } }, { eventId: 'cgs_evt_shape' })
-    assert.equal(res.status, 204, `${label}: callback diterima`)
+    assert.equal(res.status, 200, `${label}: callback diterima`)
     const row = env.DB._db.prepare('SELECT status, cgs_payment_id, cgs_order_id FROM cgs_payment_attempts').get()
     assert.equal(row.status, 'PAID', `${label}: upaya ditandai lunas`)
     assert.equal(row.cgs_payment_id, 'pay_1')
@@ -554,21 +682,21 @@ test('webhook: callback PAID tetap diterima saat upaya lokal sudah ditutup (repl
     data: { payment_id: 'pay_1', order_id: 'ord_1', status: 'PAID', amount: 10000, currency: 'IDR', external_reference: reference }
   }
   const res = await webhook(env, payload, { eventId: 'cgs_evt_replay' })
-  assert.equal(res.status, 204, 'uang sudah masuk → dilunasi, bukan ditolak')
+  assert.equal(res.status, 200, 'uang sudah masuk → dilunasi, bukan ditolak')
   const row = env.DB._db.prepare('SELECT status, paid_event_id FROM cgs_payment_attempts WHERE attempt_id = ?').get(attempt_id)
   assert.equal(row.status, 'PAID')
   assert.equal(row.paid_event_id, 'cgs_evt_replay')
-  // Pengiriman ulang event yang sama: 204 tanpa baris ganda.
+  // Pengiriman ulang event yang sama: 200 tanpa baris ganda.
   const again = await webhook(env, payload, { eventId: 'cgs_evt_replay' })
-  assert.equal(again.status, 204)
+  assert.equal(again.status, 200)
   assert.equal(env.DB._db.prepare('SELECT COUNT(*) AS c FROM cgs_webhook_events').get().c, 1)
 })
 
-test('webhook: payload tanpa payment_id ditolak 422 dan alasannya tercatat di diag', async () => {
+test('webhook: bentuk asing ditolak 422 & alasannya tercatat; rujukan saja tetap diproses', async () => {
   const env = { ...baseEnv(), CGS_DIAG_TOKEN: 'tok_diag' }
   const { reference } = await makeAttempt(env)
-  // Tanpa `payment_id`/`id`: bentuk yang tidak dikenal. Nama field dicatat, nilainya tidak.
-  const res = await webhook(env, { id: 'cgs_evt_unknown', event: 'payment.paid', data: { razor_id: 'pay_1', status: 'PAID', amount: 10000, currency: 'IDR', external_reference: reference } }, { eventId: 'cgs_evt_unknown' })
+  // Tanpa `payment_id`/`id`/rujukan apa pun: bentuk yang tidak dikenal. Nama field dicatat, nilainya tidak.
+  const res = await webhook(env, { id: 'cgs_evt_unknown', event: 'payment.paid', data: { razor_id: 'pay_1', status: 'PAID', amount: 10000, currency: 'IDR' } }, { eventId: 'cgs_evt_unknown' })
   assert.equal(res.status, 422)
   assert.equal((await res.json()).error, 'invalid_payment_data')
   assert.equal(env.DB._db.prepare('SELECT status FROM cgs_payment_attempts').get().status, 'PENDING')
@@ -577,6 +705,13 @@ test('webhook: payload tanpa payment_id ditolak 422 dan alasannya tercatat di di
   assert.equal(diag.last_webhook.reason, 'invalid_payment_data')
   assert.match(diag.last_webhook.fields, /razor_id/)
   assert.ok(!JSON.stringify(diag.last_webhook).includes('pay_1'), 'nilai pembayaran tidak dicatat')
+
+  // Hanya rujukan internal (tanpa payment_id) — tetap bisa dicocokkan dan dilunasi.
+  const env2 = baseEnv()
+  const a = await makeAttempt(env2)
+  const only = await webhook(env2, { id: 'cgs_evt_ref_only', event: 'payment.paid', data: { status: 'PAID', amount: 10000, currency: 'IDR', external_reference: a.reference } }, { eventId: 'cgs_evt_ref_only' })
+  assert.equal(only.status, 200, 'rujukan internal cukup untuk mencocokkan upaya')
+  assert.equal(env2.DB._db.prepare('SELECT status FROM cgs_payment_attempts').get().status, 'PAID')
 })
 
 test('webhook: nama dari formulir masuk ke donasi hanya saat ingest diaktifkan', async () => {
@@ -594,7 +729,7 @@ test('webhook: nama dari formulir masuk ke donasi hanya saat ingest diaktifkan',
     data: { payment_id: 'pay_n', order_id: 'ord_n', status: 'PAID', currency: 'IDR', amount: 15000, external_reference: attempt.external_reference }
   }
   const res = await webhook(env, payload, { eventId: 'cgs_evt_paid_n' })
-  assert.equal(res.status, 204)
+  assert.equal(res.status, 200)
   const row = env.DB._db.prepare("SELECT name, source FROM donations WHERE id = 'cgs:pay_n'").get()
   assert.deepEqual({ ...row }, { name: 'Siti', source: 'cgs' })
 })

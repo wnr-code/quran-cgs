@@ -462,7 +462,7 @@ export default function infaq(root) {
         for (const el of body.querySelectorAll('[data-ps-check]')) {
           el.onclick = () => {
             if (!pending?.id) return close()
-            void pollAttempt(pending.id, { interval: 1000, total: 45_000 })
+            void pollAttempt(pending.id, { interval: 1000, total: 45_000, sync: true })
           }
         }
         bind?.(body, close)
@@ -545,7 +545,7 @@ export default function infaq(root) {
         body.querySelector('[data-qr-download]').onclick = (e) => void downloadQris(e.currentTarget)
         body.querySelector('[data-cgs-check]').onclick = () => {
           if (!pending) return
-          void pollAttempt(pending.id, { interval: 900, total: 30_000 })
+          void pollAttempt(pending.id, { interval: 900, total: 30_000, sync: true })
         }
         body.querySelector('[data-close]').onclick = () => close()
         body.querySelector('[data-cancel]').onclick = () => {
@@ -871,8 +871,10 @@ export default function infaq(root) {
    * Tanyakan status ke server aplikasi sampai lunas/berakhir. PAID hanya berasal dari callback
    * bertanda tangan CGS, bukan dari halaman penyedia.
    */
-  async function pollAttempt(id, { autoOpen = false, interval = 4000, total = 10 * 60 * 1000 } = {}) {
+  async function pollAttempt(id, { autoOpen = false, interval = 4000, total = 10 * 60 * 1000, sync = false } = {}) {
     const token = ++pollToken
+    // Sinkronisasi ke penyedia hanya pada permintaan pertama agar tidak membanjiri CGS.
+    let firstSync = sync
     const deadline = Date.now() + total
     let opened = !autoOpen
     while (alive && pending?.id === id && token === pollToken) {
@@ -880,8 +882,9 @@ export default function infaq(root) {
       if (!alive || pending?.id !== id || token !== pollToken) return
       let s = null
       try {
-        s = await getCgsInfaqStatus(id)
+        s = await getCgsInfaqStatus(id, { sync: firstSync })
       } catch {}
+      firstSync = false
       if (!alive || pending?.id !== id || token !== pollToken) return
       if (s) {
         if (s.status === 'PAID') {

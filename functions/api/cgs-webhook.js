@@ -1,14 +1,38 @@
 // POST /api/cgs/webhook — callback pembayaran CGS Pay (sumber kebenaran status PAID).
 //
 // Verifikasi: tanda tangan HMAC-SHA256 atas `${timestamp}.${body mentah}` dengan CGS_WH_SECRET,
-// dibandingkan waktu-konstan sebelum JSON di-parse. Callback ganda dijawab 204; kegagalan
+// dibandingkan waktu-konstan sebelum JSON di-parse. Callback ganda dijawab 200; kegagalan
 // sementara dijawab non-2xx agar CGS mengirim ulang.
+//
+// Catatan penting soal Relay: pengiriman ulang (retry/replay) memakai tanda tangan ASLI, jadi
+// `X-CGS-Timestamp` bisa berumur jam-an. Tanda tangan tetap sah karena HMAC tidak bisa dipalsukan,
+// dan setiap event dideduplikasi lewat `cgs_webhook_events`. Karena itu umur pesan dibatasi lebar
+// (30 hari) — bukan 5 menit — supaya retry tidak berujung Dead Letter.
 import { cleanText, ensureSchema, metaSet } from '../lib/db.js'
 import { CURRENCY, cgsConfigured, decodeJson, equalHex, hmacHex, readRawBody, sha256Hex } from '../lib/cgs.js'
 
-const MAX_SKEW_SECONDS = 300
+/** Toleransi jam yang terlalu maju (detik). */
+const MAX_FUTURE_SECONDS = 300
+/** Umur maksimum pesan yang masih diterima — jauh lebih longgar agar replay Relay tetap diproses. */
+const MAX_AGE_SECONDS = 30 * 24 * 60 * 60
+/** Di atas ini pesan dianggap kiriman ulang; dicatat di diagnosa, bukan ditolak. */
+const FRESH_SECONDS = 300
+
 const replay = (body, status = 400) => new Response(JSON.stringify({ ok: false, error: body }), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
-const okNoContent = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
+const accepted = (extra = {}) => new Response(JSON.stringify({ ok: true, ...extra }), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
+
+const pickString = (...values) => {
+  for (const value of values) if (typeof value === 'string' && value.trim()) return value.trim()
+  return ''
+}
+
+/** Nominal: angka, angka berbentuk teks, atau desimal bulat. */
+const amountOf = (value) => {
+  if (value === null || value === undefined || value === '') return null
+  const n = Math.round(Number(value))
+  return Number.isSafeInteger(n) && n > 0 ? n : null
+}
+
 /**
  * CGS mengirim ID pembayaran sebagai `data.payment_id` (lihat docs/third-party-integration.md
  * contoh event `payment.paid`) — BUKAN `data.id`. `paymentId`/`id` hanya diterima sebagai bentuk
@@ -24,9 +48,16 @@ const pickId = (payment, keys) => {
 const paymentIdOf = (payment) => pickId(payment, ['payment_id', 'paymentId', 'id'])
 const orderIdOf = (payment) => pickId(payment, ['order_id', 'orderId'])
 
-const metaValue = (payment, key) => {
+/** Rujukan internal kita (`QK-…`) bisa dikirim di metadata atau langsung di objek pembayaran. */
+const REFERENCE_KEYS = ['external_reference', 'externalReference', 'reference', 'reference_id', 'merchant_ref', 'merchant_reference', 'attempt_id', 'attemptId']
+export const referenceCandidates = (payment) => {
   const meta = payment?.metadata && typeof payment.metadata === 'object' ? payment.metadata : {}
-  return meta[key] ?? payment?.[key] ?? null
+  const out = []
+  for (const key of REFERENCE_KEYS) {
+    const value = pickString(meta[key], payment?.[key])
+    if (value && !out.includes(value)) out.push(value)
+  }
+  return out
 }
 
 /**
@@ -67,7 +98,9 @@ export async function onRequestPost(ctx) {
     event_id: (request.headers.get('x-cgs-event-id') || '').slice(0, 80),
     event: hit.event || '',
     reason: reason || hit.reason || '',
-    fields: hit.fields || ''
+    fields: hit.fields || '',
+    age: hit.age || 0,
+    duplicate: Boolean(hit.duplicate)
   }
   if (typeof waitUntil === 'function') waitUntil(recordHit(env, info))
   else await recordHit(env, info)
@@ -86,15 +119,18 @@ async function handle({ request, env }, hit = {}) {
 
   const signatureHeader = request.headers.get('x-cgs-signature') || ''
   const timestamp = request.headers.get('x-cgs-timestamp') || ''
-  const eventId = request.headers.get('x-cgs-event-id') || ''
-  const deliveryId = request.headers.get('x-cgs-delivery-id') || ''
+  const headerEventId = (request.headers.get('x-cgs-event-id') || '').trim()
+  const deliveryId = (request.headers.get('x-cgs-delivery-id') || '').trim()
 
   if (!/^\d{10}$/.test(timestamp)) return replay('invalid_timestamp', 401)
-  if (Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp)) > MAX_SKEW_SECONDS) return replay('stale_timestamp', 401)
+  const age = Math.floor(Date.now() / 1000) - Number(timestamp)
+  if (age < -MAX_FUTURE_SECONDS) return replay('future_timestamp', 401)
+  if (age > MAX_AGE_SECONDS) return replay('stale_timestamp', 401)
+  if (age > FRESH_SECONDS) hit.age = age
+
   const signature = signatureHeader.startsWith('sha256=') ? signatureHeader.slice(7) : ''
   const expected = await hmacHex(env.CGS_WH_SECRET, `${timestamp}.${new TextDecoder().decode(raw)}`)
   if (!equalHex(signature, expected)) return replay('invalid_signature', 401)
-  if (!/^cgs_[A-Za-z0-9_-]{4,200}$/.test(eventId)) return replay('invalid_event_id', 400)
 
   let payload
   try {
@@ -102,8 +138,13 @@ async function handle({ request, env }, hit = {}) {
   } catch {
     return replay('bad_json', 400)
   }
-  // `id` di body harus sama dengan header — CGS memakai header sebagai identitas pengiriman.
-  if (typeof payload?.id === 'string' && payload.id !== eventId) return replay('event_id_mismatch', 400)
+
+  // ID pengiriman: header resmi, dengan `payload.id` hanya sebagai cadangan. Formatnya tidak
+  // dikunci ke satu pola — Relay memakai awalan sendiri dan itu bukan dasar keamanan (HMAC-lah
+  // dasarnya). Yang penting ada dan cukup pendek untuk disimpan.
+  const eventId = headerEventId || pickString(payload?.id)
+  if (!eventId || eventId.length > 200) return replay('invalid_event_id', 400)
+  if (headerEventId && typeof payload?.id === 'string' && payload.id.trim() && payload.id.trim() !== headerEventId) hit.id_mismatch = true
 
   // Verifikasi dari dasbor CGS ("Tes webhook"): wajib dijawab 200 + challenge apa adanya,
   // dan TIDAK boleh menandai donasi apa pun sebagai lunas.
@@ -117,42 +158,62 @@ async function handle({ request, env }, hit = {}) {
   }
 
   if (payload?.event !== 'payment.paid') return replay('ignored_event', 400)
-  const payment = payload?.data
-  if (!payment || typeof payment !== 'object' || Array.isArray(payment) || payment.status !== 'PAID') return replay('invalid_payment_status', 422)
+  const rawData = payload?.data
+  // Sebagian bentuk membungkus objek pembayaran: `data.payment`.
+  const payment = rawData && typeof rawData === 'object' ? (rawData.payment && typeof rawData.payment === 'object' ? rawData.payment : rawData) : null
+  if (!payment || Array.isArray(payment)) return replay('invalid_payment_data', 422)
+  if (String(payment.status ?? '').trim().toUpperCase() !== 'PAID') return replay('invalid_payment_status', 422)
+
   const paymentId = paymentIdOf(payment)
   const orderId = orderIdOf(payment)
-  if (!paymentId) {
+  const references = referenceCandidates(payment)
+  if (!paymentId && !references.length && !orderId) {
     // Bentuk payload tak dikenal: catat NAMA field saja (tanpa nilai) agar bisa didiagnosis.
     hit.fields = Object.keys(payment).slice(0, 24).join(',')
     return replay('invalid_payment_data', 422)
   }
-  if (payment.currency !== CURRENCY) return replay('invalid_currency', 422)
-  const paidAmount = payment.amount
-  if (!Number.isSafeInteger(paidAmount) || paidAmount <= 0) return replay('invalid_amount', 422)
-  const externalReference = metaValue(payment, 'external_reference')
-  if (typeof externalReference !== 'string' || !externalReference) return replay('invalid_reference', 422)
+  const currency = pickString(payment.currency).toUpperCase()
+  if (currency && currency !== CURRENCY) return replay('invalid_currency', 422)
+  const paidAmount = amountOf(payment.amount)
 
   await ensureSchema(env.DB)
-  const attempt = await env.DB.prepare('SELECT * FROM cgs_payment_attempts WHERE external_reference = ? LIMIT 1').bind(externalReference).first()
-  if (!attempt) return replay('attempt_not_found', 404)
+  // Cari upaya kita: rujukan internal lebih dulu, lalu ID pembayaran CGS (paling andal karena
+  // sudah tersimpan sejak pembayaran dibuat), lalu order_id.
+  let attempt = null
+  for (const reference of references) {
+    attempt = await env.DB.prepare('SELECT * FROM cgs_payment_attempts WHERE external_reference = ? LIMIT 1').bind(reference).first()
+    if (attempt) break
+  }
+  if (!attempt && paymentId) attempt = await env.DB.prepare('SELECT * FROM cgs_payment_attempts WHERE cgs_payment_id = ? LIMIT 1').bind(paymentId).first()
+  if (!attempt && orderId) attempt = await env.DB.prepare('SELECT * FROM cgs_payment_attempts WHERE cgs_order_id = ? LIMIT 1').bind(orderId).first()
+  if (!attempt) {
+    hit.fields = Object.keys(payment).slice(0, 24).join(',')
+    return replay('attempt_not_found', 404)
+  }
 
-  // Cocokkan seluruh identitas yang kita simpan sebelum mengubah apa pun.
-  if (attempt.cgs_payment_id && attempt.cgs_payment_id !== paymentId) return replay('payment_mismatch', 409)
+  // Cocokkan seluruh identitas yang kita simpan sebelum mengubah apa pun. payment_id dari
+  // penyedia menang; bila callback tidak membawanya, ID tersimpan yang dipakai.
+  const appliedPaymentId = paymentId || String(attempt.cgs_payment_id || '')
+  if (attempt.cgs_payment_id && paymentId && attempt.cgs_payment_id !== paymentId) return replay('payment_mismatch', 409)
   if (attempt.cgs_order_id && orderId && attempt.cgs_order_id !== orderId) return replay('payment_mismatch', 409)
-  if (attempt.amount !== null && Number(attempt.amount) !== paidAmount) return replay('payment_mismatch', 409)
+  const storedAmount = attempt.amount === null || attempt.amount === undefined ? null : Number(attempt.amount)
+  if (storedAmount !== null && paidAmount !== null && storedAmount !== paidAmount) return replay('payment_mismatch', 409)
+  if (!appliedPaymentId) return replay('invalid_payment_data', 422)
+
   // Uang benar-benar sudah masuk. Callback bertanda tangan dengan identitas yang cocok adalah sumber
   // kebenaran, jadi upaya yang terlanjur ditutup lokal (EXPIRED/FAILED, mis. karena callback sebelumnya
   // ditolak) tetap dilunasi — bukan dibiarkan menggantung — dan dicatat untuk audit.
   const reopened = attempt.status === 'EXPIRED' || attempt.status === 'FAILED'
+  const duplicate = attempt.status === 'PAID'
 
   const bodyHash = await sha256Hex(raw)
   const now = Date.now()
   // Nama dari formulir hanya dicatat untuk pengelola; Papan Kebaikan tetap menampilkan "Hamba Allah".
   const donorName = cleanText(typeof attempt.donor_name === 'string' ? attempt.donor_name : '', 60)
   const donationName = donorName || 'Hamba Allah'
-  const donationId = `cgs:${paymentId}`
+  const donationId = `cgs:${appliedPaymentId}`
   const message = cleanText(typeof attempt.message === 'string' ? attempt.message : '', 280)
-  const amount = paidAmount
+  const amount = paidAmount ?? storedAmount ?? Math.round(Number(attempt.requested_amount) || 0)
 
   // Satu batch atomik: tandai lunas, catat event (dedup), dan (opsional) simpan donasi.
   // Ingest donasi CGS ke tabel yang sama dengan Trakteer dimatikan selama masa transisi karena
@@ -162,13 +223,13 @@ async function handle({ request, env }, hit = {}) {
     env.DB.prepare(
       `UPDATE cgs_payment_attempts
           SET status = 'PAID', cgs_payment_id = ?, cgs_order_id = ?, amount = ?,
-              paid_at = ?, paid_event_id = ?, updated_at = ?
+              paid_at = COALESCE(paid_at, ?), paid_event_id = COALESCE(paid_event_id, ?), updated_at = ?
         WHERE attempt_id = ? AND status <> 'PAID'`
-    ).bind(paymentId, orderId || null, amount, now, eventId, now, attempt.attempt_id),
+    ).bind(appliedPaymentId, orderId || attempt.cgs_order_id || null, amount, now, eventId, now, attempt.attempt_id),
     env.DB.prepare(
       `INSERT OR IGNORE INTO cgs_webhook_events (event_id, delivery_id, payment_id, order_id, body_hash, received_at)
        VALUES (?, ?, ?, ?, ?, ?)`
-    ).bind(eventId, deliveryId, paymentId, orderId || null, bodyHash, now)
+    ).bind(eventId, deliveryId, appliedPaymentId, orderId || attempt.cgs_order_id || '', bodyHash, now)
   ]
   if (env.CGS_DONATION_INGEST === 'on') {
     statements.push(
@@ -181,14 +242,15 @@ async function handle({ request, env }, hit = {}) {
   await env.DB.batch(statements)
   if (reopened) {
     try {
-      await metaSet(env.DB, 'cgs:last_reconcile', JSON.stringify({ at: now, attempt_id: attempt.attempt_id, from: attempt.status, payment_id: paymentId, amount, event_id: eventId }))
+      await metaSet(env.DB, 'cgs:last_reconcile', JSON.stringify({ at: now, attempt_id: attempt.attempt_id, from: attempt.status, payment_id: appliedPaymentId, amount, event_id: eventId }))
     } catch {
       /* pencatatan audit tidak boleh menggagalkan callback */
     }
   }
 
-  // 204 = diterima/diproses (termasuk kiriman ulang event yang sama sehingga CGS berhenti mencoba).
+  // 200 = diterima/diproses (termasuk kiriman ulang event yang sama sehingga CGS berhenti mencoba).
   const applied = await env.DB.prepare('SELECT status FROM cgs_payment_attempts WHERE attempt_id = ?').bind(attempt.attempt_id).first()
   if (!applied || applied.status !== 'PAID') return replay('event_not_applied', 500)
-  return okNoContent()
+  hit.duplicate = duplicate
+  return accepted({ status: 'PAID', attempt: attempt.attempt_id, duplicate })
 }
