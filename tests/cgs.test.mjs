@@ -322,10 +322,6 @@ test('webhook: tanda tangan diterima dalam beberapa bentuk (tanpa prefix, base64
       sign: (ts, raw) => createHmac('sha256', SECRET).update(`${ts}.${raw}`).digest('base64')
     },
     {
-      name: 'hex atas body saja',
-      sign: (_ts, raw) => createHmac('sha256', SECRET).update(raw).digest('hex')
-    },
-    {
       name: 'prefix v1=',
       sign: (ts, raw) => `v1=${createHmac('sha256', SECRET).update(`${ts}.${raw}`).digest('hex')}`
     }
@@ -344,6 +340,24 @@ test('webhook: tanda tangan diterima dalam beberapa bentuk (tanpa prefix, base64
     })
     assert.equal(res.status, 200, `${item.name}: diterima`)
     assert.equal(env.DB._db.prepare('SELECT status FROM cgs_payment_attempts').get().status, 'PAID', `${item.name}: dilunasi`)
+  }
+
+  // Tanda tangan atas body saja DITOLAK: timestamp tidak ikut terautentikasi (spesifikasi CGS
+  // selalu menandatangani `timestamp.body`).
+  {
+    const env = baseEnv()
+    const a = await makeAttempt(env)
+    const payload = paidPayload()
+    payload.data.metadata.external_reference = a.reference
+    const raw = JSON.stringify(payload)
+    const ts = Math.floor(Date.now() / 1000)
+    const res = await call(env, '/api/cgs/webhook', {
+      method: 'POST',
+      body: raw,
+      headers: { 'content-type': 'application/json', 'X-CGS-Event-Id': 'cgs_pevt_body_only', 'X-CGS-Timestamp': String(ts), 'X-CGS-Signature': `sha256=${createHmac('sha256', SECRET).update(raw).digest('hex')}` }
+    })
+    assert.equal(res.status, 401, 'tanda tangan atas body saja tidak diterima')
+    assert.equal(env.DB._db.prepare('SELECT status FROM cgs_payment_attempts').get().status, 'PENDING')
   }
 
   // Stempel waktu dalam milidetik (13 digit) juga diterima.
@@ -397,18 +411,27 @@ test('webhook: secret dengan spasi/kutip di tepi tetap cocok; secret salah dicat
   assert.ok(!JSON.stringify(diag.last_webhook).includes(SECRET), 'secret tidak bocor di diagnosa')
 })
 
-test('webhook: retry Relay bertanda tangan lama tetap diterima (bukan Dead Letter)', async () => {
+test('webhook: jendela waktu — retry beberapa menit diterima, pesan sangat tua ditolak', async () => {
   const env = baseEnv()
   const a = await makeAttempt(env)
   const payload = paidPayload()
   payload.data.metadata.external_reference = a.reference
-  // Relay mengirim ulang dengan header asli — tanda tangan tetap sah, hanya umurnya lewat 5 menit.
-  const late = await webhook(env, payload, { ts: Math.floor(Date.now() / 1000) - 3 * 3600 })
-  assert.equal(late.status, 200, 'kiriman ulang 3 jam tetap diproses')
+  // CGS membuat ulang timestamp tiap percobaan, tetapi antrean bisa tertunda beberapa menit.
+  const late = await webhook(env, payload, { ts: Math.floor(Date.now() / 1000) - 6 * 60 })
+  assert.equal(late.status, 200, 'kiriman ulang 6 menit tetap diproses')
   assert.equal(env.DB._db.prepare('SELECT status FROM cgs_payment_attempts').get().status, 'PAID')
   const diagEnv = { ...env, CGS_DIAG_TOKEN: 'tok' }
   const diag = await (await call(diagEnv, '/api/cgs/diag?token=tok')).json()
   assert.ok(diag.last_webhook.age > 0, 'umur pesan tercatat untuk diagnosa')
+  assert.equal(diag.last_webhook.scheme, 'strict', 'jalur sesuai spesifikasi CGS ditandai')
+
+  // Lebih dari 12 jam: bukan kiriman ulang yang wajar.
+  const env2 = baseEnv()
+  const b = await makeAttempt(env2)
+  const p2 = paidPayload()
+  p2.data.metadata.external_reference = b.reference
+  assert.equal((await webhook(env2, p2, { ts: Math.floor(Date.now() / 1000) - 13 * 3600 })).status, 401)
+  assert.equal(env2.DB._db.prepare('SELECT status FROM cgs_payment_attempts').get().status, 'PENDING')
 })
 
 test('webhook: toleran pada bentuk nilai (status/currency huruf kecil, nominal teks) dan id event bebas', async () => {
@@ -665,6 +688,7 @@ test('diagnosa /api/cgs/diag: butuh token, tanpa rahasia, sebut galat & metode',
   assert.equal(body.webhook_secret.present, true)
   assert.equal(body.webhook_secret.api_key_prefix, false, 'secret webhook bukan API key')
   assert.ok(!JSON.stringify(body.webhook_secret).includes(SECRET), 'nilai secret tidak pernah dikirim')
+  assert.match(body.webhook_secret.fingerprint, /^[a-f0-9]{8}$/, 'sidik jari untuk dicocokkan dengan CGS')
   assert.equal(body.last_error.code, 'checkout_unavailable')
   assert.equal(body.last_error.host, 'jahat.example')
   assert.equal(body.methods.http, 200)
