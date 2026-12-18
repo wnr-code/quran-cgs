@@ -178,7 +178,7 @@ export default function infaq(root) {
       <p class="akad-status" data-akad-status hidden></p>
     </section>
     <div class="infaq-stats" data-stats hidden></div>
-    <section class="card"><div class="doa-head"><p class="eyebrow">${icon('heart')} Mutiara Doa &amp; Ucapan</p><button type="button" class="doa-reload" data-reload aria-label="Muat ulang papan kebaikan">${icon('refresh')}</button></div>
+    <section class="card" id="papan-kebaikan" data-doa-board><div class="doa-head"><p class="eyebrow">${icon('heart')} Mutiara Doa &amp; Ucapan</p><button type="button" class="doa-reload" data-reload aria-label="Muat ulang papan kebaikan">${icon('refresh')}</button></div>
       <p class="doa-ayat">“Perumpamaan orang yang menginfakkan hartanya di jalan Allah seperti sebutir biji yang menumbuhkan tujuh tangkai, pada setiap tangkai seratus biji.” <small>QS. Al-Baqarah: 261</small></p>
       <div data-doa>${skeleton(4)}</div>
       <p class="doa-marquee-hint" data-marquee-hint hidden>Ketuk papan doa untuk menjeda atau melanjutkan gulir.</p></section>
@@ -186,6 +186,7 @@ export default function infaq(root) {
   </div>`
   const page = root.firstElementChild
   const doaEl = $('[data-doa]', root)
+  const doaBoardEl = $('[data-doa-board]', root)
   const doaHintEl = $('[data-marquee-hint]', root)
   const statsEl = $('[data-stats]', root)
   const akadStatus = $('[data-akad-status]', root)
@@ -1034,6 +1035,9 @@ export default function infaq(root) {
   renderAkadStatus()
   load()
   void loadMethods()
+  // Notifikasi "infaq diterima" mengetuk ke sini: /infaq?papan=1 → Papan Kebaikan (doa & ucapan
+  // para donatur) langsung terlihat. Tetap tanpa login: tidak ada identitas yang dibuka.
+  if (new URLSearchParams(location.search).get('papan')) revealDoaBoard()
   if (resume) {
     const same = saved && saved.id === resume
     pending = {
@@ -1049,6 +1053,22 @@ export default function infaq(root) {
     if (fromUrl) reopenPending()
     else updatePayLabel()
     void pollAttempt(resume, { interval: 2500, total: 10 * 60 * 1000 })
+  }
+
+  /**
+   * Bawa Papan Kebaikan ke layar setelah ketukan notifikasi. Papan dirender ulang beberapa kali
+   * (memuat → isi), jadi gulir diulang sekali lagi setelah data pertama masuk.
+   */
+  function revealDoaBoard() {
+    const scroll = (flash) => {
+      if (!alive || !doaBoardEl) return
+      doaBoardEl.scrollIntoView({ block: 'start', behavior: 'smooth' })
+      if (!flash) return
+      doaBoardEl.classList.add('doa-flash')
+      setTimeout(() => doaBoardEl && doaBoardEl.classList.remove('doa-flash'), 1600)
+    }
+    scroll(true)
+    setTimeout(() => scroll(false), 900)
   }
 
   return () => {

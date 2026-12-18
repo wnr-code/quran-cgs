@@ -14,7 +14,9 @@ export function paidNoticeText({ amount = 0 } = {}) {
   const nominal = Number(amount) > 0 ? `${rupiahNotice(amount)} ` : ''
   return {
     title: 'Infaq diterima ✓',
-    body: `${nominal}tercatat. Semoga Allah menerimanya dan menjadikannya amal jariyah.`
+    // Mengetuk notifikasi membuka Papan Kebaikan (doa & ucapan donatur) — satu-satunya hal
+    // yang dibagikan ke publik; nama & nominal tetap tidak ditampilkan.
+    body: `${nominal}tercatat. Semoga Allah menerimanya. Ketuk untuk membaca doa & ucapan donatur.`
   }
 }
 

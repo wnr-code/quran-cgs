@@ -2864,7 +2864,7 @@ test('notifikasi infaq: teks, kunci dedupe, dan ID notifikasi Android', async ()
   const { title, body } = paidNoticeText({ amount: 2000 })
   assert.equal(title, 'Infaq diterima ✓')
   assert.match(body, /^Rp2\.000 tercatat\./)
-  assert.match(body, /amal jariyah/)
+  assert.match(body, /Ketuk untuk membaca doa & ucapan donatur/)
 
   // Tanpa nominal (mis. rekonsiliasi tanpa amount) teksnya tetap masuk akal.
   assert.match(paidNoticeText({}).body, /^tercatat\./)

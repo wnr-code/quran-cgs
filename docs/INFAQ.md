@@ -158,7 +158,15 @@ bukan dari halaman penyedia yang ditutup pengguna.
   `infaq`. Izin `POST_NOTIFICATIONS` diminta saat tombol bayar ditekan, bukan tiba-tiba.
 - **Web/PWA:** notifikasi sistem lewat Service Worker (`sw.js`, `notificationclick` membuka `/infaq`).
   Bila izin belum/tidak diberikan, pesan singkat di dalam aplikasi tetap muncul.
+- **Ketuk notifikasi** → langsung ke **Papan Kebaikan** (`/infaq?papan=1`, bagian "Mutiara Doa &
+  Ucapan"): doa/ucapan para donatur. Di APK, ketukan dibuka di dalam aplikasi (`localNotificationActionPerformed`),
+  bukan tab baru; di web dibuka Service Worker lewat `notificationclick`.
 - **Selalu:** catatan permanen di Kotak Masuk aplikasi (`/infaq`), satu entri per upaya bayar.
+- **Hanya untuk donatur yang bersangkutan, tanpa login.** Penentunya bukan akun, melainkan *upaya
+  pembayaran* yang dibuat perangkat itu sendiri: server mengembalikan `attempt_id` acak, perangkat
+  menyimpannya di `localStorage`, dan status hanya bisa ditanyakan dengan ID itu. Notifikasi dibuat
+  oleh perangkat tersebut setelah statusnya `PAID` — tidak ada siaran ke pengguna lain dan tidak ada
+  daftar penerima di server, jadi tidak perlu login sama sekali.
 - Kunci dedupe `quranku:paid-notified:v1` memastikan satu upaya bayar tidak pernah menghasilkan dua
   notifikasi, walaupun pemeriksaan status berjalan berkali-kali (polling, kembali dari aplikasi bank,
   atau rekonsiliasi).
