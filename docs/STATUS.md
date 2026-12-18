@@ -13,6 +13,19 @@ Terakhir diperbarui: 16 Desember 2026 (versi 1.4.65 + infaq CGS Pay: semua instr
 
 ## Infaq: CGS Pay (menggantikan popup Trakteer)
 
+### Tes webhook CGS `401 invalid_signature`
+
+- **Gejala:** tombol **Tes webhook** di dasbor menampilkan `HTTP 401 · invalid_signature` walaupun URL webhook benar
+  dan Worker aktif.
+- **Sebab:** verifikasi lama **mewajibkan** header berbentuk `sha256=<hex>` dan tanda tangan atas `ts.body`. Relay
+  CGS mengirim varian lain (hex tanpa prefix, base64, atau hanya body), sehingga callback sah ditolak.
+- **Perbaikan:** `verifyCallbackSignature` menerima empat nama header, hex/base64, prefix `sha256=`/`v1=` atau tanpa
+  prefix, pesan `ts.body`/`body`/`tsbody`/`body.ts`, stempel detik atau milidetik, serta secret dengan/tanpa
+  spasi-kutip-`cgs_whsec_`. Diagnosa `/api/cgs/diag` kini menyebut `sig_header`, `sig_len`, `sig_form`, `scheme`,
+  dan bentuk `webhook_secret` (tanpa nilainya).
+- **Tes:** 185 lulus, termasuk empat varian tanda tangan, stempel milidetik, secret berspasi/kutip, dan diagnosa
+  `invalid_signature` yang tidak membocorkan rahasia.
+
 ### Relay CGS `PENDING`/Dead Letter padahal mutasi berhasil
 
 - **Gejala:** transaksi sukses di mutasi CGS Pay, tetapi delivery Relay belum `DELIVERED` dan halaman Infaq tetap

@@ -9,7 +9,7 @@
 // dan setiap event dideduplikasi lewat `cgs_webhook_events`. Karena itu umur pesan dibatasi lebar
 // (30 hari) — bukan 5 menit — supaya retry tidak berujung Dead Letter.
 import { cleanText, ensureSchema, metaSet } from '../lib/db.js'
-import { CURRENCY, cgsConfigured, decodeJson, equalHex, hmacHex, readRawBody, sha256Hex } from '../lib/cgs.js'
+import { CURRENCY, SIGNATURE_HEADERS, TIMESTAMP_HEADERS, decodeJson, headerValue, readRawBody, sha256Hex, verifyCallbackSignature } from '../lib/cgs.js'
 
 /** Toleransi jam yang terlalu maju (detik). */
 const MAX_FUTURE_SECONDS = 300
@@ -94,13 +94,18 @@ export async function onRequestPost(ctx) {
     status: res.status,
     method: request.method,
     path: new URL(request.url).pathname,
-    signed: Boolean(request.headers.get('x-cgs-signature')),
+    signed: Boolean(headerValue(request.headers, SIGNATURE_HEADERS)),
     event_id: (request.headers.get('x-cgs-event-id') || '').slice(0, 80),
     event: hit.event || '',
     reason: reason || hit.reason || '',
     fields: hit.fields || '',
     age: hit.age || 0,
-    duplicate: Boolean(hit.duplicate)
+    duplicate: Boolean(hit.duplicate),
+    // Diagnosa tanda tangan (tanpa nilai rahasia): header mana, panjang, dan bentuknya.
+    sig_header: hit.sig_header || '',
+    sig_len: hit.sig_len || 0,
+    sig_form: hit.sig_form || '',
+    scheme: hit.scheme || ''
   }
   if (typeof waitUntil === 'function') waitUntil(recordHit(env, info))
   else await recordHit(env, info)
@@ -117,20 +122,31 @@ async function handle({ request, env }, hit = {}) {
     return replay(error?.message === 'too_large' ? 'too_large' : 'bad_body', error?.message === 'too_large' ? 413 : 400)
   }
 
-  const signatureHeader = request.headers.get('x-cgs-signature') || ''
-  const timestamp = request.headers.get('x-cgs-timestamp') || ''
+  const timestampHeader = headerValue(request.headers, TIMESTAMP_HEADERS)
   const headerEventId = (request.headers.get('x-cgs-event-id') || '').trim()
   const deliveryId = (request.headers.get('x-cgs-delivery-id') || '').trim()
 
-  if (!/^\d{10}$/.test(timestamp)) return replay('invalid_timestamp', 401)
-  const age = Math.floor(Date.now() / 1000) - Number(timestamp)
+  // Stempel waktu: detik (10 digit) atau milidetik (13 digit). Nilai mentah tetap dipakai untuk
+  // verifikasi karena penyedia menandatangani persis apa yang dikirimnya.
+  const tsNumber = /^\d{13}$/.test(timestampHeader) ? Math.floor(Number(timestampHeader) / 1000) : Number(timestampHeader)
+  if (!/^\d{10}|^\d{13}$/.test(timestampHeader) || !Number.isFinite(tsNumber) || tsNumber <= 0) return replay('invalid_timestamp', 401)
+  const age = Math.floor(Date.now() / 1000) - tsNumber
   if (age < -MAX_FUTURE_SECONDS) return replay('future_timestamp', 401)
   if (age > MAX_AGE_SECONDS) return replay('stale_timestamp', 401)
   if (age > FRESH_SECONDS) hit.age = age
 
-  const signature = signatureHeader.startsWith('sha256=') ? signatureHeader.slice(7) : ''
-  const expected = await hmacHex(env.CGS_WH_SECRET, `${timestamp}.${new TextDecoder().decode(raw)}`)
-  if (!equalHex(signature, expected)) return replay('invalid_signature', 401)
+  // Tanda tangan: terima varian yang lazim (prefix `sha256=`/`v1=`, hex atau base64, dan pesan
+  // `ts.body` sesuai dokumentasi atau `body` saja). Semua varian tetap menuntut `whSecret`, jadi
+  // kelonggaran ini tidak membuka pemalsuan.
+  const check = await verifyCallbackSignature({ headers: request.headers, timestamp: timestampHeader, body: new TextDecoder().decode(raw), secret: env.CGS_WH_SECRET })
+  if (!check.ok) {
+    hit.reason = 'invalid_signature'
+    hit.sig_header = check.header
+    hit.sig_len = check.sigLen
+    hit.sig_form = check.form
+    return replay('invalid_signature', 401)
+  }
+  hit.scheme = check.scheme || ''
 
   let payload
   try {

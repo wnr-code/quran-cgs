@@ -311,6 +311,92 @@ test('webhook: tanda tangan, identitas, dan deduplikasi', async () => {
   })
 })
 
+test('webhook: tanda tangan diterima dalam beberapa bentuk (tanpa prefix, base64, body saja, stempel ms)', async () => {
+  const cases = [
+    {
+      name: 'hex tanpa prefix sha256=',
+      sign: (ts, raw) => createHmac('sha256', SECRET).update(`${ts}.${raw}`).digest('hex')
+    },
+    {
+      name: 'base64 dari ts.body',
+      sign: (ts, raw) => createHmac('sha256', SECRET).update(`${ts}.${raw}`).digest('base64')
+    },
+    {
+      name: 'hex atas body saja',
+      sign: (_ts, raw) => createHmac('sha256', SECRET).update(raw).digest('hex')
+    },
+    {
+      name: 'prefix v1=',
+      sign: (ts, raw) => `v1=${createHmac('sha256', SECRET).update(`${ts}.${raw}`).digest('hex')}`
+    }
+  ]
+  for (const item of cases) {
+    const env = baseEnv()
+    const a = await makeAttempt(env)
+    const payload = paidPayload()
+    payload.data.metadata.external_reference = a.reference
+    const raw = JSON.stringify(payload)
+    const ts = Math.floor(Date.now() / 1000)
+    const res = await call(env, '/api/cgs/webhook', {
+      method: 'POST',
+      body: raw,
+      headers: { 'content-type': 'application/json', 'X-CGS-Event-Id': `cgs_evt_${item.name.replace(/\W/g, '')}`, 'X-CGS-Timestamp': String(ts), 'X-CGS-Signature': item.sign(ts, raw) }
+    })
+    assert.equal(res.status, 200, `${item.name}: diterima`)
+    assert.equal(env.DB._db.prepare('SELECT status FROM cgs_payment_attempts').get().status, 'PAID', `${item.name}: dilunasi`)
+  }
+
+  // Stempel waktu dalam milidetik (13 digit) juga diterima.
+  const env = baseEnv()
+  const a = await makeAttempt(env)
+  const payload = paidPayload()
+  payload.data.metadata.external_reference = a.reference
+  const raw = JSON.stringify(payload)
+  const ms = Date.now()
+  const signed = createHmac('sha256', SECRET).update(`${ms}.${raw}`).digest('hex')
+  const res = await call(env, '/api/cgs/webhook', {
+    method: 'POST',
+    body: raw,
+    headers: { 'content-type': 'application/json', 'X-CGS-Event-Id': 'cgs_evt_ms', 'X-CGS-Timestamp': String(ms), 'X-CGS-Signature': `sha256=${signed}` }
+  })
+  assert.equal(res.status, 200, 'stempel milidetik diterima')
+})
+
+test('webhook: secret dengan spasi/kutip di tepi tetap cocok; secret salah dicatat di diag', async () => {
+  const env = { DB: fakeD1(), CGS_APP_API_KEY: KEY, CGS_WH_SECRET: `  "${SECRET}"\n`, CGS_DIAG_TOKEN: 'tok' }
+  const a = await makeAttempt(env)
+  const payload = paidPayload()
+  payload.data.metadata.external_reference = a.reference
+  const raw = JSON.stringify(payload)
+  const ts = Math.floor(Date.now() / 1000)
+  const res = await call(env, '/api/cgs/webhook', {
+    method: 'POST',
+    body: raw,
+    headers: { 'content-type': 'application/json', 'X-CGS-Event-Id': 'cgs_evt_secret_spasi', 'X-CGS-Timestamp': String(ts), 'X-CGS-Signature': `sha256=${createHmac('sha256', SECRET).update(`${ts}.${raw}`).digest('hex')}` }
+  })
+  assert.equal(res.status, 200, 'spasi & kutip di tepi secret tidak menggagalkan verifikasi')
+
+  // Secret benar-benar salah: 401 dengan diagnosa bentuk tanda tangan (tanpa nilai rahasia).
+  const bad = baseEnv()
+  const b = await makeAttempt(bad)
+  const p2 = paidPayload()
+  p2.data.metadata.external_reference = b.reference
+  const raw2 = JSON.stringify(p2)
+  const ts2 = Math.floor(Date.now() / 1000)
+  const res2 = await call(bad, '/api/cgs/webhook', {
+    method: 'POST',
+    body: raw2,
+    headers: { 'content-type': 'application/json', 'X-CGS-Event-Id': 'cgs_evt_secret_salah', 'X-CGS-Timestamp': String(ts2), 'X-CGS-Signature': `sha256=${createHmac('sha256', 'secret-lain').update(`${ts2}.${raw2}`).digest('hex')}` }
+  })
+  assert.equal(res2.status, 401)
+  const diag = await (await call({ ...bad, CGS_DIAG_TOKEN: 'tok' }, '/api/cgs/diag?token=tok')).json()
+  assert.equal(diag.last_webhook.reason, 'invalid_signature')
+  assert.equal(diag.last_webhook.sig_header, 'x-cgs-signature')
+  assert.equal(diag.last_webhook.sig_len, 71)
+  assert.equal(diag.last_webhook.sig_form, 'hex')
+  assert.ok(!JSON.stringify(diag.last_webhook).includes(SECRET), 'secret tidak bocor di diagnosa')
+})
+
 test('webhook: retry Relay bertanda tangan lama tetap diterima (bukan Dead Letter)', async () => {
   const env = baseEnv()
   const a = await makeAttempt(env)
@@ -576,6 +662,9 @@ test('diagnosa /api/cgs/diag: butuh token, tanpa rahasia, sebut galat & metode',
   )
   assert.equal(body.ok, true)
   assert.deepEqual(body.configured, { api_key: true, wh_secret: true, donation_ingest: false, cgs_mode: true })
+  assert.equal(body.webhook_secret.present, true)
+  assert.equal(body.webhook_secret.api_key_prefix, false, 'secret webhook bukan API key')
+  assert.ok(!JSON.stringify(body.webhook_secret).includes(SECRET), 'nilai secret tidak pernah dikirim')
   assert.equal(body.last_error.code, 'checkout_unavailable')
   assert.equal(body.last_error.host, 'jahat.example')
   assert.equal(body.methods.http, 200)

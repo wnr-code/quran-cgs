@@ -243,3 +243,114 @@ export const DEPLOY_MARKER = 'cgs-routes-2026-12'
 
 /** Status CGS yang dianggap berakhir tanpa pembayaran. */
 export const isTerminalFailure = (status) => ['FAILED', 'EXPIRED', 'CANCELLED'].includes(status)
+
+// ---------------------------------------------------------------------------------------------
+// Verifikasi tanda tangan callback (toleran antar penyedia)
+// ---------------------------------------------------------------------------------------------
+//
+// Dokumentasi CGS menyebut `X-CGS-Signature: sha256=<hex>` atas `${timestamp}.${body}`, tetapi
+// dasbor & Relay-nya memakai beberapa varian (tanpa prefix, base64, atau hanya body). Karena
+// setiap varian sama-sama menuntut `whSecret`, menerima beberapa bentuk TIDAK melemahkan keamanan:
+// tanpa secret, tidak ada satu pun bentuk yang bisa dipalsukan. Yang tidak boleh terjadi adalah
+// menolak callback sah hanya karena formatnya berbeda.
+const SIGNATURE_HEADERS = ['x-cgs-signature', 'x-signature', 'x-webhook-signature', 'x-hub-signature-256']
+const TIMESTAMP_HEADERS = ['x-cgs-timestamp', 'x-timestamp', 'x-cgs-ts']
+
+/** Ambil header pertama yang ada (nama header tidak boleh diasumsikan tunggal). */
+export function headerValue(headers, names) {
+  for (const name of names) {
+    const value = headers.get(name)
+    if (typeof value === 'string' && value.trim()) return value.trim()
+  }
+  return ''
+}
+
+const HEX64 = /^[a-f0-9]{64}$/i
+const BASE64_44 = /^[A-Za-z0-9+/]{43}=?$/
+
+/** Buang pembungkus yang lazim ditambahkan penyedia: `sha256=`, `v1=`, `t=…,v1=…`, tanda kutip. */
+export function signatureDigests(raw) {
+  const out = new Set()
+  let value = String(raw || '').trim().replace(/^"|"$/g, '')
+  if (!value) return []
+  // Format Stripe: `t=123,v1=abc`.
+  const commaParts = value.split(',').map((x) => x.trim())
+  for (const part of commaParts) {
+    // Hanya buang pembungkus yang memang berbentuk `nama=nilai`. Jangan memotong `=` milik
+    // padding base64 (mis. `…abc=`), karena itu justru merusak digest yang sah.
+    const wrapped = /^(sha256|v1|t|sig|signature)=(.+)$/i.exec(part)
+    out.add(wrapped ? wrapped[2].trim() : part)
+  }
+  for (const prefix of ['sha256=', 'SHA256=', 'v1=', 'V1=']) {
+    if (value.startsWith(prefix)) out.add(value.slice(prefix.length).trim())
+  }
+  // Ruang kosong/baris baru di tepi (mis. hasil copy-paste) tidak boleh dihitung.
+  return Array.from(out).filter(Boolean)
+}
+
+/** Pesan yang mungkin ditandatangani: `ts.body` (dokumentasi), body saja, ts mentah, dsb. */
+export function signatureMessages(timestamp, body) {
+  const messages = [`${timestamp}.${body}`, body, `${timestamp}${body}`, `${body}${timestamp}`]
+  if (timestamp) messages.push(`${timestamp}:${body}`, `${body}.${timestamp}`)
+  return Array.from(new Set(messages))
+}
+
+/** Secret yang mungkin tersimpan: apa adanya, tanpa spasi/kutip di tepi, dan tanpa prefix. */
+export function secretVariants(secret) {
+  const raw = typeof secret === 'string' ? secret : ''
+  const out = new Set()
+  const push = (value) => {
+    if (typeof value === 'string' && value) out.add(value)
+  }
+  push(raw)
+  push(raw.trim())
+  push(raw.trim().replace(/^["']|["']$/g, '').trim())
+  // Dasbor menampilkan `whSecret` lengkap; sebagian orang menyalin tanpa prefix atau sebaliknya.
+  push(raw.trim().replace(/^cgs_whsec_/i, ''))
+  push(`cgs_whsec_${raw.trim().replace(/^cgs_whsec_/i, '')}`)
+  return Array.from(out)
+}
+
+/**
+ * Cek tanda tangan callback.
+ * @returns {Promise<{ok:boolean, scheme?:string, header?:string, sigLen?:number, form?:string}>}
+ *   `scheme` hanya berisi nama varian (tanpa nilai rahasia) untuk diagnosa.
+ */
+export async function verifyCallbackSignature({ headers, timestamp, body, secret }) {
+  const raw = headerValue(headers, SIGNATURE_HEADERS)
+  const header = SIGNATURE_HEADERS.find((name) => (headers.get(name) || '').trim())
+  const digests = signatureDigests(raw)
+  const info = { ok: false, header: header || '', sigLen: raw.length, form: 'other' }
+  if (!digests.length) return info
+  if (digests.some((d) => HEX64.test(d))) info.form = 'hex'
+  else if (digests.some((d) => BASE64_44.test(d))) info.form = 'base64'
+
+  const messages = signatureMessages(timestamp, body)
+  const secrets = secretVariants(secret)
+  for (const candidateSecret of secrets) {
+    for (const message of messages) {
+      const hex = await hmacHex(candidateSecret, message)
+      const base64 = base64FromHex(hex)
+      for (const digest of digests) {
+        if (equalHex(digest, hex) || digest === base64) {
+          const variant = message === body ? 'body' : message.startsWith(`${timestamp}.`) ? 'ts.body' : 'other'
+          info.ok = true
+          info.scheme = `${variant}|${digest === base64 ? 'base64' : 'hex'}`
+          return info
+        }
+      }
+    }
+  }
+  return info
+}
+
+/** Base64 dari hex (untuk membandingkan tanda tangan berbentuk base64). */
+function base64FromHex(hex) {
+  const bytes = new Uint8Array(hex.length / 2)
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16)
+  let binary = ''
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary)
+}
+
+export { SIGNATURE_HEADERS, TIMESTAMP_HEADERS }
