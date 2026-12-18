@@ -50,22 +50,33 @@ sempit. Sekarang (`src/components/basmalah.js` + `.basmalah-line` di `src/styles
   QS 9 tanpa basmalah). Basmalah di dalam ayat tidak pernah memakai gaya ini.
 - Dipakai di mode gulir (kartu di atas awal surah) dan mode halaman mushaf (`pagesHtml`).
 
-### CTA "Unduh di Play Store" (khusus web)
+### CTA Play Store gaya iklan (khusus web)
 
-`src/components/play-cta.js` + `.play-cta` di `src/styles/main.css`:
+`src/components/play-cta.js` + `.play-cta` di `src/styles/main.css`. Tujuannya bukan sekadar kartu
+tautan, tetapi **banner iklan Play Store** yang tombolnya langsung menuju pemasangan.
 
-- **Hanya peramban web.** Tidak muncul di APK Capacitor (`isNativePlatform()`), di aplikasi hasil
-  pasang Play/TWA (referrer `android-app://`), maupun di PWA terpasang (`display-mode: standalone`).
-- Irama **sekali tiap menit**: kartu naik dari bawah layar (`translateY(100% + 24px)` → `0`), bertahan
-  `PLAY_CTA_VISIBLE_MS` (12 s), lalu turun sendiri sehingga bisa muncul lagi pada menit berikutnya.
-- Bukan embed/iframe Play: kartu HTML sendiri, di atas navigasi bawah dan mini player
+- **Tampil seperti iklan**: kartu kaca bergradasi emerald→emas, ikon aplikasi 56 px, label
+  `Gratis di Google Play`, nama aplikasi, satu baris manfaat, dan tombol pil **Pasang** berikon unduh.
+  Ada kilau (`play-cta-sheen`) yang melintas pelan seperti banner, kartu naik dari bawah layar
+  (`translateY(calc(100% + 24px))` → `0`) dan turun sendiri.
+- **Langsung menuju pemasangan**: di Android tombol memakai
+  `intent://details?id=id.cgs.quranku#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=<URL Play>;end`
+  sehingga aplikasi Play Store terbuka **tepat di halaman QuranKu** (pengguna tinggal menekan
+  "Instal"); di desktop/iOS tautan langsung ke halaman Play. Tautan `intent://` dibuka di tab yang
+  sama (tab baru memblokir peluncuran aplikasi), tautan web di tab baru.
+  Pemasangan **tanpa konfirmasi pengguna tidak mungkin** dari peramban — tidak ada API-nya — jadi
+  `intent://` adalah jalur terdekat yang tersedia.
+- **Hanya peramban web**: tidak muncul di APK Capacitor (`isNativePlatform()`), di aplikasi hasil
+  pasang Play/TWA (`document.referrer` `android-app://`), atau di PWA terpasang
+  (`display-mode: standalone`).
+- **Irama**: kemunculan pertama `PLAY_CTA_FIRST_MS` (9 s) supaya langsung terlihat seperti iklan,
+  lalu **sekali tiap menit** (`PLAY_CTA_EVERY_MS`), bertahan `PLAY_CTA_VISIBLE_MS` (15 s), lalu turun.
+- Bukan embed/iframe Play. Tidak pernah muncul saat lembar/popup terbuka (`body.sheet-open`) atau
+  saat tab tidak aktif (`visibilityState`), dan diletakkan di atas navigasi bawah plus mini player
   (`bottom: calc(var(--nav-h) + var(--player-h) + var(--safe-b) + 12px)`).
-- Tidak pernah muncul saat lembar/popup terbuka (`body.sheet-open`) — penting agar tidak menutupi
-  formulir dan instruksi pembayaran infaq — dan tidak muncul saat tab tidak aktif.
-- Tombol tutup memberi jeda `PLAY_CTA_SNOOZE_MS` (10 menit) per sesi; menekan "Play Store" menjeda
-  lebih lama karena pengguna sudah diarahkan. Mengubah perilaku menjadi "selalu tiap menit tanpa jeda"
-  cukup dengan menurunkan nilai jeda ke `0`.
-- `prefers-reduced-motion`: transisi dimatikan (kartu muncul langsung tanpa meluncur).
+- Tombol tutup memberi jeda `PLAY_CTA_SNOOZE_MS` (10 menit) per sesi; menekan **Pasang** menjeda
+  6× lebih lama karena pengguna sudah diarahkan ke Play.
+- `prefers-reduced-motion`: transisi dan kilau dimatikan (kartu muncul langsung).
 
 ### Atribusi sumber: hanya Kemenag RI di halaman pengguna
 
