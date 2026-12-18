@@ -59,7 +59,9 @@ function similarity(a, b) {
   return same / Math.max(wa.size, wb.size)
 }
 
-const LATIN_CHARS = /^[\p{Script=Latin}0-9\s'’‘.,()\-–—:;!??"/&%+*=×…]+$/u
+// Transliterasi memakai tanda seperti ` (ain) dan karakter Latin tambahan (ḫ, ṣ, dl), jadi
+// penyaringan cukup: bukan Arab, memuat huruf Latin, dan tanpa sisa markup.
+const BAD_CHARS = /[<>{}|\uFFFD]/
 /** Seberapa mirip dua teks Indonesia (kata fungsi ikut dihitung, bukan hanya kata panjang). */
 function idSimilarity(a, b) {
   const bag = (s) => new Set(norm(s).split(' ').filter(Boolean))
@@ -77,7 +79,7 @@ function idSimilarity(a, b) {
  */
 function looksLatin(line, arti) {
   const s = String(line || '').trim()
-  if (!s || isArabic(s) || !LATIN_CHARS.test(s)) return false
+  if (!s || isArabic(s) || BAD_CHARS.test(s) || !/\p{Script=Latin}{2,}/u.test(s)) return false
   if (s.split(/\s+/).length < 2) return false
   if (arti && idSimilarity(s, arti) >= 0.5) return false
   return true
@@ -211,6 +213,7 @@ async function main() {
 
   const filled = []
   const diag = []
+  const pageDiag = []
   const missing = []
   const failed = []
   let changed = 0
@@ -262,7 +265,7 @@ async function main() {
       if (idx >= 0) cursor = idx + 1
       order.push({ section, start: idx })
     }
-    diag.push({ cat: cat.name, lines: lines.length, found: order.filter((row) => row.start >= 0).length, sections: sections.length, sample: lines.filter((line) => isArabic(line)).length })
+    pageDiag.push({ cat: cat.name, lines: lines.length, found: order.filter((row) => row.start >= 0).length, sections: sections.length, sample: lines.filter((line) => isArabic(line)).length })
     for (let k = 0; k < order.length; k++) {
       const next = order.slice(k + 1).find((row) => row.start >= 0)
       const entry = order[k]
@@ -329,7 +332,7 @@ async function main() {
     lines.push('')
   }
   lines.push('## Diagnosa halaman', '')
-  for (const row of diag) lines.push(`- ${row.cat}: ${row.lines} baris · ${row.sample} baris Arab · bagian ditemukan ${row.found}/${row.sections}`)
+  for (const row of pageDiag) lines.push(`- ${row.cat}: ${row.lines} baris · ${row.sample} baris Arab · bagian ditemukan ${row.found}/${row.sections}`)
   lines.push('')
   for (const row of filled.slice(0, 120)) lines.push(`- ${row.cat} → ${row.title} · bacaan ${row.part}: ${row.latin.slice(0, 90)}${row.latin.length > 90 ? '…' : ''}`)
   if (missing.length) {
