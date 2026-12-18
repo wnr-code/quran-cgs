@@ -2089,12 +2089,11 @@ test('delapan kategori doa NU tambahan: teks dari koleksi NU, atribusi, dan stat
   assert.equal(extra.categories.reduce((n, c) => n + c.count, 0), 87)
   assert.equal(base.categories.length + extra.categories.length, 14)
   assert.equal(base.categories.reduce((n, c) => n + c.items.length, 0) + extra.categories.reduce((n, c) => n + c.count, 0), 149)
-  // Teks berasal dari koleksi NU di server sendiri, yang ditandai belum diverifikasi; aplikasi wajib menyebutkannya.
-  assert.equal(extra.keterangan_verifikasi.status, 'belum_diverifikasi')
-  assert.equal(extra.keterangan_verifikasi.sumber_penyusunan, 'AI')
-  assert.match(extra.keterangan_verifikasi.keterangan, /belum diverifikasi oleh manusia/)
-  assert.equal(extra.keterangan_verifikasi.berkas, 'https://cdn.v1.quran.cgs.my.id/NU/online/doa/index.json')
-  assert.match(extra.note, /disusun AI, belum diverifikasi manusia/)
+  // Keterangan sumber memakai alamat API publik, bukan alamat berkas internal.
+  assert.equal(extra.keterangan_sumber.api, 'https://v1.quran.cgs.my.id/nu')
+  assert.equal(extra.keterangan_sumber.dokumentasi, 'https://v1.quran.cgs.my.id/nu/developers')
+  assert.match(extra.note, /dihimpun dari koleksi NU Online/)
+  assert.doesNotMatch(JSON.stringify(extra), /belum[_ ]diverifikasi|disusun AI|cdn\.v1\./, 'data doa tidak memuat istilah internal atau status verifikasi')
   assert.ok(existsSync('scripts/doa-extra-fill.mjs'), 'skrip pengambilan teks tersimpan di repositori')
   const ids = new Set(base.categories.flatMap((c) => c.items.map((d) => d.id)))
   const titles = new Set(base.categories.flatMap((c) => c.items.map((d) => d.title)))
@@ -2120,8 +2119,9 @@ test('delapan kategori doa NU tambahan: teks dari koleksi NU, atribusi, dan stat
         continue
       }
       withText++
-      assert.match(item.note, /belum diverifikasi manusia/, `atribusi verifikasi: ${item.id}`)
-      assert.match(item.note, /Latin dari halaman quran\.nu\.or\.id\./, `keterangan latin: ${item.id}`)
+      assert.match(item.note, /^Sumber teks: NU Online\. Bagian “.+”\./, `atribusi sumber: ${item.id}`)
+      assert.match(item.note, /Transliterasi Latin dari halaman yang sama\./, `keterangan latin: ${item.id}`)
+      assert.doesNotMatch(item.note, /belum diverifikasi|disusun AI/, `tanpa istilah internal: ${item.id}`)
       for (const x of parts) {
         assert.match(x.ar, /[\u0600-\u06FF]/, `teks Arab: ${item.id}`)
         assert.ok(x.arti && !/[\u0600-\u06FF]/.test(x.arti), `terjemahan berbahasa Indonesia: ${item.id}`)
@@ -2159,7 +2159,8 @@ test('delapan kategori doa NU tambahan: teks dari koleksi NU, atribusi, dan stat
   assert.match(doaPage, /Jelajahi \$\{NU_TITLE_TOTAL\} judul doa/)
   // Jumlah offline dihitung dari data, bukan angka tetap.
   assert.match(doaPage, /NU_OFFLINE_TOTAL = NU_CATEGORIES\.reduce\(\(n, c\) => n \+ c\.items\.filter\(\(d\) => Array\.isArray\(d\.parts\) && d\.parts\.length\)\.length, 0\)/)
-  assert.match(doaPage, /disusun AI dan belum diverifikasi manusia/)
+  assert.doesNotMatch(doaPage, /belum diverifikasi|disusun AI|Quran Edge/, 'halaman doa tidak memuat istilah internal')
+  assert.match(doaPage, /dihimpun dari NU Online/)
   assert.match(doaPage, /c\.sourceOnly \? 'judul' : 'doa'/)
   assert.match(doaPage, /href="\/infaq"/)
   // Tautan sumber eksternal tidak ditampilkan di halaman doa; rujukan dijelaskan di halaman Sumber Data.
@@ -2178,8 +2179,13 @@ test('delapan kategori doa NU tambahan: teks dari koleksi NU, atribusi, dan stat
   assert.doesNotMatch(inbox, /Quran NU Online/)
   const sources = readFileSync('src/data/sources.js', 'utf8')
   assert.match(sources, /name: 'Quran NU Online/)
-  assert.match(sources, /Koleksi NU Quran Edge \(belum diverifikasi\)/)
-  assert.match(sources, /belum diverifikasi manusia/)
+  assert.match(sources, /name: 'Koleksi Doa NU Online'/)
+  assert.match(sources, /url: 'https:\/\/v1\.quran\.cgs\.my\.id\/nu'/)
+  assert.match(sources, /url: 'https:\/\/v1\.quran\.cgs\.my\.id\/nu\/developers'/)
+  assert.match(sources, /url: 'https:\/\/v1\.quran\.cgs\.my\.id',/)
+  assert.match(sources, /name: 'API Al-Qur’an v1'/)
+  assert.match(sources, /name: 'API Doa & Bacaan NU v1'/)
+  assert.doesNotMatch(sources, /cdn\.v1\.|belum diverifikasi|belum_diverifikasi|disusun AI|Quran Edge/, 'Sumber Data tidak memuat alamat internal atau istilah verifikasi')
 })
 
 test('beranda: ikon ucapan sesuai waktu & penyemangat berujukan ayat', async () => {

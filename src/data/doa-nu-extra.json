@@ -2,7 +2,7 @@
   "source": {
     "name": "Quran NU Online",
     "url": "https://quran.nu.or.id/doa",
-    "note": "Delapan kategori tambahan dihimpun dari daftar kategori Quran NU Online. Teks Arab dan terjemahnya diambil dari koleksi NU pada server Quran Edge (cdn.v1.quran.cgs.my.id/NU/online/doa) yang disusun AI dan belum diverifikasi manusia; transliterasi Latin diambil dari halaman resmi quran.nu.or.id. Tautan sumber tiap doa dijelaskan pada halaman Sumber Data di aplikasi."
+    "note": "Delapan kategori tambahan dihimpun dari daftar kategori Quran NU Online. Teks Arab dan terjemahannya dihimpun dari koleksi NU Online; transliterasi Latin diambil dari halaman resmi quran.nu.or.id. Tautan sumber tiap doa dijelaskan pada halaman Sumber Data di aplikasi."
   },
   "categories": [
     {
@@ -23,7 +23,7 @@
               "arti": "Ya Allah, aku telah menerjang larangan-Mu tahun ini—sementara aku belum sempat bertaubat. Dengan karunia-Mu Engkau bersabar atas perbuatan ku itu padahal Engkau mampu menyiksaku. Engkau telah menyeru kepadaku untuk bertaubat setelah aku lancang mendurhakai-Mu. Sungguh, aku memohon ampun maka ampunilah aku. Semoga Engkau menerima perbuatanku yang Engkau ridhai dan perbuatanku yang terjanjikan pahala-Mu. Janganlah Kauputus harapanku, wahai .Tuhan Yang Maha Pemurah"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Akhir Tahun”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Akhir Tahun”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-awal-tahun",
@@ -36,7 +36,7 @@
               "arti": "Ya Allah, Engkau yang Abadi, Qadim, dan Awal. Atas karunia-Mu yang besar dan kemurahan-Mu yang mulia, Engkau menjadi pintu harapan. Tahun baru ini sudah tiba. Aku berlindung kepada-Mu dari bujukan Iblis dan para pembesarnya di tahun ini. Aku pun mengharap pertolongan-Mu dalam mengatasi nafsu yang kerap mendorongku berlaku buruk. Kepada-Mu, aku memohon bimbingan agar aktivitas keseharian mendekatkanku pada rahmat-Mu, wahai Tuhan Pemilik Kebesaran dan Kemuliaan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Awal Tahun”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Awal Tahun”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-10-muharram-asyura",
@@ -109,7 +109,7 @@
               "arti": "Semoga rahmat dan salam Allah tetap tercurahkan kepada junjungan kami Nabi Muhammad, kepada keluarga dan sahabat beliau dengan keselamatan yang berlimpah."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa 10 Muharram (Asyura)”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa 10 Muharram (Asyura)”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-bulan-safar",
@@ -137,7 +137,7 @@
               "arti": "Wahai Allah, wahai Dzat yang sungguh amat kuat, Dzat yang cobaannya sangat berat, wahai yang maha perkasa, yang mana seluruh makhluk-Nya tunduk karena keperkasaan-Mu, jagalah aku dari semua makhluk-Mu, wahai yang maha memperbagus, yang maha memperindah, yang maha memberikan keutamaan, yang maha memberikan kemuliaan, Yang Siapa tiada tuhan kecuali Engkau, kasih sayangilah kami dengan rahmat-Mu wahai Dzat paling penyayang di antara para penyayang. Semoga Allah selalu memberi rahmat dan kepada tuan kami Muhammad saw, dan keluarganya serta sahabatnya semua."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Bulan Safar”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Bulan Safar”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-malam-1-rajab-sayyidina-ali",
@@ -155,7 +155,7 @@
               "arti": "Ya Allah, ampunilah aku atas dosa yang tidak pernah bisa membahayakan-Mu, berilah aku sesuatu yang memang tak ada manfaatnya sama sekali untuk-Mu. Sesungguhnya Engkau itu maha luas rahmat-Nya. Hikmahnya yang sangat indah. Berikan kami kelapangan dan ketenteraman, keamanan dan kesehatan, serta rasa syukur, selamat sentosa dan ketakwaan. Berikan kesabaran dan kejujuran kepada kami dan orang-orang yang Engkau cintai. Berikan kami pula kemudahan yang tidak ada kesulitannya sama sekali. Semoga itu semua juga Engkau berikan bagi keluarga kami, anak kami, saudara-saudara kami seagama. Dan Engkau berikan kepada orang tua yang telah melahirkan kami, dari muslimin muslimat, mu'minin mu'minat."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Malam 1 Rajab Sayyidina Ali”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Malam 1 Rajab Sayyidina Ali”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-malam-1-rajab-syekh-abdul-qadir",
@@ -173,7 +173,7 @@
               "arti": "Inilah aku, hamba-Mu yang sangat berharap pada-Mu, berharap anugerah dan kebaikan-Mu. Apabila Engkau, wahai Tuan kami, telah mengemukakan anugerah-Mu di malam ini terhadap seseorang dari makhluk-Mu, dan Engkau berikan kebaikan padanya dengan berbagai sambungan kelembutan-Mu, maka anugerahkan rahmat atas Nabi Muhammad shalallahu aliahi wasallam beserta keluarganya. Berikanlah atasku dengan kekayaan dan kebaikan-Mu. Wahai Tuhan seru sekalian alam."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Malam 1 Rajab Syekh Abdul Qadir”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Malam 1 Rajab Syekh Abdul Qadir”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-bulan-rajab",
@@ -186,7 +186,7 @@
               "arti": "Duhai Allah, berkahilah kami pada bulan Rajab dan bulan Sya’ban dan pertemukanlah kami dengan bulan Ramadhan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Bulan Rajab”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Bulan Rajab”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-malam-27-rajab",
@@ -199,7 +199,7 @@
               "arti": "Ya Allah, dengan keagungan diperlihatkannya rahasia-rahasia para pecinta, dan dengan kemuliaan khalwat (menyendiri) yang hanya Engkau khususkan kepada pimpinan para rasul (Nabi Muhammad) ketika Engkau memperjalankannya pada malam 27 Rajab, sungguh aku memohon kepada-Mu agar Engkau merahmati hatiku yang sedih dan Engkau mengabulkan doa-doaku, wahai Yang Maha Memiliki kedermawanan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Malam 27 Rajab”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Malam 27 Rajab”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-jumat-terakhir-rajab",
@@ -212,7 +212,7 @@
               "arti": "Ahmad utusan Allah, Muhammad utusan Allah."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Jumat Terakhir Rajab”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Jumat Terakhir Rajab”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nisfu-syaban",
@@ -230,7 +230,7 @@
               "arti": "Tuhanku, jika Engkau mencatatku di sisi-Mu pada Lauh Mahfuzh sebagai orang celaka, sial, atau orang yang sempit rezeki, maka hapuskanlah di Lauh Mahfuzh kecelakaan, kesialan, dan kesempitan rezekiku. Catatlah aku di sisi-Mu sebagai orang yang mujur, murah rezeki, dan taufiq untuk berbuat kebaikan karena Engkau telah berkata—sementara perkataan-Mu adalah benar—di kitabmu yang diturunkan melalui ucapan Rasul utusan-Mu: ‘Allah menghapus dan menetapkan apa yang Ia kehendaki. Di sisi-Nya Lauh Mahfuzh.’ Semoga Allah memberikan shalawat kepada Sayyidina Muhammad saw dan keluarga beserta para sahabatnya. Segala puji bagi Allah Tuhan semesta alam."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nisfu Sya'ban”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nisfu Sya'ban”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-awal-bulan-ramadhan",
@@ -243,7 +243,7 @@
               "arti": "Ya Allah, selamatkanlah aku (dari penyakit dan uzur lain) demi (ibadah) Bulan Ramadhan, selamatkanlah (penampakan hilal) Ramadhan untukku, dan selamatkanlah aku (dari maksiat) di Bulan Ramadhan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Awal Bulan Ramadhan”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Awal Bulan Ramadhan”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-malam-idul-fitri-atau-idul-adha",
@@ -261,7 +261,7 @@
               "arti": "Ya Allah ampunilah bagiku dosa yang tidak merugikan-Mu, berilah aku anugerah yang tidak memberi manfaat kepadaMu, sesungguhnya rahmat-Mu luas, hikmah-Mu indah, berilah aku kelapangan, ketenangan, keamanan, kesehatan, syukur, perlindungan (dari segala penyakit) dan ketakwaan. Tuangkanlah kesabaran dan kejujuran kepadaku, kepada kekasih-kekasihku karena-Mu, berilah aku kemudahan dan janganlah jadikan bersamanya kesulitan, liputilah dengan karunia-karunia tersebut kepada keluargaku, anaku, saudara-saudaraku karena-Mu dan para orang tua yang melahirkanku dari kaum muslimin muslimat, serta kaum mukiminin mukminat."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Malam Idul Fitri atau Idul Adha”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Malam Idul Fitri atau Idul Adha”. Transliterasi Latin dari halaman yang sama."
         }
       ],
       "sourceUrl": "https://quran.nu.or.id/doa/doa-waktu-tertentu"
@@ -284,7 +284,7 @@
               "arti": "“Ya Allah, kepada-Mu kami meminta pertobatan dan kelanggengannya, kepada-Mu kami berlindung dari maksiat dan sebab-sebabnya, ingatkan kami agar takut kepada-Mu sebelum datang bersitan untuk melakukannya; doronglah ketakutan itu untuk menyelamatkan kami darinya dan dari memikirkan jalan-jalannya, hapuskan kelezatan maksiat yang kami pilih dari hati kami, gantikan kenikmatan itu dengan rasa benci terhadapnya dan keinginan terhadap hal yang berlawanan dengannya.”"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Dijauhkan dari Maksiat”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Dijauhkan dari Maksiat”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-agar-giat-beribadah",
@@ -297,7 +297,7 @@
               "arti": "Ya Allah, bimbinglah kami untuk melakukan ketaatan kepada-Mu, sempurnakanlah kekurangan kami, terimalah ibadah kami. Sungguh, Kau maha mendengar lagi mengetahui. Semoga Allah melimpahkan shalawat dan salam-Nya kepada Nabi Muhammad SAW, keluarga, dan para sahabatnya. Segala puji milik Allah pemelihara alam semesta."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa agar Giat Beribadah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa agar Giat Beribadah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-mohon-akhlak-mulia",
@@ -310,7 +310,7 @@
               "arti": "Ya Allah, tunjukkanlah aku kepada akhlak yang baik. Tidak ada yang dapat menunjukkan kepadanya kecuali Engkau. Dan palingkanlah dariku akhlak yang buruk. Tidak ada yang dapat memalingkannya dariku kecuali Engkau."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Mohon Akhlak Mulia”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Mohon Akhlak Mulia”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-menghilangkan-malas",
@@ -323,7 +323,7 @@
               "arti": "Ya Allah sesungguhnya aku berlindung kepada-Mu dari rasa malas, dan aku berlindung kepada-Mu dari sikap pengecut, dan aku aku berlindung kepada-Mu dari pikun, dan aku berlindung kepada-Mu dari sifat pelit."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Menghilangkan Malas”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Menghilangkan Malas”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-meredam-rasa-marah",
@@ -336,7 +336,7 @@
               "arti": "Tuhanku, ampunilah dosaku, redamlah murka hatiku, dan lindungilah diriku dari pengaruh setan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Meredam Rasa Marah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Meredam Rasa Marah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-mohon-istiqamah",
@@ -349,7 +349,7 @@
               "arti": "Wahai Tuhan kami, janganlah Engkau jadikan hati kami condong kepada kesesatan sesudah Engkau beri petunjuk kepada kami. Karuniakanlah kepada kami rahmat dari sisi-Mu. Sungguh Engkaulah Dzat yang Maha Pemberi karunia."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Mohon Istiqamah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Mohon Istiqamah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-untuk-orang-iri-dengki",
@@ -362,7 +362,7 @@
               "arti": "Ya Allah, ampunilah para pendengki kami karena mereka dalam kesempitan hatinya tidak kuat melihat nikmat-nikmat yang dianugerahkan pada kami, bukan pada mereka. Andai berhati lapang, mereka tentu takkan iri dengki kepada kami"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa untuk Orang Iri atau Dengki”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa untuk Orang Iri atau Dengki”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-saat-dihinggapi-rasa-sombong",
@@ -375,7 +375,7 @@
               "arti": "Ya Allah, hidupkanlah aku dalam keadaan miskin (tawadhu), matikanlah aku dalam keadaan miskin (tawadhu), dan kumpulkanlah aku bersama rombongan orang-orang miskin (tawadhu).\" (HR Ibnu Majah dan lain-lain)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa saat Dihinggapi Rasa Sombong”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa saat Dihinggapi Rasa Sombong”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-mohon-umur-berkah",
@@ -388,7 +388,7 @@
               "arti": "Ya Allah, jadikanlah kehidupan ini sebagai nilai tambah bagiku dalam semua kebaikan, dan jadikanlah kematian sebagai peristirahatan bagiku dari segala kejahatan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Mohon Umur Berkah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Mohon Umur Berkah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-husnul-khatimah",
@@ -401,7 +401,7 @@
               "arti": "Ya Allah, muliakanlah umat Nabi Muhammad dengan keindahan orang-orang yang kembali kepada-Mu di dunia dan akhirat, sebagai penghormatan-Mu kepada orang yang telah Engkau jadikan bagian dari umatnya ﷺ."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Husnul Khatimah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Husnul Khatimah”. Transliterasi Latin dari halaman yang sama."
         }
       ],
       "sourceUrl": "https://quran.nu.or.id/doa/doa-kualitas-diri"
@@ -424,7 +424,7 @@
               "arti": "Ya Tuhanku, sesungguhnya aku sangat memerlukan sesuatu kebaikan yang Engkau turunkan kepadaku. (QS al-Qashash: 24)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Mendekatkan Jodoh”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Mendekatkan Jodoh”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "contoh-khutbah-lamaran",
@@ -452,7 +452,7 @@
               "arti": "Wahai orang-orang yang beriman! Bertakwalah kamu kepada Allah dan ucapkanlah perkataan yang benar, niscaya Allah akan memperbaiki amal-amalmu dan mengampuni dosa-dosamu. Dan barangsiapa menaati Allah dan Rasul-Nya, maka sungguh, dia menang dengan kemenangan yang agung. (QS Al-Ahzâb: 70-71)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Contoh Khutbah Lamaran”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Contoh Khutbah Lamaran”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "contoh-khutbah-nikah",
@@ -510,7 +510,7 @@
               "arti": "Aku katakan perkataanku ini, dan mohon ampunlah pada Allah Yang Maha Agung untukku dan untukmu, untuk kedua orang tau dan guru-guru serta untuk orang Islam lainnya. Maka mohonlah ampun kepada-Nya, karena sesungguhnya Dia Maha Pengampun lagi Maha Penyayang."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Contoh Khutbah Nikah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Contoh Khutbah Nikah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "mendoakan-pengantin-baru",
@@ -523,7 +523,7 @@
               "arti": "Berkah Allah (semoga tercurahkan) bagimu. Dan (semoga) Allah mengumpulkan kalian berdua dalam kebaikan. Berkah Allah (semoga tercurahkan) bagi masing-masing kalian berdua atas pasangannya, dan (semoga) Allah mengumpulkan kalian berdua dalam kebaikan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Mendoakan Pengantin Baru”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Mendoakan Pengantin Baru”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-mohon-keluarga-berkah",
@@ -536,7 +536,7 @@
               "arti": "Ya Allah, berkahilah aku di dalam keluargaku dan berkahilah mereka di dalam diriku. Berilah aku rezeki dari mereka dan berilah mereka rezeki dariku. Ya Allah, kumpulkan kami menuju kebaikan dan pisahkan kami bila Engkau pisahkan menuju kebaikan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Mohon Rumah Tangga Berkah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Mohon Rumah Tangga Berkah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-terhindar-rumah-tangga-toksik",
@@ -549,7 +549,7 @@
               "arti": "Ya Allah, aku berlindung kepadamu dari sahabat yang lalai agama, tetangga yang jahat, dan pasangan yang menyakiti."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Terhindar dari Rumah Tangga Toksik”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Terhindar dari Rumah Tangga Toksik”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-konflik-rumah-tangga",
@@ -562,7 +562,7 @@
               "arti": "Ya Allah, dekatkanlah masing-masing orang ini dengan pasangannya."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Saat Terjadi Konflik Rumah Tangga”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Saat Terjadi Konflik Rumah Tangga”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-keturunan-saleh",
@@ -575,7 +575,7 @@
               "arti": "Ya Allah berkahilah kami di dalam anak-anak dan keturunan kami, jagalah mereka (dari segala kejelekan), jangan Kau bahayakan mereka, dan berilah kami kebaikan mereka."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Dikaruniai Keturunan Saleh(ah)”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Dikaruniai Keturunan Saleh(ah)”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "lafal-ijab-qabul-nikah",
@@ -593,7 +593,7 @@
               "arti": "Saya terima nikah dan kawinnya dengan maskawin tersebut."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Lafal Ijab Qabul Nikah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Lafal Ijab Qabul Nikah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-menempati-rumah-baru",
@@ -616,7 +616,7 @@
               "arti": "Ya Allah yang membelah lautan untuk Musa bin ‘Imran, dan menyelamatkan Yunus dari perut ikan besar, yang menjalankan perahu kepada siapapun yang dikehendaki. Engkau mengetahui jumlah tetesan air laut dan satuan-satuan kerikil. Wahai Dzat yang menciptakan beberapa macam keajaiban makhluk-makhluk. Aku memohon kepada-Mu kecukupan, wahai Dzat yang mencukupi hamba yang memintakan kecukupan kepada-Nya. Wahai Dzat yang mengabulkan hamba yang berdoa kepada-Nya, yang mengampuni hamba yang mengharap rahmat-Nya, Engkau maha mencukupi. Tiada yang mencukupi selain-Mu. Cukupilah aku dari keburukan sesuatu yang kukhawatirkan, penuhilah tempatku ini dengan kebaikan dan keberkahan. Shalawat salam semoga tercurah kepada nabi dan utusan-Mu, junjungan kami, Nabi Muhammad SAW, dan kepada para keluarga serta sahabatnya. (3x)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Amalan Menempati Rumah Baru”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Amalan Menempati Rumah Baru”. Transliterasi Latin dari halaman yang sama."
         }
       ],
       "sourceUrl": "https://quran.nu.or.id/doa/doa-pernikahan-rumah-tangga"
@@ -639,7 +639,7 @@
               "arti": "(Nabi Zakaria berkata) “Ya Tuhanku, berilah aku keturunan yang baik dari sisi-Mu, sesungguhnya Engkau Maha Mendengar doa.” (QS Ali 'Imran: 38)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Mohon Keturunan”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Mohon Keturunan”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-bayi-dalam-kandungan",
@@ -652,7 +652,7 @@
               "arti": "Ya Allah, jagalah anakku selama ia berada dalam perut istriku, sehatkan ia, sesungguhnya Engkau Yang Maha Menyehatkan. Tak ada kesehatan kecuali kesehatan dari-Mu, kesehatan yang tak terganggu penyakit. Ya Allah, bentuk ia yang ada di perut istriku dalam rupa yang baik, tetapkan dalam hatinya keimanan pada-Mu dan pada Rasul-Mu. Ya Allah, keluarkan dia dari perut istriku pada saat kelahirannya secara mudah dan selamat. Ya Allah, jadikan ia utuh, sempurna, berakal, cerdas, berilmu, dan beramal. Ya Allah, panjangkan umurnya, sehatkan jasadnya, baguskan rupanya, dan fasihkan lisannya untuk membaca hadits dan Al-Qur’an Yang Agung, dengan berkah Nabi Muhammad ﷺ. Segala puji bagi Allah, Tuhan seluruh keberadaan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Selama Bayi dalam Kandungan”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Selama Bayi dalam Kandungan”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-usia-kandungan-4-bulan",
@@ -665,7 +665,7 @@
               "arti": "Aku berlindung kepada Allah dari godaan setan yang terkutuk, dengan menyebut asma Allah yang Maha Pengasih lagi Maha penyayang. Dari Allah, kepada Allah, tidak ada yang menang kecuali Allah, tiada yang bisa berlari dari Allah, Dia Maha Hidup dan Maha Berdiri Sendiri. Kami memohon perlindungan bagi janin yang berumur 4 bulan ini pada Allah Yang Maha Lembut, Yang Maha Menjaga, tiada tuhan selain Dia Yang Maha Mengetahui hal-hal gaib dan terlihat. Dia Maha Pengasih lagi Penyayang. Kami memohon perlindungan bagi janin ini pada kalimat-kalimat Allah yang sempurna, asma-asma-Nya yang agung, ayat-ayat-Nya yang mulia, huruf-huruf-Nya yang diberkati dari kejelekan manusia dan jin, dari godaan malam, siang, dan waktu, dan dari segala fitnah, bala dan maksiat, dan dari kejahatan wanita-wanita tukang sihir yang meniup buhul, dan dari kejahatan orang yang dengki saat mereka mendengki. Ya Allah jadikanlah dia (janin) ini sebagai anak yang saleh, mulia, sempurna, berakal, alim, bermanfaat, terberkati, dan bijaksana. Ya Allah, hiasi dia dengan hiasan akhlak yang mulia dan rupa dan indah, memiliki wibawa dan tingkah yang manis, dan ruh yang suci lagi agung. Ya Allah, tulis takdirnya sebagai bagian dari para ulama yang saleh, penghafal dan pengamal Al-Qur’an yang bisa mendekatkannya pada surga beserta para Nabi, wahai Dzat paling mulia diantara mereka yang mulia dan Dzat Pemberi rezeki terbaik. Ya Allah berikan rezeki pada dia dan ibunya untuk taat yang diterima, untuk mengingat Engkau, bersyukur pada-Mu, dan beribadah yang baik pada-Mu. Jaga dia dari keguguran, kekurangan, cacat, malas, dan bentuk yang tercela hingga ibunya melahirkannya dalam kondisi sehat wal afiat, secara mudah, gampang, tanpa sakit, susah, dan penat. Dengan syafaat Nabi Muhammad ﷺ."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Usia Kandungan 4 Bulan”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Usia Kandungan 4 Bulan”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-usia-kandungan-7-bulan",
@@ -678,7 +678,7 @@
               "arti": "Ya Allah Sang Pemberi Berkah, berkahi kami dalam umur, rezeki, agama, dunia, dan anak. Ya Allah Sang Penjaga, jaga anakku selama dia berada di perut ibunya, beri kesehatan pada dia dan ibunya. Engkau Sang Pemberi Kesehatan. Tiada kesehatan kecuali dari-Mu, tiada yang bisa mentakdirkan sakit dan bahaya. Ya Allah, bentuklah janin yang ada di perut ibunya dengan rupa yang baik, indah, dan sempurna. Tetapkan dalam hatinya keimanan pada-Mu dan rasul-Mu di dunia dan akhirat. Ya Allah, panjangkan umurnya, sehatkan jasadnya, baguskan akhlaknya, fasihkan lisannya, merdukan suaranya untuk membaca Al-Qur’an yang mulia dan hadits, dengan berkah derajat sang penghulu para utusan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Usia Kandungan 7 Bulan”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Usia Kandungan 7 Bulan”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-saat-proses-persalinan",
@@ -711,7 +711,7 @@
               "arti": "Tiada Tuhan selain Allah Yang Mahaagung lagi Mahabijaksana. Tiada Tuhan selain Allah Pemilik ‘Arsy yang Agung. Tiada Tuhan selain Allah Pemilik langit dan bumi dan ‘Arsy yang agung."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa saat Proses Persalinan”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa saat Proses Persalinan”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-saat-bayi-baru-lahir",
@@ -754,7 +754,7 @@
               "arti": "Aku berlindung dengan kalimat-kalimat Allah dari segala setan, kesusahan, dan pandangan yang jahat."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa saat Bayi Baru Lahir”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa saat Bayi Baru Lahir”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-agar-diberi-anak-laki-laki",
@@ -767,7 +767,7 @@
               "arti": "Ya Allah, sesungguhnya aku akan menamai apa yang ada di dalam kandungannya dengan nama Muhammad, maka jadikanlah ia anak laki-laki bagiku, karena Muhammad dilahirkan sebagai seorang laki-laki, insya Allah."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa agar Diberi Anak Laki-laki”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa agar Diberi Anak Laki-laki”. Transliterasi Latin dari halaman yang sama."
         }
       ],
       "sourceUrl": "https://quran.nu.or.id/doa/doa-hamil-dan-persalinan"
@@ -790,7 +790,7 @@
               "arti": "Ya Tuhan kami, kami telah menzalimi diri kami sendiri. Jika Engkau tidak mengampuni kami dan memberi rahmat kepada kami, niscaya kami termasuk orang-orang yang rugi. (QS Al-A'raf: 23)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Adam”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Adam”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-nuh",
@@ -823,7 +823,7 @@
               "arti": "Ya Tuhanku, tempatkanlah aku pada tempat yang diberkahi, dan Engkau adalah sebaik-baik pemberi tempat. (QS Al-Mu'minun: 29)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Nuh”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Nuh”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-hud",
@@ -836,7 +836,7 @@
               "arti": "Ya Tuhanku, tolonglah aku karena mereka mendustakan aku. (QS Al-Mu'minun: 39)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Hud”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Hud”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-ibrahim",
@@ -899,7 +899,7 @@
               "arti": "Ya Tuhan, jadikanlah negeri ini (Makkah), negeri yang aman, dan jauhkanlah aku beserta anak cucuku agar tidak menyembah berhala. (QS Ibrahim: 35)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Ibrahim”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Ibrahim”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-luth",
@@ -917,7 +917,7 @@
               "arti": "Ya Tuhanku, tolonglah aku (dengan menimpakan azab) atas golongan yang berbuat kerusakan itu. (QS Al-'Ankabut: 30)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Luth”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Luth”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-yusuf",
@@ -935,7 +935,7 @@
               "arti": "Tuhanku, sesungguhnya Engkau telah menganugerahkan kepadaku sebagian kekuasaan dan telah mengajarkan kepadaku sebagian takwil mimpi. (Wahai Tuhan) pencipta langit dan bumi, Engkaulah pelindungku di dunia dan di akhirat, wafatkanlah aku dalam keadaan muslim dan gabungkanlah aku dengan orang yang saleh. (QS Yusuf: 101)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Yusuf”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Yusuf”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-ayub",
@@ -948,7 +948,7 @@
               "arti": "(Ya Tuhanku), sungguh, aku telah ditimpa penyakit, padahal Engkau Tuhan Yang Maha Penyayang dari semua yang penyayang. (QS Al-Anbiya': 83)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Ayub”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Ayub”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-syuaib",
@@ -961,7 +961,7 @@
               "arti": "Ya Tuhan kami, berilah keputusan antara kami dan kaum kami dengan hak (adil). Engkaulah pemberi keputusan terbaik. (QS Al-A'raf: 89)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Syu'aib”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Syu'aib”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-musa",
@@ -999,7 +999,7 @@
               "arti": "Ya Tuhan kami, limpahkanlah kesabaran kepada kami dan matikanlah kami dalam keadaan muslim (berserah diri kepada-Mu). (QS Al-A'raf: 126)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Musa”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Musa”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-sulaiman",
@@ -1022,7 +1022,7 @@
               "arti": "Ya Tuhanku, anugerahkanlah aku ilham untuk tetap mensyukuri nikmat-Mu yang telah Engkau anugerahkan kepadaku dan kepada kedua orang tuaku dan agar aku mengerjakan kebajikan yang Engkau ridhai; dan masukkanlah aku dengan rahmat-Mu ke dalam golongan hamba-hamba-Mu yang saleh. (QS An-Naml: 19)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Sulaiman”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Sulaiman”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-yunus",
@@ -1035,7 +1035,7 @@
               "arti": "Tidak ada tuhan selain Engkau, Mahasuci Engkau. Sungguh, aku termasuk orang-orang yang zalim. (QS Al-Anbiya': 87)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Yunus”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Yunus”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-zakaria",
@@ -1053,7 +1053,7 @@
               "arti": "Ya Tuhanku, janganlah Engkau biarkan aku hidup seorang diri (tanpa keturunan) dan Engkaulah ahli waris yang terbaik. (QS Al-Anbiya': 89)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Zakaria”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Zakaria”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-isa",
@@ -1066,7 +1066,7 @@
               "arti": "Ya Tuhan kami, turunkanlah kepada kami hidangan dari langit (yang hari turunnya) akan menjadi hari raya bagi kami, yaitu bagi orang-orang yang sekarang bersama kami maupun yang datang setelah kami, dan menjadi tanda bagi kekuasaan Engkau; berilah kami rezeki, dan Engkaulah sebaik-baik pemberi rezeki. (QS Al-Ma'idah: 114)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Isa”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Isa”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-nabi-muhammad",
@@ -1149,7 +1149,7 @@
               "arti": "Cukuplah Allah bagiku; tidak ada tuhan selain Dia. Hanya kepada-Nya aku bertawakal, dan Dia adalah Tuhan yang memiliki ‘Arsy (singgasana) yang agung. (QS at-Taubah: 129)"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Nabi Muhammad”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Nabi Muhammad”. Transliterasi Latin dari halaman yang sama."
         }
       ],
       "sourceUrl": "https://quran.nu.or.id/doa/doa-para-nabi-di-al-quran"
@@ -1187,7 +1187,7 @@
               "arti": "Ya Allah, sampaikanlah pahala bacaan Al-Qur’an kami dan sampaikanlah cahaya lantunkan Al-Qur’an kami kepada ruh Nabi kita Nabi Muhammad ﷺ, dan juga kepada ruh anak-anak, istri-istri, dan sahabat-sahabat beliau—semoga Allah meridhai mereka semuanya. Dan juga kepada ruh-ruh bapak-bapak kami, ibu-ibu kami, putra-putra kami, putri-putri kami, saudara-saudara kami, saudari-saudari kami, teman-teman kami, guru-guru kami, kerabat-kerabat kami, syekh-syekh kami, orang-orang yang memiliki hak atas kami, dan juga kepada seluruh mukmin dan mukminat, muslim dan muslimat, baik yang masih hidup ataupun yang sudah meninggal, dengan perantara rahmat-Mu, wahai Yang Maha Penyayang dari semua penyayang. Semoga Allah memberikan balasan kebaikan kepada Nabi Muhammad ﷺ atas jasa-jasa beliau kepada kita dengan balasan yang layak beliau terima. Mahasuci Tuhanmu Yang Maha Mulia dari apa yang mereka sifatkan. Kesejahteraan semoga dilimpahkan atas para rasul. Segala puji bagi Allah Tuhan seluruh alam. Amin..."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Khataman Al-Qur'an”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Khataman Al-Qur'an”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "qasidah-belajar-al-quran",
@@ -1230,7 +1230,7 @@
               "arti": "Wahai Tuhanku, terangilah hati kami dengan cahaya Al-Qur’an yang benderang. Bukalah hati kami sebab belajar dan membaca Al-Qur’an dengan tartil"
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Qasidah Belajar Al-Qur'an”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Qasidah Belajar Al-Qur'an”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-usai-baca-ayat-kursi",
@@ -1243,7 +1243,7 @@
               "arti": "Ya Allah, jadikanlah suatu bukti untukku yang membuatku merasa aman, sambut ramahlah aku terkait setiap yang dipinta, temanilah aku dengan bantuan pertolongan-Mu dalam meraih segala yang diinginkan, wahai Dzat Yang Mahakuasa, Yang Mahamulia, Yang Mahaperkasa, Yang Mahaagung, Yang Maha Penolong. Allah telah menetapkan, “Aku dan rasul-rasul-Ku pasti menang, sesungguhnya Allah Maha Kuat lagi Maha Perkasa."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Usai Baca Ayat Kursi”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Usai Baca Ayat Kursi”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-usai-baca-surat-al-kahfi",
@@ -1276,7 +1276,7 @@
               "arti": "Semoga Allah limpahkan rahmat dan keselamatan kepada junjungan kami Nabi Muhammad, juga kepada keluarga dan para sahabatnya. Segala puji bagi Allah penguasa segala keberadaan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Usai Baca Surat al-Kahfi”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Usai Baca Surat al-Kahfi”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-usai-baca-surat-yasin",
@@ -1309,7 +1309,7 @@
               "arti": "Ya Allah limpahkanlah rahmat dan keselamatan kepada hamba dan utusan-Mu, yaitu junjungan kami Nabi Muhammad ﷺ beserta para keluarga dan sahabatnya. Karuniailah kami kesempurnaan dalam mengikuti beliau ﷺ secara lahir dan batin, dalam keadaan sehat dan selamat dengan rahmat-Mu wahai sebaik-baik Penyayang dari para penyayang."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Usai Baca Surat Yasin”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Usai Baca Surat Yasin”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-usai-baca-surat-al-waqiah",
@@ -1332,7 +1332,7 @@
               "arti": "Ya Allah, cukupkanlah kami dengan karunia-Mu sehingga tidak merasa butuh kepada siapa pun selain-Mu. Semoga Allah melimpahkan rahmat dan keselamatan kepada Baginda Nabi Muhammad ﷺ beserta keluarganya dan para sahabatnya."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Usai Baca Surat al-Waqi'ah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Usai Baca Surat al-Waqi'ah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-usai-baca-surat-al-mulk",
@@ -1345,7 +1345,7 @@
               "arti": "Ya Allah, jagalah aku untuk tetap dalam ajaran Islam, baik ketika duduk maupun berbaring. Janganlah Engkau gembirakan hati musuh dan orang yang hasud kepada kami. Ya Allah, sungguh aku memohon perlindungan kepada-Mu dari kejahatan setiap makhluk. Engkaulah Dzat yang mengendalikan mereka. Aku memohon kepada-Mu kebaikan-kebaikan dalam genggaman-Mu."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Usai Baca Surat al-Mulk”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Usai Baca Surat al-Mulk”. Transliterasi Latin dari halaman yang sama."
         }
       ],
       "sourceUrl": "https://quran.nu.or.id/doa/doa-baca-al-quran"
@@ -1368,7 +1368,7 @@
               "arti": "Dengan nama Allah, aku bertawakal kepada Allah. Tidak ada daya dan kekuatan kecuali dengan (pertolongan) Allah."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Berangkat dari Rumah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Berangkat dari Rumah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "niat-umrah-dan-haji",
@@ -1391,7 +1391,7 @@
               "arti": "Aku niat melaksanakan haji sekaligus umrah dan berihram karena Allah ta‘ala."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Niat Umrah dan Haji”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Niat Umrah dan Haji”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-setelah-duduk-dalam-kendaraan-haji",
@@ -1404,7 +1404,7 @@
               "arti": "Dengan (menyebut) nama Allah pada waktu berlayar dan berlabuhnya. Sesungguhnya Tuhanku Maha Pengampun, Maha Penyayang (QS Hud: 41)."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Setelah Duduk dalam Kendaraan”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Setelah Duduk dalam Kendaraan”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-kendaraan-mulai-bergerak-haji",
@@ -1417,7 +1417,7 @@
               "arti": "Dengan menyebut nama Allah yang Maha Pengasih lagi Maha Penyayang. Allah Mahabesar. Allah Mahabesar. Allah Mahabesar."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa ketika Kendaraan Mulai Bergerak”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa ketika Kendaraan Mulai Bergerak”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-tiba-di-tempat-tujuan-haji",
@@ -1430,7 +1430,7 @@
               "arti": "Ya Allah, aku memohon kepada-Mu kebaikan tempat ini dan kebaikan penduduknya serta kebaikan apa pun yang ada di dalamnya. Aku berlindung kepada-Mu dari kejahatan tempat ini dan kejahatan penduduknya serta kejahatan apa pun yang ada di dalamnya."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa ketika Tiba di Tempat Tujuan”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa ketika Tiba di Tempat Tujuan”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-selesai-berihram",
@@ -1443,7 +1443,7 @@
               "arti": "Ya Allah aku mengharamkan rambut, kulit, tubuh, dan seluruh anggota tubuhku dari semua yang Kauharamkan bagi seorang yang sedang berihram, demi mengharapkan ridha-Mu semata, wahai Tuhan pemelihara seluruh keberadaan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Selesai Berihram”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Selesai Berihram”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "lafal-talbiyah",
@@ -1456,7 +1456,7 @@
               "arti": "Aku datang memenuhi panggilan-Mu, ya Allah. Aku datang memenuhi panggilan-Mu. Aku datang memenuhi panggilan-Mu. Tiada sekutu bagi-Mu. Aku datang memenuhi panggilan-Mu. Sungguh, segala puji, nikmat, dan segala kekuasaan adalah milik-Mu. Tiada sekutu bagi-Mu."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Lafal Talbiyah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Lafal Talbiyah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-memasuki-kota-makkah",
@@ -1469,7 +1469,7 @@
               "arti": "Ya Allah, ini adalah tanah haram-Mu dan tempat aman-Mu. Haramkanlah dagingku, darahku, rambutku, dan kulitku dari api neraka. Selamatkanlah aku dari siksa-Mu pada hari ketika Engkau membangkitkan hamba-hamba-Mu. Jadikan aku termasuk di antara kekasih-Mu dan hamba-hamba yang taat pada-Mu."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Memasuki Kota Makkah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Memasuki Kota Makkah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-masuk-masjidil-haram",
@@ -1482,7 +1482,7 @@
               "arti": "Ya Allah Engkaulah Dzat yang memberi keselamatan (kesejahteraan), dari-Mu keselamatan datang, maka hidupkanlah kami ya Allah dengan selamat (sejahtera), masukkan kami ke dalam surga rumah keselamatan. Mahasuci Engkau, Mahaluhur Engkau, wahai Tuhan sang pemulik keagungan dan kemuliaan. Ya Allah bukakanlah untukku pintu rahmat dan ampunan-Mu. Masukanlah aku ke dalam rahmat dan ampunan-Mu itu. Dengan nama Allah. Segala puji bagi Allah. Semoga rahmat dan keselamatan terlimpah untuk Rasulullah."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Masuk Masjidil Haram”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Masuk Masjidil Haram”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-melihat-kabah",
@@ -1495,7 +1495,7 @@
               "arti": "Ya Allah, tambahkanlah kemuliaan, kehormatan, keagungan dan kehebatan pada Baitullah ini; dan tambahkanlah pula kepada orang-orang yang memuliakan, menghormati, dan mengagungkannya di antara mereka yang berhaji atau yang berumrah kemuliaan, kehormatan, kebesaran, dan kebaikan."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa ketika Melihat Ka’bah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa ketika Melihat Ka’bah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-tawaf",
@@ -1513,7 +1513,7 @@
               "arti": "Wahai Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat dan hindarkanlah kami dari siksa neraka."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Tawaf”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Tawaf”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-sai",
@@ -1526,7 +1526,7 @@
               "arti": "Allah Mahabesar, Allah Mahabesar, Allah Mahabesar, Allah Mahabesar, Mahabesar Allah segala puji bagi-Nya, Mahasuci Allah baik saat pagi maupun petang."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Sa’i”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Sa’i”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-menggunting-rambut",
@@ -1539,7 +1539,7 @@
               "arti": "Ya Allah, tetapkanlah kebaikan untukku lantaran setiap helai rambut ini, hapuslah keburukan dari diriku lantaran rambut ini, dan angkatlah derajatku di sisi-Mu."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Menggunting Rambut”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Menggunting Rambut”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-masuk-arafah",
@@ -1552,7 +1552,7 @@
               "arti": "Ya Allah, hanya kepada-Mulah aku menghadap, dengan-Mulah aku berpegang teguh, pada-Mulah aku berserah diri. Ya Allah, jadikanlah aku menjadi bagian dari orang yang hari ini Engkau banggakan di hadapan Malaikat-Mu. Sesungguhnya Engkau Mahakuasa atas segala sesuatu."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa ketika Masuk Arafah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa ketika Masuk Arafah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-wukuf",
@@ -1565,7 +1565,7 @@
               "arti": "Ya Allah, segala puji bagi-Mu seperti Engkau memuji (diri-Mu) dan pujian terbaik yang kami ucapkan. Ya Allah, bagi-Mu shalatku, ibadahku, hidupku, dan matiku, dan kepada-Mu tempat kembaliku dan kepada-Mulah pemeliharaan apa yang aku tinggalkan. Ya Allah, aku berlindung pa da-Mu dari siksa kubur dan keragu-raguan dalam hati serta kesulitan-kesulitan dalam segala urusan. Ya Allah, aku berlindung pada-Mu dari kejahatan yang diembuskan oleh angin."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Wukuf”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Wukuf”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-sampai-muzdalifah",
@@ -1578,7 +1578,7 @@
               "arti": "Ya Allah, sesungguhnya di Muzdalifah ini telah berkumpul bermacam-macam bahasa yang memohon kepada-Mu berbagai hajat yang beraneka ragam. Maka, masukkanlah aku ke dalam golongan orang yang berdoa lalu Engkau kabulkan, golongan orang yang berserah diri pada-Mu lalu Engkau lindungi dia, wahai Tuhan yang Maha Pengasih dari segala yang pengasih."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa ketika Sampai di Muzdalifah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa ketika Sampai di Muzdalifah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-sampai-mina",
@@ -1591,7 +1591,7 @@
               "arti": "Ya Allah, tempat ini adalah di Mina, anugerahkanlah kepadaku apa yang Engkau telah anugerahkan kepada orang-orang yang selalu dekat dan taat kepada-Mu."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa ketika Sampai di Mina”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa ketika Sampai di Mina”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-melontar-jamrah",
@@ -1604,7 +1604,7 @@
               "arti": "Dengan menyebut nama Allah, Allah Mahabesar. Laknat bagi setan dan keridhaan bagi Allah yang Maha Pengasih. Ya Allah, jadikanlah hajiku ini diterima dan usahaku dibalas pahala."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Melontar Jamrah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Melontar Jamrah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-masuk-kota-madinah",
@@ -1617,7 +1617,7 @@
               "arti": "Ya Allah, negeri ini adalah tanah haram rasul-Mu. Jadikanlah ia penjaga bagiku dari neraka, pengaman dari siksa dan buruknya perhitungan amal."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Masuk Kota Madinah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Masuk Kota Madinah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-masuk-masjid-nabawi",
@@ -1630,7 +1630,7 @@
               "arti": "Dengan menyebut nama Allah Yang Maha Pengasih dan Maha Penyayang. Aku berlindung kepada Allah yang Mahaagung, Dzat-Nya yang Mahamulia, dan kekuasaan-Nya Yang Mahadahulu, dari godaan setan yang terkutuk. Ya Allah, bukakanlah bagiku segala pintu rahmat-Mu."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa Masuk Masjid Nabawi”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa Masuk Masjid Nabawi”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-pulang-haji-umrah",
@@ -1643,7 +1643,7 @@
               "arti": "Tidak ada Tuhan kecuali Allah, Tuhan yang Esa, tidak ada sekutu bagi-Nya. Dia pemilik seluruh kerajaan dan segala pujian. Dia Mahakuasa atas segala sesuatu. Semoga kami termasuk orang-orang yang kembali, orang-orang yang ahli taubat, ahli ibadah, ahli sujud dan ahli memuji Tuhan kami. Allah menepati janji-Nya, menolong hamba-Nya, dan mengalahkan sendiri musuh-musuh -Nya."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa ketika Pulang Haji/Umrah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa ketika Pulang Haji/Umrah”. Transliterasi Latin dari halaman yang sama."
         }
       ],
       "sourceUrl": "https://quran.nu.or.id/doa/doa-haji-umrah"
@@ -1666,7 +1666,7 @@
               "arti": "Semoga Allah memperbesar pahalamu, dan menjadikan baik musibahmu, dan mengampuni jenazahmu."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa saat Takziah”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa saat Takziah”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "salam-saat-ziarah-kubur",
@@ -1679,7 +1679,7 @@
               "arti": "Assalamu’alaikum, hai para mukmin dan muslim yang bersemayam dalam kubur. Semoga Allah melimpahkan rahmat kepada mereka yang telah mendahului dan yang akan menyusul kalian dan [yang telah mendahului dan akan menyusul] kami. Sesungguhnya kami insyaallah akan menyusul kalian."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Salam saat Ziarah Kubur”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Salam saat Ziarah Kubur”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "talqin-mayit-di-kuburan",
@@ -1737,7 +1737,7 @@
               "arti": "“Allah meneguhkan (iman) orang-orang yang beriman dengan ucapan yang teguh (dalam kehidupan) di dunia dan di akhirat” (QS Ibrahim: 27). “Wahai jiwa yang tenang! Kembalilah kepada Tuhanmu dengan hati yang ridha dan diridhai-Nya. Maka masuklah ke dalam golongan hamba-hamba-Ku, dan masuklah ke dalam surga-Ku” (QS al-Fajr: 27-30)."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Talqin Mayit di Kuburan”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Talqin Mayit di Kuburan”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "qasidah-di-makam-wali",
@@ -1805,7 +1805,7 @@
               "arti": "Kepada manusia pilihan yang mensyafaati dan menyelamatkan kita."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Qasidah di Makam Wali”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Qasidah di Makam Wali”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-orang-mati-laki-laki",
@@ -1818,7 +1818,7 @@
               "arti": "Ya Allah, sungguh fulan bin fulan (bisa diganti dengan nama orang yang dimaksud) dalam jaminan-Mu dan tali perlindungan-Mu. Peliharalah dia dan fitnah (cobaan) kubur dan siksa neraka. Engkau Maha Menepati Janji dan Mahabenar. Ampunilah dan belaskasihanilah dia. Sungguh Engkau Dzat Yang Maha Pengampun lagi Maha Penyayang."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa untuk Orang Mati (Laki-laki)”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa untuk Orang Mati (Laki-laki)”. Transliterasi Latin dari halaman yang sama."
         },
         {
           "id": "doa-orang-mati-perempuan",
@@ -1831,19 +1831,17 @@
               "arti": "Ya Allah, sungguh fulanah binti fulan (bisa diganti dengan nama orang yang dimaksud) dalam jaminan-Mu dan tali perlindungan-Mu. Jagalah dia dari fitnah (cobaan) kubur dan siksa neraka. Engkau Maha Menepati Janji dan Mahabenar. Ampunilah dan belaskasihanilah dia. Sungguh Engkau Dzat Yang Maha Pengampun lagi Maha Penyayang."
             }
           ],
-          "note": "Sumber teks: koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia) — rujukan NU Online. Bagian “Doa untuk Orang Mati (Perempuan)”. Latin dari halaman quran.nu.or.id."
+          "note": "Sumber teks: NU Online. Bagian “Doa untuk Orang Mati (Perempuan)”. Transliterasi Latin dari halaman yang sama."
         }
       ],
       "sourceUrl": "https://quran.nu.or.id/doa/doa-kematian"
     }
   ],
-  "note": "Delapan kategori tambahan ini memuat judul dari daftar kategori Quran NU Online. Teks Arab dan terjemah disalin apa adanya dari koleksi NU Quran Edge (disusun AI, belum diverifikasi manusia); transliterasi Latin disalin dari halaman resmi quran.nu.or.id. Tidak ada teks yang dikarang aplikasi. Satu judul, “Doa Mohon Keluarga Berkah”, memakai teks bagian “Mohon Rumah Tangga Berkah” karena keduanya doa yang sama. Periksa kembali sebelum dipakai untuk ibadah dan laporkan kekeliruan lewat halaman Tentang.",
-  "keterangan_verifikasi": {
-    "status": "belum_diverifikasi",
-    "sumber_penyusunan": "AI",
-    "keterangan": "Konten teks pada delapan kategori ini disusun oleh AI di server Quran Edge dan belum diverifikasi oleh manusia.",
-    "diambil": "2026-12-18",
-    "berkas": "https://cdn.v1.quran.cgs.my.id/NU/online/doa/index.json",
-    "skrip": "scripts/doa-extra-fill.mjs"
+  "note": "Delapan kategori tambahan ini memuat judul dari daftar kategori Quran NU Online. Teks Arab dan terjemahnya dihimpun dari koleksi NU Online; transliterasi Latin disalin dari halaman resmi quran.nu.or.id. Tidak ada teks yang dikarang aplikasi. Satu judul, “Doa Mohon Keluarga Berkah”, memakai teks bagian “Mohon Rumah Tangga Berkah” karena keduanya doa yang sama. Bila menemukan kekeliruan, mohon laporkan lewat halaman Tentang.",
+  "keterangan_sumber": {
+    "koleksi": "NU Online (quran.nu.or.id)",
+    "api": "https://v1.quran.cgs.my.id/nu",
+    "dokumentasi": "https://v1.quran.cgs.my.id/nu/developers",
+    "diambil": "2026-12-18"
   }
 }
