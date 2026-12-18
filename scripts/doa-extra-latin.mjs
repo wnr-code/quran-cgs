@@ -190,7 +190,12 @@ function alignParts(parts, triples) {
         .sort((a, b) => a.sim - b.s)
       return candidates[0] ? candidates[0].line : ''
     })
-    out.set(index, { latins: latins.filter(Boolean), size: window.length, score: best.score })
+    out.set(index, {
+      latins: latins.filter(Boolean),
+      size: window.length,
+      score: best.score,
+      sample: window[0].ahead.map((line) => line.slice(0, 70)).join(' ⏐ ')
+    })
     cursor = best.end + 1
   }
   return out
@@ -285,6 +290,14 @@ async function main() {
         const row = aligned.get(index)
         if (!row || row.latins.length !== row.size) {
           skipped++
+          diag.push({
+            cat: cat.name,
+            title: item.title,
+            part: index + 1,
+            reason: !row
+              ? 'tidak ada jendela teks Arab yang cocok (≥0,85)'
+              : `Latin terdeteksi ${row.latins.length}/${row.size} · skor ${row.score.toFixed(2)} · contoh: ${row.sample}`
+          })
           continue
         }
         part.latin = row.latins.join('\n\n')
@@ -310,6 +323,11 @@ async function main() {
     `Kategori gagal diambil: **${failed.length}**`,
     ''
   ]
+  if (diag.length) {
+    lines.push('## Diagnosa bagian bermasalah', '')
+    for (const row of diag) lines.push(`- ${row.cat} → ${row.title} · bagian ${row.part}: ${row.reason}`)
+    lines.push('')
+  }
   lines.push('## Diagnosa halaman', '')
   for (const row of diag) lines.push(`- ${row.cat}: ${row.lines} baris · ${row.sample} baris Arab · bagian ditemukan ${row.found}/${row.sections}`)
   lines.push('')
