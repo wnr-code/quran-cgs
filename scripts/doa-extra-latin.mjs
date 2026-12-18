@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+// Lengkapi transliterasi Latin untuk doa di src/data/doa-nu-extra.json.
+//
+// Berkas CDN koleksi NU (cdn.v1.quran.cgs.my.id/NU/online/doa) hanya memuat Arab + terjemahan,
+// sedangkan halaman resmi quran.nu.or.id menampilkan Arab, Latin, dan terjemahan. Skrip ini
+// membaca halaman resmi per kategori, mengambil baris Latin yang berada di antara teks Arab dan
+// terjemahannya, lalu mencocokkannya ke bagian yang sudah tersimpan.
+//
+// Keamanan: teks Arab TIDAK diubah. Latin hanya dipakai bila teks Arab pada halaman sumber cocok
+// dengan teks Arab yang tersimpan (kemiripan ≥ 0,85) dan baris itu benar-benar transliterasi
+// (bukan terjemahan, bukan teks Arab). Bagian yang tidak lolos dibiarkan kosong dan dilaporkan.
+//
+// Pemakaian:
+//   node scripts/doa-extra-latin.mjs             # hitung saja
+//   node scripts/doa-extra-latin.mjs --report    # tulis docs/DOA-EXTRA-LATIN-REPORT.md
+//   node scripts/doa-extra-latin.mjs --write     # tulis data + laporan
+import { readFileSync, writeFileSync } from 'node:fs'
+
+const CDN = (process.env.NU_CDN || 'https://cdn.v1.quran.cgs.my.id/NU/online/doa').replace(/\/$/, '')
+const SITE = (process.env.NU_SITE || 'https://quran.nu.or.id/doa').replace(/\/$/, '')
+const EXTRA = 'src/data/doa-nu-extra.json'
+const REPORT = 'docs/DOA-EXTRA-LATIN-REPORT.md'
+const write = process.argv.includes('--write')
+const report = write || process.argv.includes('--report')
+
+const ALIAS = { 'doa-mohon-keluarga-berkah': 'Mohon Rumah Tangga Berkah' }
+
+const norm = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’'`"“”]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+// Buang harakat dan tanda baca Arab agar teks sumber dan teks tersimpan bisa dibandingkan.
+const bareArabic = (s) =>
+  String(s || '')
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u064B-\u0652]/g, '')
+    .replace(/[^\u0621-\u064A\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+const isArabic = (s) => /[\u0600-\u06FF]/.test(s)
+const words = (s) => new Set(String(s || '').split(' ').filter((w) => w.length > 1))
+
+function similarity(a, b) {
+  const wa = words(bareArabic(a))
+  const wb = words(bareArabic(b))
+  if (!wa.size || !wb.size) return 0
+  let same = 0
+  for (const w of wa) if (wb.has(w)) same++
+  return same / Math.max(wa.size, wb.size)
+}
+
+const LATIN_CHARS = /^[\p{Script=Latin}0-9\s'’‘.,()\-–—:;!??"/&%+*=×…]+$/u
+/** Baris Latin yang sah: bukan Arab, berhuruf Latin, minimal dua kata, dan bukan terjemahan. */
+function looksLatin(line, arti) {
+  const s = String(line || '').trim()
+  if (!s || isArabic(s) || !LATIN_CHARS.test(s)) return false
+  if (s.split(/\s+/).length < 2) return false
+  if (arti && norm(s) === norm(arti)) return false
+  // Terjemahan Indonesia hampir selalu memuat kata fungsi khas; transliterasi tidak.
+  if (/\b(yang|dan|dengan|kepada|dari|untuk|adalah|kami|aku|engkau|allah|tuhan)\b/i.test(s) && /[.,]/.test(s) && s.length > 120) return false
+  return true
+}
+
+async function getText(url) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(url, { headers: { accept: 'text/html', 'accept-language': 'id' } })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      return await res.text()
+    } catch (error) {
+      if (attempt === 3) throw new Error(`${url} → ${error.message}`)
+      await new Promise((r) => setTimeout(r, 800 * attempt))
+    }
+  }
+}
+
+async function getJSON(url) {
+  const text = await getText(url)
+  return JSON.parse(text)
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', times: '×', mdash: '—', ndash: '–' }
+function decode(s) {
+  return String(s).replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, code) => {
+    if (code[0] === '#') {
+      const n = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10)
+      return Number.isFinite(n) ? String.fromCodePoint(n) : m
+    }
+    return ENTITIES[code.toLowerCase()] ?? m
+  })
+}
+
+/** HTML → baris teks berurutan (tanpa tag), cukup untuk membaca pola Arab–Latin–terjemahan. */
+function htmlToLines(html) {
+  const body = String(html)
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+  const spaced = body
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h[1-6]|blockquote|section|article|td|tr)>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+  return decode(spaced)
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter((line) => line.length > 1)
+}
+
+function selectSection(item, sections) {
+  const target = norm(item.title)
+  const exact = sections.find((s) => norm(s.name) === target)
+  if (exact) return exact
+  const alias = ALIAS[item.id]
+  if (alias) return sections.find((s) => norm(s.name) === norm(alias)) || null
+  return null
+}
+
+/** Kelompokkan satu bagian halaman menjadi rangkaian { ar, latin, arti }. */
+function triplesOf(block) {
+  const out = []
+  let i = 0
+  while (i < block.length) {
+    if (!isArabic(block[i])) {
+      i++
+      continue
+    }
+    const arParts = []
+    while (i < block.length && isArabic(block[i])) arParts.push(block[i++])
+    const latin = block[i] && !isArabic(block[i]) ? block[i] : ''
+    const arti = block[i + 1] && !isArabic(block[i + 1]) ? block[i + 1] : ''
+    if (latin && arti) out.push({ ar: arParts.join(' '), latin, arti })
+    i += arti ? 2 : latin ? 1 : 0
+  }
+  return out
+}
+
+const LATIN_NOTE = 'Latin dari halaman quran.nu.or.id.'
+const NO_LATIN_NOTE = 'Latin tidak tersedia di sumber; bacalah dari tulisan Arab.'
+
+async function main() {
+  const file = JSON.parse(readFileSync(EXTRA, 'utf8'))
+  const index = await getJSON(`${CDN}/index.json`)
+  const files = new Map((index.items || []).map((row) => [row.slug, row]))
+
+  const filled = []
+  const missing = []
+  const failed = []
+  let changed = 0
+
+  for (const cat of file.categories) {
+    const items = cat.items || []
+    const meta = files.get(cat.slug)
+    if (!items.length || !meta) {
+      if (items.length) failed.push({ cat: cat.name, reason: `kategori ${cat.slug} tidak ada di indeks CDN` })
+      continue
+    }
+    let sections
+    try {
+      sections = (await getJSON(`${CDN}/${meta.file}`))?.sections || []
+    } catch (error) {
+      failed.push({ cat: cat.name, reason: error.message })
+      continue
+    }
+    let lines
+    try {
+      lines = htmlToLines(await getText(`${SITE}/${cat.slug}`))
+    } catch (error) {
+      failed.push({ cat: cat.name, reason: error.message })
+      continue
+    }
+
+    // Posisi judul tiap bagian di halaman, berurutan.
+    const order = []
+    let cursor = 0
+    for (const section of sections) {
+      const key = norm(section.name)
+      let idx = -1
+      for (let i = cursor; i < lines.length; i++) {
+        if (norm(lines[i]) === key) {
+          idx = i
+          break
+        }
+      }
+      if (idx >= 0) cursor = idx + 1
+      order.push({ section, start: idx })
+    }
+    for (let k = 0; k < order.length; k++) {
+      const next = order.slice(k + 1).find((row) => row.start >= 0)
+      const entry = order[k]
+      if (entry.start < 0) continue
+      entry.block = lines.slice(entry.start + 1, next ? next.start : lines.length)
+    }
+
+    for (const item of items) {
+      const section = selectSection(item, sections)
+      const entry = section ? order.find((row) => row.section === section) : null
+      if (!entry || !entry.block) {
+        missing.push({ cat: cat.name, title: item.title, reason: 'bagian tidak ditemukan pada halaman sumber' })
+        continue
+      }
+      const triples = triplesOf(entry.block)
+      const parts = item.parts || []
+      let ok = 0
+      let skipped = 0
+      for (const part of parts) {
+        if (part.latin) {
+          ok++
+          continue
+        }
+        const scored = triples
+          .map((t) => ({ t, s: similarity(part.ar, t.ar) }))
+          .sort((a, b) => b.s - a.s)
+        const best = scored[0]
+        if (!best || best.s < 0.85 || !looksLatin(best.t.latin, part.arti)) {
+          skipped++
+          continue
+        }
+        part.latin = best.t.latin
+        ok++
+        changed++
+        filled.push({ cat: cat.name, title: item.title, part: parts.indexOf(part) + 1, latin: best.t.latin })
+      }
+      if (skipped) missing.push({ cat: cat.name, title: item.title, reason: `${skipped} bacaan tanpa Latin yang cocok (${triples.length} kandidat di halaman)` })
+      if (ok) {
+        item.note = String(item.note || '').replace(NO_LATIN_NOTE, LATIN_NOTE)
+        if (!item.note.includes(LATIN_NOTE)) item.note = `${item.note ? item.note + ' ' : ''}${LATIN_NOTE}`
+      }
+    }
+  }
+
+  const lines = [
+    '# Laporan pengisian transliterasi Latin',
+    '',
+    `Sumber Latin: ${SITE}/{kategori} (halaman resmi Quran NU Online) · ${new Date().toISOString().slice(0, 10)}`,
+    '',
+    `Bacaan terisi: **${filled.length}**`,
+    `Bagian bermasalah: **${missing.length}**`,
+    `Kategori gagal diambil: **${failed.length}**`,
+    ''
+  ]
+  for (const row of filled.slice(0, 120)) lines.push(`- ${row.cat} → ${row.title} · bacaan ${row.part}: ${row.latin.slice(0, 90)}${row.latin.length > 90 ? '…' : ''}`)
+  if (missing.length) {
+    lines.push('', '## Perlu ditinjau', '')
+    for (const row of missing) lines.push(`- ${row.cat} → ${row.title} · ${row.reason}`)
+  }
+  if (failed.length) {
+    lines.push('', '## Gagal', '')
+    for (const row of failed) lines.push(`- ${row.cat} · ${row.reason}`)
+  }
+
+  if (report) writeFileSync(REPORT, lines.join('\n') + '\n')
+  if (write && changed) writeFileSync(EXTRA, JSON.stringify(file, null, 2) + '\n')
+
+  console.log(JSON.stringify({ filled: filled.length, missing: missing.length, failed: failed.length, changed, wrote: Boolean(write && changed) }))
+  for (const row of missing.slice(0, 15)) console.log(`KOSONG ${row.cat} → ${row.title}: ${row.reason}`)
+  for (const row of failed.slice(0, 8)) console.log(`GAGAL ${row.cat}: ${row.reason}`)
+}
+
+main().catch((error) => {
+  console.error(`Gagal: ${error.message}`)
+  process.exit(1)
+})
