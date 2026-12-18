@@ -2857,3 +2857,25 @@ test('tema Soft Tactile: token siang & malam, keycap, cekung, dan kontras AA', (
     }
   }
 })
+
+test('notifikasi infaq: teks, kunci dedupe, dan ID notifikasi Android', async () => {
+  const { paidNoticeText, paidNoticeKey, paidNoticeId } = await import('../src/utils/payment-notice.js')
+
+  const { title, body } = paidNoticeText({ amount: 2000 })
+  assert.equal(title, 'Infaq diterima ✓')
+  assert.match(body, /^Rp2\.000 tercatat\./)
+  assert.match(body, /amal jariyah/)
+
+  // Tanpa nominal (mis. rekonsiliasi tanpa amount) teksnya tetap masuk akal.
+  assert.match(paidNoticeText({}).body, /^tercatat\./)
+
+  // Kunci dedupe stabil meski id dibungkus spasi.
+  assert.equal(paidNoticeKey(' pay_abc '), 'pay_abc')
+  assert.equal(paidNoticeKey(null), '')
+
+  // ID notifikasi harus bilangan bulat 32-bit positif dan stabil untuk id yang sama.
+  const id = paidNoticeId('pay_9abe9d44-3066-4b69-99ed-562e4ea0ae7d')
+  assert.ok(Number.isInteger(id) && id > 0 && id <= 2147483646)
+  assert.equal(id, paidNoticeId('pay_9abe9d44-3066-4b69-99ed-562e4ea0ae7d'))
+  assert.notEqual(id, paidNoticeId('pay_lain'))
+})

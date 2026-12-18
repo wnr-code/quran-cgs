@@ -149,6 +149,23 @@ ditampilkan sebelum halaman pembayaran dibuka.
 - Setiap penolakan mencatat `reason` (dan nama field `data` bila bentuknya tak dikenal) di `cgs:last_webhook`,
   sehingga `/api/cgs/diag` bisa menjawab "kenapa Relay mengulang" tanpa membuka log.
 
+### Notifikasi "infaq diterima" (APK Android & Web)
+
+Konfirmasi hanya dikirim setelah server memastikan status `PAID` dari callback bertanda tangan CGS —
+bukan dari halaman penyedia yang ditutup pengguna.
+
+- **APK Android (Capacitor):** notifikasi sistem lokal (`@capacitor/local-notifications`) pada kanal
+  `infaq`. Izin `POST_NOTIFICATIONS` diminta saat tombol bayar ditekan, bukan tiba-tiba.
+- **Web/PWA:** notifikasi sistem lewat Service Worker (`sw.js`, `notificationclick` membuka `/infaq`).
+  Bila izin belum/tidak diberikan, pesan singkat di dalam aplikasi tetap muncul.
+- **Selalu:** catatan permanen di Kotak Masuk aplikasi (`/infaq`), satu entri per upaya bayar.
+- Kunci dedupe `quranku:paid-notified:v1` memastikan satu upaya bayar tidak pernah menghasilkan dua
+  notifikasi, walaupun pemeriksaan status berjalan berkali-kali (polling, kembali dari aplikasi bank,
+  atau rekonsiliasi).
+- Kedatangan notifikasi saat aplikasi **tertutup total** memerlukan push server (FCM untuk APK,
+  Web Push/VAPID untuk web). Itu langkah terpisah dan tidak dipakai sekarang: notifikasi dikirim
+  saat pemeriksaan status berjalan, yaitu ketika aplikasi terbuka atau kembali ke depan.
+
 ### Rotasi whSecret aman (fitur CGS, 2026-12)
 
 Dashboard CGS menyediakan rotasi bertahap supaya callback tidak terputus:
