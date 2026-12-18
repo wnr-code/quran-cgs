@@ -33,6 +33,17 @@ Terakhir diperbarui: 16 Desember 2026 (versi 1.4.65 + infaq CGS Pay: semua instr
 - **Tes:** 185 lulus, termasuk empat varian tanda tangan, stempel milidetik, secret berspasi/kutip, dan diagnosa
   `invalid_signature` yang tidak membocorkan rahasia.
 
+### Rotasi kredensial CGS (whSecret & API key)
+
+- CGS merilis rotasi bertahap: kandidat whSecret dipasang sebagai `CGS_WH_SECRET_NEXT`, diverifikasi lewat
+  "Tes kandidat whSecret", lalu dikonfirmasi; nilai lama dipindah ke `CGS_WH_SECRET_PREVIOUS`.
+- Worker menerima **tiga slot sekaligus** (`callbackSecrets`), jadi `webhook.test` bertanda tangan kandidat
+  dijawab `200` dan tidak ada delivery yang gagal selama rotasi. `last_webhook.secret_slot` mencatat slot
+  yang dipakai, `/api/cgs/diag` menampilkan `webhook_secrets[]` beserta fingerprint tiap slot.
+- Fingerprint memakai normalisasi yang sama dengan dashboard: `HMAC-SHA256(trim(whSecret),
+  "quranku-cgs-webhook")` diambil 8 karakter. Dashboard menampilkan `c28a5b44` (aktif) / `324d34f4`
+  (kandidat) — bila berbeda dengan slot `active` kita, berarti nilai di Worker bukan secret aplikasi itu.
+
 ### Relay CGS `PENDING`/Dead Letter padahal mutasi berhasil
 
 - **Gejala:** transaksi sukses di mutasi CGS Pay, tetapi delivery Relay belum `DELIVERED` dan halaman Infaq tetap

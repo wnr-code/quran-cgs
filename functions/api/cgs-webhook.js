@@ -9,7 +9,7 @@
 // dan setiap event dideduplikasi lewat `cgs_webhook_events`. Karena itu umur pesan dibatasi lebar
 // (30 hari) — bukan 5 menit — supaya retry tidak berujung Dead Letter.
 import { cleanText, ensureSchema, metaSet } from '../lib/db.js'
-import { CURRENCY, SIGNATURE_HEADERS, TIMESTAMP_HEADERS, amountRelation, decodeJson, headerValue, readRawBody, sha256Hex, verifyCallbackSignature } from '../lib/cgs.js'
+import { CURRENCY, SIGNATURE_HEADERS, TIMESTAMP_HEADERS, amountRelation, callbackSecrets, decodeJson, headerValue, readRawBody, sha256Hex, verifyCallbackSignature } from '../lib/cgs.js'
 
 /** Toleransi jam yang terlalu maju (detik). */
 const MAX_FUTURE_SECONDS = 300
@@ -111,7 +111,8 @@ export async function onRequestPost(ctx) {
     sig_header: hit.sig_header || '',
     sig_len: hit.sig_len || 0,
     sig_form: hit.sig_form || '',
-    scheme: hit.scheme || ''
+    scheme: hit.scheme || '',
+    secret_slot: hit.secret_slot || ''
   }
   if (typeof waitUntil === 'function') waitUntil(recordHit(env, info))
   else await recordHit(env, info)
@@ -119,7 +120,9 @@ export async function onRequestPost(ctx) {
 }
 
 async function handle({ request, env }, hit = {}) {
-  if (!env?.CGS_WH_SECRET) return replay('not_configured', 503)
+  // Rotasi aman: aktif + kandidat (NEXT) + lama (PREVIOUS) boleh hidup bersamaan.
+  const secrets = callbackSecrets(env)
+  if (!secrets.length) return replay('not_configured', 503)
 
   let raw
   try {
@@ -147,7 +150,7 @@ async function handle({ request, env }, hit = {}) {
   // Tanda tangan: terima varian yang lazim (prefix `sha256=`/`v1=`, hex atau base64, dan pesan
   // `ts.body` sesuai dokumentasi atau `body` saja). Semua varian tetap menuntut `whSecret`, jadi
   // kelonggaran ini tidak membuka pemalsuan.
-  const check = await verifyCallbackSignature({ headers: request.headers, timestamp: timestampHeader, body: new TextDecoder().decode(raw), secret: env.CGS_WH_SECRET })
+  const check = await verifyCallbackSignature({ headers: request.headers, timestamp: timestampHeader, body: new TextDecoder().decode(raw), secrets })
   if (!check.ok) {
     hit.reason = 'invalid_signature'
     hit.sig_header = check.header
@@ -156,6 +159,7 @@ async function handle({ request, env }, hit = {}) {
     return replay('invalid_signature', 401)
   }
   hit.scheme = check.scheme || ''
+  hit.secret_slot = check.slot || ''
 
   let payload
   try {
