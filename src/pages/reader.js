@@ -112,7 +112,7 @@ export default async function reader(root, { params, query, initial }) {
         ${n > 1 ? `<a class="btn" href="/surah/${n - 1}">${icon('back')}Surah sebelumnya</a>` : '<span></span>'}
         ${n < 114 ? `<a class="btn" href="/surah/${n + 1}">Surah berikutnya${icon('forward')}</a>` : '<span></span>'}
       </nav>
-      <p class="edition-note">Teks: ${esc(surah.edition ? surah.edition.text : '-')}<br/>Terjemahan: ${esc(surah.edition ? surah.edition.translation : '-')}<br/>Juz & halaman: Mushaf Madinah (604 hlm).</p>
+      <p class="edition-note">Juz &amp; halaman: Mushaf Madinah (604 hlm).</p>
     </div>
     <div class="reader-audio-float" role="group" aria-label="Pemutar audio ayat">
       <div class="reader-audio-dock" id="reader-audio-dock">

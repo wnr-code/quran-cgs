@@ -41,7 +41,7 @@ const CAT_CARDS = [
   { tab: 'quran', name: "Doa dari Al-Qur'an", icon: 'quran', desc: 'Ayat-ayat doa, langsung dari mushaf', n: DOA_QURAN.length }
 ]
 const SOURCE_NOTE = {
-  nu: 'Seluruh kategori menyimpan teks Arab dan arti untuk dibaca offline. Enam kategori awal memuat Latin; delapan kategori tambahan tidak, karena sumbernya tidak menyediakan Latin. Teks delapan kategori tambahan berasal dari koleksi NU pada server Quran Edge yang disusun AI dan belum diverifikasi manusia, jadi periksa kembali sebelum dipakai untuk ibadah.',
+  nu: 'Seluruh kategori menyimpan teks Arab, Latin, dan arti untuk dibaca offline. Teks delapan kategori tambahan berasal dari koleksi NU pada server Quran Edge yang disusun AI dan belum diverifikasi manusia, dengan Latin dari halaman resmi quran.nu.or.id, jadi periksa kembali sebelum dipakai untuk ibadah.',
   dzikir: 'Teks Arab, Latin, dan arti tersedia offline. Judul kartu dan pemisahan bagian disusun QuranKu agar mudah diikuti.',
   tahlil: 'Urutan dan bacaan mengikuti susunan Lengkap; pemenggalan dan sebagian terjemahan diringkas oleh QuranKu. Lihat Sumber Data untuk atribusi dan keterangan versi.'
 }
@@ -211,9 +211,9 @@ export default function doa(root, { params = {} } = {}) {
     const parts = Array.isArray(d.parts) ? d.parts : []
     const sourceOnly = parts.length === 0
     const detail = sourceOnly
-      ? `<div class="doa-source-only"><p>Teks Arab, Latin, dan terjemah lengkap tersedia pada halaman sumber. Item ini ditampilkan sebagai katalog judul dan belum tersedia offline.</p>${d.sourceUrl ? `<a class="btn sm" href="${esc(d.sourceUrl)}" target="_blank" rel="noopener noreferrer">${fi('book-open')}Buka sumber</a>` : ''}</div>`
+      ? `<div class="doa-source-only"><p>Teks Arab dan terjemahan doa ini belum tersedia di QuranKu. Rujukan dan keterangan sumbernya ada di halaman <a class="link" href="/sumber">Sumber Data</a>.</p></div>`
       : `${parts.map((x) => `<div class="doa-part">${x.title ? `<h4 class="doa-part-title">${esc(x.title)}</h4>` : ''}<div class="dzikir-ar"><p class="ayah-ar" lang="ar" dir="rtl">${esc(x.ar)}</p></div>${x.latin ? `<p class="ayah-latin">${esc(x.latin)}</p>` : ''}${x.arti ? `<p class="ayah-id">${esc(x.arti)}</p>` : ''}</div>`).join('')}${d.note ? `<p class="doa-source-note">${esc(d.note)}</p>` : ''}
-        <div class="doa-foot"><div class="doa-acts"><button class="btn sm" data-copyn="${esc(d.id)}">${fi('copy')}Salin</button><button class="btn sm" data-share="n:${esc(d.id)}">${fi('share')}Bagikan</button>${d.sourceUrl ? `<a class="btn sm" href="${esc(d.sourceUrl)}" target="_blank" rel="noopener noreferrer">${fi('book-open')}Sumber lengkap</a>` : ''}</div></div>`
+        <div class="doa-foot"><div class="doa-acts"><button class="btn sm" data-copyn="${esc(d.id)}">${fi('copy')}Salin</button><button class="btn sm" data-share="n:${esc(d.id)}">${fi('share')}Bagikan</button></div></div>`
     return `<details class="doa doa-nu${sourceOnly ? ' doa-online' : ''}"><summary><span class="doa-no">${no}</span><span><strong>${esc(d.title)}</strong>${label ? `<small>${esc(label)}</small>` : sourceOnly ? '<small>Katalog judul</small>' : parts.length > 1 ? `<small>${parts.length} bacaan</small>` : ''}</span>${icon('down')}</summary><div class="doa-body">${detail}</div></details>`
   }
 

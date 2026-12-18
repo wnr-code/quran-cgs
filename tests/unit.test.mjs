@@ -2100,6 +2100,7 @@ test('delapan kategori doa NU tambahan: teks dari koleksi NU, atribusi, dan stat
   const titles = new Set(base.categories.flatMap((c) => c.items.map((d) => d.title)))
   let withText = 0
   let catalogOnly = 0
+  let latinTotal = 0
   for (const category of extra.categories) {
     assert.equal(category.sourceOnly, undefined, 'kategori tidak lagi ditandai katalog saja')
     assert.match(styles, new RegExp(`\\.fi-${category.icon}::before`), `ikon kategori tersedia: ${category.icon}`)
@@ -2120,15 +2121,24 @@ test('delapan kategori doa NU tambahan: teks dari koleksi NU, atribusi, dan stat
       }
       withText++
       assert.match(item.note, /belum diverifikasi manusia/, `atribusi verifikasi: ${item.id}`)
-      assert.match(item.note, /Latin tidak tersedia/, `keterangan latin: ${item.id}`)
+      assert.match(item.note, /Latin dari halaman quran\.nu\.or\.id\./, `keterangan latin: ${item.id}`)
       for (const x of parts) {
         assert.match(x.ar, /[\u0600-\u06FF]/, `teks Arab: ${item.id}`)
         assert.ok(x.arti && !/[\u0600-\u06FF]/.test(x.arti), `terjemahan berbahasa Indonesia: ${item.id}`)
-        assert.equal(typeof x.latin, 'string', `latin boleh kosong bila sumber tidak menyediakan: ${item.id}`)
+        // Setiap bacaan punya transliterasi Latin; isinya tidak boleh teks Arab atau terjemahan.
+        assert.ok(x.latin && x.latin.trim().length > 10, `latin tersedia: ${item.id}`)
+        assert.ok(!/[\u0600-\u06FF]/.test(x.latin), `latin bukan teks Arab: ${item.id}`)
+        assert.notEqual(x.latin.trim(), x.arti.trim(), `latin bukan terjemahan: ${item.id}`)
       }
+      latinTotal += parts.length
     }
   }
   assert.equal(withText, 87, 'seluruh 87 judul kategori tambahan berisi teks')
+  assert.equal(latinTotal, 211, 'seluruh bacaan kategori tambahan punya transliterasi Latin')
+  assert.ok(!extra.categories.some((c) => c.items.some((d) => /Latin tidak tersedia/.test(d.note || ''))), 'tidak ada catatan “latin tidak tersedia” yang tertinggal')
+  const latinScript = readFileSync('scripts/doa-extra-latin.mjs', 'utf8')
+  assert.match(latinScript, /MANUAL_LATIN/, 'kutipan manual Latin untuk bacaan yang tidak terbaca otomatis tercatat')
+  assert.match(latinScript, /'contoh-khutbah-lamaran#2'/)
   assert.equal(catalogOnly, 0, 'tidak ada lagi item yang hanya berupa katalog')
   const lut = extra.categories.find((c) => c.slug === 'doa-para-nabi-di-al-quran').items.find((d) => d.id === 'doa-nabi-luth')
   assert.equal(lut.title, 'Doa Nabi Luth (dua permohonan)')
@@ -2152,7 +2162,14 @@ test('delapan kategori doa NU tambahan: teks dari koleksi NU, atribusi, dan stat
   assert.match(doaPage, /disusun AI dan belum diverifikasi manusia/)
   assert.match(doaPage, /c\.sourceOnly \? 'judul' : 'doa'/)
   assert.match(doaPage, /href="\/infaq"/)
-  assert.match(doaPage, /Buka sumber/)
+  // Tautan sumber eksternal tidak ditampilkan di halaman doa; rujukan dijelaskan di halaman Sumber Data.
+  assert.doesNotMatch(doaPage, /Buka sumber|Sumber lengkap/)
+  assert.doesNotMatch(doaPage, /target="_blank"/)
+  assert.match(doaPage, /href="\/sumber"/)
+  const readerPage = readFileSync('src/pages/reader.js', 'utf8')
+  assert.doesNotMatch(readerPage, /Teks Arab rasm Utsmani standar Indonesia/)
+  assert.doesNotMatch(readerPage, /Terjemahan Bahasa Indonesia Kementerian Agama RI/)
+  assert.match(readerPage, /Juz &amp; halaman: Mushaf Madinah/)
   assert.match(doaPage, /nuLink\(page\.url, 'Sumber Data'\)/)
   const morePage = readFileSync('src/pages/more.js', 'utf8')
   const inbox = readFileSync('src/services/inbox.js', 'utf8')
