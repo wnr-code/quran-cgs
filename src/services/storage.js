@@ -27,7 +27,7 @@ export const READER_DEFAULTS = {
 }
 
 export const DEFAULTS = {
-  theme: 'auto', // 'auto' | 'light' | 'dark' | 'ramadan' | 'custom'
+  theme: 'auto', // 'auto' | 'light' | 'dark' | 'ramadan' | 'custom' | 'tactile' | 'tactile-night'
   customTheme: { ...CUSTOM_DEFAULT }, // { primary, accent, bg } — dipakai bila theme === 'custom'
   numerals: 'arabic', // 'arabic' | 'latin'
   arabicFont: 'scheherazade', // Naskh-style local font; users can still choose 'amiri'.
@@ -66,7 +66,7 @@ function load() {
     s.ramadanReminders.imsakEnabled = !!(saved.adzan && saved.adzan.enabled && saved.adzan.imsak !== false)
   }
   s.customTheme = normalizeCustom(saved.customTheme)
-  if (!['auto', 'light', 'dark', 'ramadan', 'custom'].includes(s.theme)) s.theme = 'auto'
+  if (!['auto', 'light', 'dark', 'ramadan', 'custom', 'tactile', 'tactile-night'].includes(s.theme)) s.theme = 'auto'
   // 1.3.2: bawaan lama (30px / 2,4) terasa renggang — pindahkan ke bawaan baru bila belum pernah diubah pengguna.
   if (s.reader.fontSize === 30 && s.reader.lineHeight === 2.4) Object.assign(s.reader, { fontSize: 28, lineHeight: 2.1 })
   // Perbesar bawaan lama agar bacaan tetap nyaman pada layar ponsel; pilihan khusus pengguna dipertahankan.
@@ -141,7 +141,20 @@ export function applyGlobalSettings() {
     else localStorage.removeItem(THEME_VARS_KEY)
   } catch {}
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', custom ? custom.themeColor : theme === 'ramadan' ? '#091915' : theme === 'dark' ? '#0a0f0d' : '#0b3d2e')
+  if (meta) {
+    const themeColor = custom
+      ? custom.themeColor
+      : theme === 'ramadan'
+        ? '#091915'
+        : theme === 'dark'
+          ? '#0a0f0d'
+          : theme === 'tactile'
+            ? '#e8ede5'
+            : theme === 'tactile-night'
+              ? '#171d1a'
+              : '#0b3d2e'
+    meta.setAttribute('content', themeColor)
+  }
 }
 
 export function initSettings() {

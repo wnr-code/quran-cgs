@@ -1,0 +1,285 @@
+/* Soft Tactile (Neumorphism Modern) — QuranKu.
+   Tema tambahan; hanya aktif saat <html data-theme="tactile"> atau "tactile-night".
+   Aturan di sini tidak mengubah tata letak maupun fungsi: hanya warna, bayangan, dan
+   umpan balik tekan. Token warnanya ada di tokens.css; --shadow* sudah dialihkan ke bayangan
+   neumorphism sehingga komponen lain ikut terasa timbul tanpa disentuh satu per satu.
+
+   Tiga lapisan sesuai rancangan:
+   1. Dual-shadow + border halus  → .card, .btn, .navbar, .cat-card, .dzikir, .doa
+   2. Keycap 3D (turun 5px → 1px) → tombol aksi utama (.btn-primary) dan tombol putar audio
+   3. Hierarki cekung (inset)     → nomor ayat, badge surah, blok terjemahan, kolom cari, segmen */
+
+:root[data-theme^='tactile'] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(120% 85% at 16% -12%, color-mix(in srgb, var(--neu-light) 55%, transparent), transparent 62%),
+    radial-gradient(95% 75% at 92% 108%, color-mix(in srgb, var(--neu-dark) 45%, transparent), transparent 62%);
+  background-attachment: fixed;
+}
+
+/* 1. Permukaan timbul ---------------------------------------------------- */
+:root[data-theme^='tactile'] .card,
+:root[data-theme^='tactile'] .dzikir,
+:root[data-theme^='tactile'] .doa,
+:root[data-theme^='tactile'] .cat-card,
+:root[data-theme^='tactile'] .inbox-card,
+:root[data-theme^='tactile'] .preset {
+  background: var(--surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-shadow);
+}
+
+:root[data-theme^='tactile'] .cat-card:active,
+:root[data-theme^='tactile'] .doa:active {
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(1px);
+}
+
+@media (hover: hover) {
+  :root[data-theme^='tactile'] .cat-card:hover {
+    border-color: color-mix(in srgb, var(--primary) 26%, var(--neu-edge));
+    box-shadow: var(--neu-shadow);
+    transform: translateY(-2px);
+  }
+}
+
+/* 2. Tombol: timbul → empuk saat ditekan ---------------------------------- */
+:root[data-theme^='tactile'] .btn {
+  box-shadow: var(--neu-shadow-sm);
+  transition:
+    box-shadow var(--motion-fast) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard),
+    background var(--motion-normal) var(--ease-standard);
+}
+
+/* Tombol netral saja yang diberi permukaan; varian bahaya dan tombol di atas hero gelap
+   mempertahankan warna aslinya agar maknanya tidak hilang. */
+:root[data-theme^='tactile'] .btn:not(.btn-primary):not(.btn-gold):not(.btn-danger):not(.on-dark):not(.btn-ghost) {
+  background: var(--surface);
+  border: 1px solid var(--neu-edge);
+  color: var(--text);
+}
+
+:root[data-theme^='tactile'] .btn-danger {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--danger) 38%, var(--neu-edge));
+  color: var(--danger);
+}
+
+:root[data-theme^='tactile'] .btn.on-dark {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: var(--hero-ink);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+}
+
+:root[data-theme^='tactile'] .btn.on-dark:active {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+  transform: translateY(3px);
+}
+
+:root[data-theme^='tactile'] .btn:active {
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(1px) scale(1);
+}
+
+:root[data-theme^='tactile'] .btn-ghost {
+  background: transparent;
+  box-shadow: none;
+  border-color: var(--neu-edge);
+}
+
+:root[data-theme^='tactile'] .btn-ghost:active {
+  box-shadow: var(--neu-inset-sm);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+/* 2a. Keycap 3D untuk aksi utama (hijau zamrud) */
+:root[data-theme^='tactile'] .btn-primary {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent-green) 90%, #ffffff), var(--accent-green));
+  border-color: color-mix(in srgb, var(--accent-green-dark) 68%, transparent);
+  color: var(--primary-ink);
+  box-shadow: var(--key-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+:root[data-theme^='tactile'] .btn-primary:active {
+  box-shadow: var(--key-shadow-active), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transform: translateY(var(--key-lift));
+}
+
+:root[data-theme^='tactile'] .btn-gold {
+  background-image: linear-gradient(180deg, #d3b271, #b18f46);
+  border-color: color-mix(in srgb, #8d6f33 75%, transparent);
+  color: #241b06;
+  box-shadow: 0 5px 0 #8d6f33, inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+:root[data-theme^='tactile'] .btn-gold:active {
+  box-shadow: 0 1px 0 #8d6f33, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: translateY(var(--key-lift));
+}
+
+/* 3. Hierarki cekung ----------------------------------------------------- */
+:root[data-theme^='tactile'] .seg {
+  background: var(--surface-2);
+  box-shadow: var(--neu-inset-sm);
+}
+
+:root[data-theme^='tactile'] .seg button {
+  border-radius: 9px;
+}
+
+:root[data-theme^='tactile'] .seg button.on {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 2px 2px 6px var(--neu-dark), -2px -2px 6px var(--neu-light);
+}
+
+:root[data-theme^='tactile'] .search-box,
+:root[data-theme^='tactile'] input[type='text'],
+:root[data-theme^='tactile'] input[type='number'],
+:root[data-theme^='tactile'] input[type='time'],
+:root[data-theme^='tactile'] input:not([type]),
+:root[data-theme^='tactile'] select,
+:root[data-theme^='tactile'] textarea {
+  background: var(--surface-2);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-inset-sm);
+}
+
+:root[data-theme^='tactile'] .search-box input {
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+
+/* Nomor ayat: cekung agar mata tertuju ke teks Arab.
+   Tetap inline-block dengan padding tipis supaya tidak menabrak baris di atas/bawahnya
+   pada teks Arab yang line-height-nya besar. */
+:root[data-theme^='tactile'] .ayah-num {
+  display: inline-block;
+  min-width: 2.1em;
+  margin: 0 0.15em;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: var(--neu-inset-sm);
+  vertical-align: middle;
+  line-height: 1.5;
+}
+
+/* Blok terjemahan: cekung, teks tetap tajam (tanpa bayangan pada huruf) */
+:root[data-theme^='tactile'] .ayah-id {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  box-shadow: var(--neu-inset-sm);
+}
+
+/* Badge/hero surah */
+:root[data-theme^='tactile'] .surah-frame {
+  background: var(--surface);
+  border: 1px solid var(--neu-edge);
+  border-radius: var(--radius-card);
+  box-shadow: var(--neu-inset);
+}
+
+/* Nomor langkah dzikir/doa */
+:root[data-theme^='tactile'] .doa-no,
+:root[data-theme^='tactile'] .dzikir-no {
+  background: var(--surface-2);
+  color: var(--primary);
+  box-shadow: var(--neu-inset-sm);
+}
+
+:root[data-theme^='tactile'] .doa-nu[open] .doa-no {
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: var(--neu-shadow-sm);
+}
+
+/* 4. Navigasi bawah & kontrol baca --------------------------------------- */
+:root[data-theme^='tactile'] .navbar {
+  background: var(--surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: 6px 8px 20px var(--neu-dark), -4px -4px 16px var(--neu-light);
+}
+
+:root[data-theme^='tactile'] .nav-item:active > .icon {
+  transform: translateY(1px) scale(0.92);
+}
+
+/* Tombol putar audio ayat — keycap sesuai rancangan */
+:root[data-theme^='tactile'] .rd-play {
+  background: var(--rd-accent);
+  color: var(--rd-bg) !important;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--rd-accent) 58%, #000000);
+}
+
+:root[data-theme^='tactile'] .rd-play:active {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--rd-accent) 58%, #000000);
+  transform: translateY(4px);
+}
+
+:root[data-theme^='tactile'] .reader-audio-dock {
+  border: 1px solid color-mix(in srgb, var(--rd-bg) 55%, transparent);
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--rd-text) 10%, transparent),
+    0 12px 24px color-mix(in srgb, var(--rd-text) 20%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--rd-bg) 80%, transparent);
+}
+
+:root[data-theme^='tactile'] .reader-fab-panel,
+:root[data-theme^='tactile'] .sheet {
+  border: 1px solid var(--neu-edge);
+}
+
+/* Panel baca dan bottom sheet memakai bayangan ke atas (bukan empat arah) agar tidak
+   terlihat mengambang di luar layar. */
+:root[data-theme^='tactile'] .sheet {
+  box-shadow: 0 -10px 28px var(--neu-dark), inset 0 1px 0 var(--neu-light);
+}
+
+/* 5. Hormati preferensi gerak minimal ------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme^='tactile'] .btn,
+  :root[data-theme^='tactile'] .cat-card,
+  :root[data-theme^='tactile'] .doa,
+  :root[data-theme^='tactile'] .rd-play,
+  :root[data-theme^='tactile'] .seg button.on {
+    transition: none;
+  }
+  :root[data-theme^='tactile'] .btn:active,
+  :root[data-theme^='tactile'] .cat-card:active,
+  :root[data-theme^='tactile'] .rd-play:active {
+    transform: none;
+  }
+}
+
+/* 6. Halaman pembayaran tetap datar agar nominal & QR tidak terdistorsi --- */
+:root[data-theme^='tactile'] .infaq-page .btn-primary,
+:root[data-theme^='tactile'] .infaq-page .btn-gold,
+:root[data-theme^='tactile'] .sheet .btn-primary,
+:root[data-theme^='tactile'] .sheet .btn-gold {
+  box-shadow: var(--neu-shadow-sm);
+  transform: none;
+}
+
+:root[data-theme^='tactile'] .infaq-page .btn-primary:active,
+:root[data-theme^='tactile'] .infaq-page .btn-gold:active,
+:root[data-theme^='tactile'] .sheet .btn-primary:active,
+:root[data-theme^='tactile'] .sheet .btn-gold:active {
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(1px);
+}
+
+/* 7. Warna aksen kartu menu pada versi malam (meniru pola tema gelap) ---------------- */
+:root[data-theme='tactile-night'] .more-page .tone-ibadah {
+  --tone: #5fd0a6;
+}
+:root[data-theme='tactile-night'] .more-page .tone-tilawah {
+  --tone: #e2c06c;
+}
+:root[data-theme='tactile-night'] .more-page .tone-aplikasi {
+  --tone: #7fc6d8;
+}

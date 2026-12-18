@@ -138,3 +138,84 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.18), 0 10px 28px rgba(0, 0, 0, 0.2);
   --shadow-floating: 0 12px 34px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.26);
 }
+
+/* Soft Tactile (Neumorphism Modern) — siang: kertas sage, malam: sage gelap.
+   Sumber cahaya ganda: --neu-light dari kiri-atas, --neu-dark dari kanan-bawah.
+   Semua komponen tetap memakai token lama (--bg, --surface, --shadow, ...) sehingga tema ini
+   tidak mengubah tata letak, hanya warna dan bayangan. */
+:root[data-theme='tactile'] {
+  color-scheme: light;
+  --bg: #e8ede5;
+  --surface: #eef2ea;
+  --surface-2: #e0e5d8;
+  --text: #202820;
+  --muted: #515c50;
+  --primary: #1f6b4f;
+  --primary-ink: #ffffff;
+  --accent: #a8863f;
+  --accent-ink: #6d5420;
+  --holiday-ink: #b3261e;
+  --leave-ink: #8a5b11;
+  --border: #d5dcd2;
+  --danger: #a52a20;
+  --success: #1f6b4f;
+  --warning: #7a5410;
+  --hero-1: #17402f;
+  --hero-2: #22694e;
+  --hero-ink: #f6faf3;
+  --neu-dark: #c2cdc5;
+  --neu-light: #ffffff;
+  /* Border halus: cahaya putih transparan agar batas tombol tetap tegas (spek Soft Tactile). */
+  --neu-edge: rgba(255, 255, 255, 0.55);
+  --neu-shadow: 6px 6px 14px var(--neu-dark), -6px -6px 14px var(--neu-light);
+  --neu-shadow-sm: 3px 3px 8px var(--neu-dark), -3px -3px 8px var(--neu-light);
+  --neu-inset: inset 4px 4px 9px var(--neu-dark), inset -4px -4px 9px var(--neu-light);
+  --neu-inset-sm: inset 2px 2px 5px var(--neu-dark), inset -2px -2px 5px var(--neu-light);
+  --accent-green: #2b8160;
+  --accent-green-dark: #1a5740;
+  --key-shadow: 0 5px 0 var(--accent-green-dark);
+  --key-shadow-active: 0 1px 0 var(--accent-green-dark);
+  --key-lift: 4px;
+  --shadow: var(--neu-shadow-sm);
+  --shadow-card: var(--neu-shadow);
+  --shadow-raised: 8px 8px 20px var(--neu-dark), -8px -8px 20px var(--neu-light);
+  --shadow-floating: 10px 12px 28px var(--neu-dark), -8px -8px 22px var(--neu-light);
+}
+
+:root[data-theme='tactile-night'] {
+  color-scheme: dark;
+  --bg: #171d1a;
+  --surface: #1f2723;
+  --surface-2: #141a17;
+  --text: #e7ede7;
+  --muted: #a3b0a5;
+  --primary: #48a97f;
+  --primary-ink: #06201a;
+  --accent: #c9a961;
+  --accent-ink: #e8d3a0;
+  --holiday-ink: #ff9aa1;
+  --leave-ink: #ffbf7a;
+  --border: #2b342f;
+  --danger: #f2877f;
+  --success: #78c79b;
+  --warning: #e5bf72;
+  --hero-1: #10201a;
+  --hero-2: #1c4e3b;
+  --hero-ink: #eef4ee;
+  --neu-dark: #0d1311;
+  --neu-light: #2b3530;
+  --neu-edge: rgba(255, 255, 255, 0.1);
+  --neu-shadow: 6px 6px 14px var(--neu-dark), -6px -6px 14px var(--neu-light);
+  --neu-shadow-sm: 3px 3px 8px var(--neu-dark), -3px -3px 8px var(--neu-light);
+  --neu-inset: inset 4px 4px 9px var(--neu-dark), inset -4px -4px 9px var(--neu-light);
+  --neu-inset-sm: inset 2px 2px 5px var(--neu-dark), inset -2px -2px 5px var(--neu-light);
+  --accent-green: #3aa87d;
+  --accent-green-dark: #0f3b2c;
+  --key-shadow: 0 5px 0 var(--accent-green-dark);
+  --key-shadow-active: 0 1px 0 var(--accent-green-dark);
+  --key-lift: 4px;
+  --shadow: var(--neu-shadow-sm);
+  --shadow-card: var(--neu-shadow);
+  --shadow-raised: 8px 8px 20px var(--neu-dark), -8px -8px 20px var(--neu-light);
+  --shadow-floating: 10px 12px 28px var(--neu-dark), -8px -8px 22px var(--neu-light);
+}

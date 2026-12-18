@@ -2772,3 +2772,82 @@ test('migrasi hash mempertahankan query luar, bukan membuangnya', () => {
   assert.match(fn, /history\.replaceState/, 'hash lama dirapikan tanpa memuat ulang')
   assert.ok(!/history\.replaceState\(null, '', '\/' \+ hash\.slice\(2\)\)$/.test(fn.trim()), 'tidak membuang search')
 })
+
+test('tema Soft Tactile: token siang & malam, keycap, cekung, dan kontras AA', () => {
+  const tokens = readFileSync('src/styles/tokens.css', 'utf8')
+  const tactile = readFileSync('src/styles/tactile.css', 'utf8')
+  const app = readFileSync('src/app.js', 'utf8')
+
+  // Token dasar untuk kedua versi.
+  const blockOf = (name) => {
+    const start = tokens.indexOf(`:root[data-theme='${name}']`)
+    assert.ok(start >= 0, `blok token ${name} ada`)
+    return tokens.slice(start, tokens.indexOf('}', start))
+  }
+  const day = blockOf('tactile')
+  const night = blockOf('tactile-night')
+  for (const [name, block] of [['tactile', day], ['tactile-night', night]]) {
+    for (const token of ['--bg', '--surface', '--text', '--primary', '--neu-dark', '--neu-light', '--accent-green', '--accent-green-dark']) {
+      assert.match(block, new RegExp(`${token}:\\s*#[0-9a-f]{6}`, 'i'), `${name}: ${token} berupa warna hex`)
+    }
+    assert.match(block, /--neu-shadow:\s*6px 6px 14px var\(--neu-dark\)/, `${name}: dual-shadow kanan-bawah`)
+    assert.match(block, /-6px -6px 14px var\(--neu-light\)/, `${name}: dual-shadow kiri-atas`)
+    assert.match(block, /--neu-inset:\s*inset 4px 4px/, `${name}: bayangan cekung`)
+    assert.match(block, /--key-shadow:\s*0 5px 0 var\(--accent-green-dark\)/, `${name}: keycap 5px`)
+    assert.match(block, /--key-shadow-active:\s*0 1px 0 var\(--accent-green-dark\)/, `${name}: keycap menyusut ke 1px`)
+    assert.match(block, /--shadow-card:\s*var\(--neu-shadow\)/, `${name}: kartu memakai bayangan timbul`)
+    assert.match(block, /--neu-edge:\s*rgba\(255, 255, 255, 0\.\d+\)/, `${name}: border halus putih transparan`)
+  }
+
+  // Aturan tema selalu ter-scope ke data-theme agar tidak bocor ke tema lain.
+  const selectors = tactile.split('\n').filter((line) => line.includes('{') && line.trim().endsWith('{') && !line.trim().startsWith('@'))
+  for (const line of selectors) {
+    assert.match(line, /:root\[data-theme\^='tactile'\]|:root\[data-theme='tactile-night'\]/, `selector ter-scope: ${line.trim()}`)
+  }
+  assert.match(tactile, /\.btn-primary:active\s*\{[^}]*translateY\(var\(--key-lift\)\)/s, 'tombol utama turun saat ditekan')
+  assert.match(tactile, /\.ayah-num\s*\{[^}]*box-shadow: var\(--neu-inset-sm\)/s, 'nomor ayat cekung')
+  assert.match(tactile, /\.ayah-id\s*\{[^}]*box-shadow: var\(--neu-inset-sm\)/s, 'blok terjemahan cekung')
+  assert.match(tactile, /\.surah-frame\s*\{[^}]*--neu-inset/s, 'badge surah cekung')
+  assert.match(tactile, /prefers-reduced-motion: reduce/, 'menghormati gerak minimal')
+  assert.doesNotMatch(tactile, /text-shadow/, 'teks Arab tidak diberi bayangan')
+  assert.ok(app.indexOf("./styles/tactile.css") > app.indexOf("./styles/redesign.css"), 'tactile.css dimuat setelah stylesheet utama')
+
+  // Pengaturan, penyimpanan, layar muka, dan bilah status mengenali kedua nilai baru.
+  const settings = readFileSync('src/pages/settings.js', 'utf8')
+  assert.match(settings, /\['tactile', 'Tactile Siang'\]/)
+  assert.match(settings, /\[['"]tactile-night['"], 'Tactile Malam'\]/)
+  const storage = readFileSync('src/services/storage.js', 'utf8')
+  assert.match(storage, /'tactile',\s*'tactile-night'/, 'nilai tema baru lolos validasi pengaturan')
+  assert.match(storage, /theme === 'tactile'\s*\?\s*'#e8ede5'/)
+  assert.match(storage, /theme === 'tactile-night'\s*\?\s*'#171d1a'/)
+  const themeInit = readFileSync('public/theme-init.js', 'utf8')
+  assert.match(themeInit, /t === 'tactile'\)? \? '#e8ede5'|t === 'tactile' \? '#e8ede5'/)
+  const nativeShell = readFileSync('src/services/native-shell.js', 'utf8')
+  assert.match(nativeShell, /theme === 'tactile-night'/, 'status bar Android ikut gelap pada Tactile Malam')
+
+  // Kontras WCAG AA (>= 4,5:1) untuk pasangan teks penting.
+  const lum = (hex) => {
+    const [r, g, b] = hex.replace('#', '').match(/../g).map((x) => parseInt(x, 16) / 255)
+    const c = (v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))
+    return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b)
+  }
+  const ratio = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+    return (hi + 0.05) / (lo + 0.05)
+  }
+  const value = (block, token) => block.match(new RegExp(`${token}:\\s*(#[0-9a-f]{6})`, 'i'))[1]
+  for (const [name, block] of [['tactile', day], ['tactile-night', night]]) {
+    const ink = value(block, '--primary-ink')
+    const green = value(block, '--accent-green')
+    for (const [label, a, b] of [
+      ['teks pada latar', value(block, '--text'), value(block, '--bg')],
+      ['teks pada kartu', value(block, '--text'), value(block, '--surface')],
+      ['teks sekunder pada latar', value(block, '--muted'), value(block, '--bg')],
+      ['tombol utama (keycap)', ink, green],
+      ['teks primer pada tombol primer', ink, value(block, '--primary')]
+    ]) {
+      const r = ratio(a, b)
+      assert.ok(r >= 4.5, `${name}: kontras ${label} ${r.toFixed(2)}:1 memenuhi AA`)
+    }
+  }
+})

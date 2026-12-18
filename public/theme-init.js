@@ -10,5 +10,5 @@ try {
   } else if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   document.documentElement.dataset.theme = t
   var meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', t === 'ramadan' ? '#091915' : t === 'dark' ? '#0a0f0d' : '#0b3d2e')
+  if (meta) meta.setAttribute('content', t === 'ramadan' ? '#091915' : t === 'dark' ? '#0a0f0d' : t === 'tactile' ? '#e8ede5' : t === 'tactile-night' ? '#171d1a' : '#0b3d2e')
 } catch (e) {}
