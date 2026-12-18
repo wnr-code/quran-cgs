@@ -68,7 +68,7 @@ function pickSection(item, sections, used) {
   const exact = free.find((s) => norm(s.name) === target)
   if (exact) return { section: exact, how: 'judul sama' }
   const key = norm(item.id)
-  const byId = free.find((s) => norm(String(s.id).replace(/^bagian /, '')) === key)
+  const byId = free.find((s) => norm(s.id).replace(/^bagian /, '') === key)
   if (byId) return { section: byId, how: 'id sama' }
   const scored = free.map((s) => ({ s, score: overlap(item.title, s.name) })).sort((a, b) => b.score - a.score)
   if (scored[0] && scored[0].score >= 0.6 && (!scored[1] || scored[0].score - scored[1].score >= 0.2)) {
