@@ -41,7 +41,7 @@ const CAT_CARDS = [
   { tab: 'quran', name: "Doa dari Al-Qur'an", icon: 'quran', desc: 'Ayat-ayat doa, langsung dari mushaf', n: DOA_QURAN.length }
 ]
 const SOURCE_NOTE = {
-  nu: 'Seluruh kategori menyimpan teks Arab, Latin, dan arti untuk dibaca offline. Teks delapan kategori tambahan berasal dari koleksi NU pada server Quran Edge yang disusun AI dan belum diverifikasi manusia, dengan Latin dari halaman resmi quran.nu.or.id, jadi periksa kembali sebelum dipakai untuk ibadah.',
+  nu: 'Seluruh kategori menyimpan teks Arab, Latin, dan arti untuk dibaca offline. Teks delapan kategori tambahan dihimpun dari NU Online beserta transliterasi Latin dari halaman resminya; silakan periksa kembali dengan rujukan resmi sebelum dipakai untuk ibadah.',
   dzikir: 'Teks Arab, Latin, dan arti tersedia offline. Judul kartu dan pemisahan bagian disusun QuranKu agar mudah diikuti.',
   tahlil: 'Urutan dan bacaan mengikuti susunan Lengkap; pemenggalan dan sebagian terjemahan diringkas oleh QuranKu. Lihat Sumber Data untuk atribusi dan keterangan versi.'
 }

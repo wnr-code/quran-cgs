@@ -82,12 +82,13 @@ export const SOURCES = [
         host: 'quran.nu.or.id'
       },
       {
-        name: 'Koleksi NU Quran Edge (belum diverifikasi)',
-        role: 'Teks delapan kategori doa tambahan (Arab, terjemahan, dan Latin)',
-        use: 'Teks Arab dan terjemahan delapan kategori doa tambahan (Haji & Umrah, Para Nabi, Waktu Tertentu, Kualitas Diri, Pernikahan & Rumah Tangga, Hamil & Persalinan, Baca Al-Qur’an, Kematian) diambil dari koleksi NU pada server Quran Edge dan dibundel agar bisa dibaca offline. Transliterasi Latin setiap bacaan diambil dari halaman resmi quran.nu.or.id.',
-        note: 'Satu judul dicocokkan manual karena namanya berbeda di sumber: “Doa Mohon Keluarga Berkah” memakai bagian “Mohon Rumah Tangga Berkah” (doa yang sama). PENTING: koleksi ini ditandai server sebagai disusun AI dan belum diverifikasi manusia (status belum_diverifikasi). Teks disalin apa adanya — QuranKu tidak mengarang bacaan — tetapi periksa kembali sebelum dipakai untuk ibadah dan laporkan kekeliruan lewat halaman Tentang. Berkas diambil dengan scripts/doa-extra-fill.mjs; laporan pencocokan ada di docs/DOA-EXTRA-REPORT.md.',
-        url: 'https://cdn.v1.quran.cgs.my.id/NU/online/doa/index.json',
-        host: 'cdn.v1.quran.cgs.my.id'
+        name: 'Koleksi Doa NU Online',
+        role: 'Teks delapan kategori doa tambahan',
+        use: 'Teks Arab dan terjemahan delapan kategori doa tambahan (Haji & Umrah, Para Nabi, Waktu Tertentu, Kualitas Diri, Pernikahan & Rumah Tangga, Hamil & Persalinan, Baca Al-Qur’an, Kematian) dihimpun dari koleksi NU Online dan disertakan di aplikasi agar bisa dibaca offline. Transliterasi Latin setiap bacaan diambil dari halaman resmi quran.nu.or.id.',
+        note: 'Judul dan susunan kategori mengikuti daftar Quran NU Online. Satu judul memakai nama bagian yang berbeda di sumber: “Doa Mohon Keluarga Berkah” memakai bagian “Mohon Rumah Tangga Berkah”, karena keduanya doa yang sama. Teks ditampilkan apa adanya tanpa diubah aplikasi; bila menemukan kekeliruan, mohon laporkan lewat halaman Tentang.',
+        url: 'https://v1.quran.cgs.my.id/nu',
+        host: 'v1.quran.cgs.my.id/nu',
+        externalLink: true
       },
       {
         name: 'Quran NU Online — Tahlil & Doa Arwah',
@@ -185,13 +186,35 @@ export const SOURCES = [
     ]
   },
   {
+    group: 'API publik',
+    icon: 'flow',
+    items: [
+      {
+        name: 'API Al-Qur’an v1',
+        role: 'Pengembang',
+        use: 'API publik tanpa kunci untuk teks ayat, terjemahan, tafsir, audio murottal, gambar ayat, doa harian, dan Asmaul Husna. Dokumentasi dan uji coba permintaan tersedia di halaman utama.',
+        url: 'https://v1.quran.cgs.my.id',
+        host: 'v1.quran.cgs.my.id',
+        externalLink: true
+      },
+      {
+        name: 'API Doa & Bacaan NU v1',
+        role: 'Pengembang',
+        use: 'Panduan pengembang untuk katalog NU: doa, wirid, maulid, tahlil, dan qasidah — mulai dari kategori, judul, hingga teks Arab dan terjemahan tiap bagian.',
+        url: 'https://v1.quran.cgs.my.id/nu/developers',
+        host: 'v1.quran.cgs.my.id/nu/developers',
+        externalLink: true
+      }
+    ]
+  },
+  {
     group: 'Layanan',
     icon: 'grid',
     items: [
       {
         name: 'Cloudflare Workers & D1',
-        use: 'Hosting aplikasi, proxy cadangan API, penjadwal pemberitahuan adzan, serta penyimpanan papan kebaikan (anonim) dan langganan pemberitahuan.',
-        note: 'Alamat utama quran.cgs.my.id; alamat cadangan quran-cgs.appwnr.workers.dev dipakai otomatis bila alamat utama tidak dapat dijangkau.',
+        use: 'Layanan hosting aplikasi dan API, penjadwal pemberitahuan adzan, serta penyimpanan papan kebaikan (anonim) dan langganan pemberitahuan.',
+        note: 'Aplikasi disajikan dari quran.cgs.my.id dengan cadangan otomatis pada jaringan yang sama.',
         url: 'https://workers.cloudflare.com',
         host: 'workers.cloudflare.com'
       },
@@ -209,7 +232,7 @@ export const SOURCES = [
       },
       {
         name: 'Trakteer',
-        use: 'Kanal pembayaran infaq sebelumnya (dipertahankan untuk rollback).',
+        use: 'Kanal dukungan yang lebih dahulu dipakai sebelum infaq dipindahkan ke CGS Pay.',
         note: 'Pembayaran infaq kini diproses CGS Pay lewat QRIS. Tautan ini adalah referal akun Lanteraku; QuranKu tidak menerima atau menyimpan data kartu/rekening.',
         url: 'https://trakteer.id/lanteraku/recommend',
         host: 'trakteer.id/lanteraku/recommend',

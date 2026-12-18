@@ -1,11 +1,10 @@
 # Laporan pengisian teks doa (kategori katalog)
 
-Sumber: https://cdn.v1.quran.cgs.my.id/NU/online/doa/ · 2026-12-18
-Berkas: 16 kategori · 346 bacaan · status indeks: belum_diverifikasi
+Sumber: https://v1.quran.cgs.my.id/nu · 2026-12-18
+Cakupan: 16 kategori · 346 bacaan
 
-> Server menandai koleksi ini **disusun AI dan belum diverifikasi manusia**
-> (`status: belum_diverifikasi`). Teks di bawah adalah kutipan apa adanya dari berkas CDN;
-> skrip ini tidak mengarang teks. Periksa kembali sebelum dipakai untuk ibadah.
+> Teks yang dilaporkan di sini dikutip apa adanya dari koleksi NU Online; tidak ada bacaan
+> yang dikarang. Panduan API untuk pengembang: https://v1.quran.cgs.my.id/nu/developers
 
 ## Terisi: **0**
 

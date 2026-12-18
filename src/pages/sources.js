@@ -28,7 +28,7 @@ export default function sources(root) {
       <p>QuranKu berdiri di atas kerja banyak pihak. Kami mengucapkan terima kasih yang sebesar-besarnya kepada seluruh penyedia data, penyusun, penerjemah, qari, serta pembuat pustaka dan font yang tercantum di halaman ini. Semoga Allah membalas dengan kebaikan yang berlipat dan menjadikannya amal jariyah.</p>
     </section>
     <section class="sources" id="sumber-data">
-      <p class="hint">QuranKu tidak pernah membuat atau mengubah teks ayat, terjemahan, tafsir, maupun doa. Semua konten berasal dari sumber di bawah ini dan ditampilkan apa adanya. Sebagian alamat sumber ditampilkan sebagai teks — ketuk <b>Salin</b> lalu tempel di peramban. Tautan referal Trakteer dapat dibuka langsung.</p>
+      <p class="hint">QuranKu tidak membuat atau mengubah teks ayat, terjemahan, tafsir, maupun doa. Semua konten berasal dari sumber di bawah ini dan ditampilkan apa adanya. Tautan resmi, dokumentasi pengembang, dan tautan dukungan dapat dibuka langsung; alamat sumber lain ditampilkan sebagai teks — ketuk <b>Salin</b> untuk memakainya di peramban.</p>
       ${SOURCES.map((g) => `<div class="card source-group"><p class="eyebrow">${icon(g.icon)}${esc(g.group)}</p><ul class="source-list">${g.items.map(sourceItem).join('')}</ul></div>`).join('')}
       <p class="hint">Urutan pengambilan teks: salinan di perangkat → EQuran.id → Al Quran Cloud → data lokal di server QuranKu. Sumber yang sedang dipakai selalu tertulis di menu Info pada halaman surah. Bila Anda menemukan kekeliruan, mohon laporkan kepada pengembang dan rujuk mushaf cetak resmi.</p>
     </section>
