@@ -562,6 +562,25 @@ test('gambar JPG: tema terpilih, latar tetap opak, dan resolusi konsisten', asyn
   }
 })
 
+test('doa katalog: setiap judul punya teks lengkap atau tautan sumber yang sah', () => {
+  const extra = JSON.parse(readFileSync('src/data/doa-nu-extra.json', 'utf8'))
+  const ids = new Set()
+  for (const category of extra.categories) {
+    assert.equal(category.count, category.items.length, `${category.slug}: count tidak sama dengan jumlah item`)
+    for (const item of category.items) {
+      assert.ok(item.id && item.title, `${category.slug}: item tanpa id/judul`)
+      assert.ok(!ids.has(item.id), `id ganda: ${item.id}`)
+      ids.add(item.id)
+      const parts = Array.isArray(item.parts) ? item.parts : []
+      // Teks boleh kosong hanya jika item menautkan sumbernya; tidak ada item tanpa keduanya.
+      const lengkap = parts.length > 0 && parts.every((p) => p.ar?.trim() && p.arti?.trim() && p.latin !== undefined)
+      const bertaut = typeof item.sourceUrl === 'string' && /^https:\/\//.test(item.sourceUrl)
+      assert.ok(lengkap || bertaut, `${item.id}: tidak ada teks Arab/arti maupun tautan sumber`)
+      if (lengkap) assert.match(item.note || '', /Sumber teks:/, `${item.id}: teks tanpa atribusi sumber`)
+    }
+  }
+})
+
 test('gambar doa: Arab, latin, arti, identitas kecil, dan footer unduh', async () => {
   const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
   const ramadan = makeAyahCanvasHarness()
