@@ -87,8 +87,7 @@ export const SOURCES = [
         use: 'Teks Arab dan terjemahan delapan kategori doa tambahan (Haji & Umrah, Para Nabi, Waktu Tertentu, Kualitas Diri, Pernikahan & Rumah Tangga, Hamil & Persalinan, Baca Al-Qur’an, Kematian) dihimpun dari koleksi NU Online dan disertakan di aplikasi agar bisa dibaca offline. Transliterasi Latin setiap bacaan diambil dari halaman resmi quran.nu.or.id.',
         note: 'Judul dan susunan kategori mengikuti daftar Quran NU Online. Satu judul memakai nama bagian yang berbeda di sumber: “Doa Mohon Keluarga Berkah” memakai bagian “Mohon Rumah Tangga Berkah”, karena keduanya doa yang sama. Teks ditampilkan apa adanya tanpa diubah aplikasi; bila menemukan kekeliruan, mohon laporkan lewat halaman Tentang.',
         url: 'https://v1.quran.cgs.my.id/nu',
-        host: 'v1.quran.cgs.my.id/nu',
-        externalLink: true
+        host: 'v1.quran.cgs.my.id'
       },
       {
         name: 'Quran NU Online — Tahlil & Doa Arwah',
@@ -183,28 +182,6 @@ export const SOURCES = [
       { name: 'Fontsource', use: 'Paket berkas font Amiri Quran dan Scheherazade New yang disalin ke aplikasi saat build.', url: 'https://fontsource.org', host: 'fontsource.org', logo: '/brand-logos/fontsource.svg' },
       { name: 'Capacitor 8 (Ionic)', use: 'Cangkang Android tipis untuk menjalankan UI web bersama dan mengakses tombol kembali, status bar, splash screen, serta lokasi opsional.', license: 'MIT', url: 'https://github.com/ionic-team/capacitor', host: 'github.com/ionic-team/capacitor', logo: '/brand-logos/capacitor.svg' },
       { name: 'Logo merek (Simple Icons)', use: 'Bentuk logo Vite, Font Awesome, dan Capacitor di daftar ini berasal dari Simple Icons. Logo hanya untuk identifikasi; merek dagang tetap milik masing-masing pemilik.', license: 'CC0 1.0', url: 'https://simpleicons.org', host: 'simpleicons.org' }
-    ]
-  },
-  {
-    group: 'API publik',
-    icon: 'flow',
-    items: [
-      {
-        name: 'API Al-Qur’an v1',
-        role: 'Pengembang',
-        use: 'API publik tanpa kunci untuk teks ayat, terjemahan, tafsir, audio murottal, gambar ayat, doa harian, dan Asmaul Husna. Dokumentasi dan uji coba permintaan tersedia di halaman utama.',
-        url: 'https://v1.quran.cgs.my.id',
-        host: 'v1.quran.cgs.my.id',
-        externalLink: true
-      },
-      {
-        name: 'API Doa & Bacaan NU v1',
-        role: 'Pengembang',
-        use: 'Panduan pengembang untuk katalog NU: doa, wirid, maulid, tahlil, dan qasidah — mulai dari kategori, judul, hingga teks Arab dan terjemahan tiap bagian.',
-        url: 'https://v1.quran.cgs.my.id/nu/developers',
-        host: 'v1.quran.cgs.my.id/nu/developers',
-        externalLink: true
-      }
     ]
   },
   {
