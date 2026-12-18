@@ -54,9 +54,15 @@ function score(a, b) {
 async function fetchDoa() {
   const res = await fetch(API, { headers: { accept: 'application/json' } })
   if (!res.ok) throw new Error(`API ${res.status}`)
-  const body = await res.json()
-  const list = Array.isArray(body?.data) ? body.data : []
-  if (!list.length) throw new Error('respons API tidak memuat daftar doa')
+  const text = await res.text()
+  let body
+  try {
+    body = JSON.parse(text)
+  } catch {
+    throw new Error(`respons bukan JSON (HTTP ${res.status}): ${text.slice(0, 300)}`)
+  }
+  const list = Array.isArray(body?.data) ? body.data : Array.isArray(body) ? body : []
+  if (!list.length) throw new Error(`respons API tidak memuat daftar doa (HTTP ${res.status}): ${text.slice(0, 300)}`)
   return list
 }
 
