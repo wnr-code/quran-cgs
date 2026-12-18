@@ -2918,6 +2918,14 @@ test('halaman pengguna hanya menyebut Kemenag RI, bukan penyedia API', async () 
     assert.doesNotMatch(text, /EQuran|equran\.id/, `src/pages/${file} tidak menyebut penyedia API`)
   }
 
+  // Pesan galat yang bisa muncul di layar juga tidak menyebut penyedia API.
+  const api = readFileSync('src/api/equran.js', 'utf8')
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('//'))
+    .join('\n')
+  assert.match(api, /Respons sumber data tidak valid/)
+  assert.doesNotMatch(api, /ApiError\('Respons EQuran/, 'pesan galat memakai bahasa netral')
+
   // Label sumber di daftar offline memakai Kemenag RI / "teks cadangan".
   const offline = readFileSync('src/pages/offline.js', 'utf8')
   assert.match(offline, /'Kemenag RI'/)
