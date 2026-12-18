@@ -149,6 +149,30 @@ ditampilkan sebelum halaman pembayaran dibuka.
 - Setiap penolakan mencatat `reason` (dan nama field `data` bila bentuknya tak dikenal) di `cgs:last_webhook`,
   sehingga `/api/cgs/diag` bisa menjawab "kenapa Relay mengulang" tanpa membuka log.
 
+### Rotasi whSecret aman (fitur CGS, 2026-12)
+
+Dashboard CGS menyediakan rotasi bertahap supaya callback tidak terputus:
+
+1. **Aplikasi → Safe whSecret rotation → Terbitkan kandidat baru.** Nilai `cgs_whsec_…` hanya tampil
+   sekali dan tidak bisa dilihat lagi.
+2. Di Cloudflare, tambahkan **Secret** `CGS_WH_SECRET_NEXT` = nilai kandidat itu. Worker memverifikasi
+   dengan `CGS_WH_SECRET` **dan** `CGS_WH_SECRET_NEXT`, sehingga "Tes kandidat whSecret" harus lolos
+   (webhook.test bertanda tangan kandidat dijawab `200`).
+3. Konfirmasi rotasi di dashboard, lalu tukar nilainya: kandidat → `CGS_WH_SECRET`, nilai lama →
+   `CGS_WH_SECRET_PREVIOUS` (tetap diterima selama masa transisi).
+4. Setelah semua delivery stabil, hapus `CGS_WH_SECRET_PREVIOUS` dan `CGS_WH_SECRET_NEXT`.
+
+`GET /api/cgs/diag?token=…` menampilkan `webhook_secrets[]` — satu entri per slot (`active`, `next`,
+`previous`) dengan bentuk nilai dan `fingerprint` (8 karakter pertama `HMAC-SHA256(trim(whSecret),
+"quranku-cgs-webhook")`). Cocokkan dengan **FINGERPRINT whSecret** di dashboard: bila fingerprint slot
+`active` berbeda dari yang ditampilkan dashboard, berarti nilai yang terpasang di Worker memang bukan
+secret aplikasi itu — inilah penyebab `401 invalid_signature`. `last_webhook.secret_slot` menyebut slot
+mana yang dipakai callback terakhir.
+
+> API key backend punya alur serupa (key pengganti + `POST /api/v1/credentials/confirm-rotation`).
+> Key lama tetap valid sampai konfirmasi itu sukses; simpan key baru sebagai secret Cloudflare
+> (mis. `CGS_APP_API_KEY`) lalu jalankan konfirmasi dari mesin tepercaya, bukan dari peramban.
+
 ### Transaksi sudah PAID di CGS tetapi aplikasi masih menunggu
 
 Gejalanya: pembayaran sukses di CGS/Trakteer, Relay menandai delivery belum `DELIVERED`, dan halaman Infaq tetap

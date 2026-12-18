@@ -322,6 +322,28 @@ export function signatureMessages(timestamp, body) {
   return [`${timestamp}.${body}`]
 }
 
+/**
+ * Daftar secret callback yang aktif di Worker, berurutan sesuai prioritas.
+ *
+ * CGS Pay mendukung rotasi aman: kandidat dipasang sebagai `CGS_WH_SECRET_NEXT` sementara secret
+ * lama tetap aktif, diverifikasi lewat "Tes kandidat whSecret", lalu dikonfirmasi di dasbor.
+ * Setelah konfirmasi, nilai baru menjadi `CGS_WH_SECRET` dan yang lama disimpan sebagai
+ * `CGS_WH_SECRET_PREVIOUS` sampai semua delivery stabil.
+ *
+ * @returns {Array<{slot:'active'|'next'|'previous', value:string}>}
+ */
+export function callbackSecrets(env) {
+  const out = []
+  const push = (slot, value) => {
+    const text = typeof value === 'string' ? value : ''
+    if (text.trim()) out.push({ slot, value: text })
+  }
+  push('active', env?.CGS_WH_SECRET)
+  push('next', env?.CGS_WH_SECRET_NEXT)
+  push('previous', env?.CGS_WH_SECRET_PREVIOUS)
+  return out
+}
+
 /** Secret yang mungkin tersimpan: apa adanya, tanpa spasi/kutip di tepi, dan tanpa prefix. */
 export function secretVariants(secret) {
   const raw = typeof secret === 'string' ? secret : ''
@@ -343,7 +365,7 @@ export function secretVariants(secret) {
  * @returns {Promise<{ok:boolean, scheme?:string, header?:string, sigLen?:number, form?:string}>}
  *   `scheme` hanya berisi nama varian (tanpa nilai rahasia) untuk diagnosa.
  */
-export async function verifyCallbackSignature({ headers, timestamp, body, secret }) {
+export async function verifyCallbackSignature({ headers, timestamp, body, secret, secrets }) {
   const raw = headerValue(headers, SIGNATURE_HEADERS)
   const header = SIGNATURE_HEADERS.find((name) => (headers.get(name) || '').trim())
   const digests = signatureDigests(raw)
@@ -353,19 +375,23 @@ export async function verifyCallbackSignature({ headers, timestamp, body, secret
   else if (digests.some((d) => BASE64_44.test(d))) info.form = 'base64'
 
   const messages = signatureMessages(timestamp, body)
-  const secrets = secretVariants(secret)
+  // Satu atau beberapa secret (rotasi aman): coba tiap slot, laporkan slot yang cocok.
+  const slots = Array.isArray(secrets) && secrets.length ? secrets : [{ slot: 'active', value: secret }]
   const canonical = digests.some((d) => HEX64.test(d)) && /^sha256=/i.test(String(raw || '').trim())
-  for (const candidateSecret of secrets) {
-    for (const message of messages) {
-      const hex = await hmacHex(candidateSecret, message)
-      const base64 = base64FromHex(hex)
-      for (const digest of digests) {
-        if (equalHex(digest, hex) || digest === base64) {
-          info.ok = true
-          const exactSecret = candidateSecret === (typeof secret === 'string' ? secret : '')
-          // `strict` = persis seperti spesifikasi CGS: sha256= + 64 hex, secret apa adanya.
-          info.scheme = canonical && exactSecret && equalHex(digest, hex) ? 'strict' : `compat|${digest === base64 ? 'base64' : 'hex'}`
-          return info
+  for (const { slot, value } of slots) {
+    for (const candidateSecret of secretVariants(value)) {
+      for (const message of messages) {
+        const hex = await hmacHex(candidateSecret, message)
+        const base64 = base64FromHex(hex)
+        for (const digest of digests) {
+          if (equalHex(digest, hex) || digest === base64) {
+            info.ok = true
+            info.slot = slot || 'active'
+            const exactSecret = candidateSecret === (typeof value === 'string' ? value : '')
+            // `strict` = persis seperti spesifikasi CGS: sha256= + 64 hex, secret apa adanya.
+            info.scheme = canonical && exactSecret && equalHex(digest, hex) ? 'strict' : `compat|${digest === base64 ? 'base64' : 'hex'}`
+            return info
+          }
         }
       }
     }

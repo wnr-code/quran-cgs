@@ -605,6 +605,56 @@ test('status: polling latar tidak memanggil CGS; hanya ?sync=1 yang menanyakanny
   assert.equal(calls, 1)
 })
 
+test('webhook: rotasi aman — kandidat (NEXT) & secret lama (PREVIOUS) diterima bersamaan', async () => {
+  const NEXT = 'cgs_whsec_kandidat_baru_uji_1234567890'
+  const PREV = 'cgs_whsec_lama_sebelum_rotasi_0987654321'
+  const env = { DB: fakeD1(), CGS_APP_API_KEY: KEY, CGS_WH_SECRET: SECRET, CGS_WH_SECRET_NEXT: NEXT, CGS_WH_SECRET_PREVIOUS: PREV, CGS_DIAG_TOKEN: 'tok' }
+  await ensureSchema(env.DB)
+
+  const signWith = (secret, ts, raw) => `sha256=${createHmac('sha256', secret).update(`${ts}.${raw}`).digest('hex')}`
+  const send = async (secret, eventId) => {
+    const a = await makeAttempt(env, { key: reqKey(eventId.slice(-1)), over: { payment_id: `pay_${eventId}`, order_id: `ord_${eventId}` } })
+    const payload = paidPayload({ payment_id: `pay_${eventId}`, order_id: `ord_${eventId}` })
+    payload.data.metadata.external_reference = a.reference
+    const raw = JSON.stringify(payload)
+    const ts = Math.floor(Date.now() / 1000)
+    return call(env, '/api/cgs/webhook', {
+      method: 'POST',
+      body: raw,
+      headers: { 'content-type': 'application/json', 'X-CGS-Event-Id': eventId, 'X-CGS-Timestamp': String(ts), 'X-CGS-Signature': signWith(secret, ts, raw) }
+    })
+  }
+
+  // "Tes kandidat whSecret" di dasbor menandatangani dengan kandidat.
+  assert.equal((await send(NEXT, 'cgs_test_evt_next')).status, 200, 'kandidat NEXT diterima')
+  let diag = await (await call(env, '/api/cgs/diag?token=tok')).json()
+  assert.equal(diag.last_webhook.secret_slot, 'next', 'slot yang cocok tercatat')
+
+  assert.equal((await send(PREV, 'cgs_test_evt_prev')).status, 200, 'secret lama PREVIOUS tetap diterima')
+  diag = await (await call(env, '/api/cgs/diag?token=tok')).json()
+  assert.equal(diag.last_webhook.secret_slot, 'previous')
+
+  assert.equal((await send(SECRET, 'cgs_test_evt_aktif')).status, 200, 'secret aktif tetap diterima')
+  diag = await (await call(env, '/api/cgs/diag?token=tok')).json()
+  assert.equal(diag.last_webhook.secret_slot, 'active')
+
+  // Secret asing tetap ditolak.
+  assert.equal((await send('cgs_whsec_bukan_milik_siapa_pun_1234', 'cgs_test_evt_asing')).status, 401)
+
+  // Diagnosa: satu entri per slot + fingerprint yang bisa dibandingkan dengan dasbor CGS.
+  const slots = diag.webhook_secrets.map((x) => x.slot)
+  assert.deepEqual(slots, ['active', 'next', 'previous'])
+  const expected = Object.fromEntries(
+    [['active', SECRET], ['next', NEXT], ['previous', PREV]].map(([slot, value]) => [slot, createHmac('sha256', value).update('quranku-cgs-webhook').digest('hex').slice(0, 8)])
+  )
+  for (const item of diag.webhook_secrets) {
+    assert.equal(item.fingerprint, expected[item.slot], `fingerprint slot ${item.slot} sesuai rumus`)
+    assert.equal(item.whsec_prefix, true)
+    assert.equal(item.api_key_prefix, false)
+  }
+  assert.ok(!JSON.stringify(diag.webhook_secrets).includes(NEXT), 'nilai secret tidak pernah dikirim')
+})
+
 test('webhook: tanpa whSecret tidak memproses apa pun', async () => {
   const env = { DB: fakeD1() }
   const raw = JSON.stringify(paidPayload())
