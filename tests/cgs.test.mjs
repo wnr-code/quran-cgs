@@ -265,8 +265,8 @@ test('webhook: tanda tangan, identitas, dan deduplikasi', async () => {
 
   // Tanda tangan salah / terlalu tua / jam terlalu maju / bukan event lunas → ditolak.
   assert.equal((await webhook(env, payload, { secret: 'salah' })).status, 401)
-  assert.equal((await webhook(env, payload, { ts: Math.floor(Date.now() / 1000) - 40 * 24 * 3600 })).status, 401, 'lebih dari 30 hari ditolak')
-  assert.equal((await webhook(env, payload, { ts: Math.floor(Date.now() / 1000) + 3600 })).status, 401, 'jam terlalu maju ditolak')
+  assert.equal((await webhook(env, payload, { ts: Math.floor(Date.now() / 1000) - 40 * 24 * 3600 })).status, 408, 'kedaluwarsa dijawab 408 (bukan 401)')
+  assert.equal((await webhook(env, payload, { ts: Math.floor(Date.now() / 1000) + 3600 })).status, 425, 'jam terlalu maju dijawab 425')
   assert.equal((await webhook(env, { ...payload, event: 'payment.created' })).status, 400)
   const stranger = paidPayload({ payment_id: 'pay_tak_dikenal', order_id: 'ord_tak_dikenal' })
   assert.equal((await webhook(env, stranger)).status, 404, 'tanpa rujukan & payment_id asing → tidak ditemukan')
@@ -431,7 +431,7 @@ test('webhook: jendela waktu — retry beberapa menit diterima, pesan sangat tua
   const b = await makeAttempt(env2)
   const p2 = paidPayload()
   p2.data.metadata.external_reference = b.reference
-  assert.equal((await webhook(env2, p2, { ts: Math.floor(Date.now() / 1000) - 13 * 3600 })).status, 401)
+  assert.equal((await webhook(env2, p2, { ts: Math.floor(Date.now() / 1000) - 13 * 3600 })).status, 408)
   assert.equal(env2.DB._db.prepare('SELECT status FROM cgs_payment_attempts').get().status, 'PENDING')
 })
 
