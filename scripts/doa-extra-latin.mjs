@@ -266,7 +266,7 @@ async function main() {
         part.latin = pick.line
         ok++
         changed++
-        filled.push({ cat: cat.name, title: item.title, part: parts.indexOf(part) + 1, latin: best.t.latin })
+        filled.push({ cat: cat.name, title: item.title, part: parts.indexOf(part) + 1, latin: pick.line })
       }
       if (skipped) missing.push({ cat: cat.name, title: item.title, reason: `${skipped} bacaan tanpa Latin yang cocok (${triples.length} kandidat di halaman)` })
       if (ok) {
