@@ -15,6 +15,7 @@ const ctx = { waitUntil() {} }
 const call = (env, path, init = {}) => worker.fetch(new Request('https://quran.cgs.my.id' + path, { ...init, headers: { 'CF-Connecting-IP': '1.2.3.4', ...(init.headers || {}) } }), env, ctx)
 const post = (env, path, body) => call(env, path, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } })
 const reqKey = (seed = 'a') => seed.repeat(32)
+const QRIS_TEST = '00020101021226670016COM.GOOGLE.PLAY1235802ID5910QURANKU.ID6007JAKARTA6304ABCD'
 const checkout = (over = {}) => ({
   payment_id: 'pay_1',
   order_id: 'ord_1',
@@ -513,6 +514,67 @@ test('rekonsiliasi: nominal berbeda ditolak; butuh token; sapuan menyelamatkan b
   assert.ok(seen.some((x) => x.url.includes('/api/v1/payments/')))
   assert.equal(env.DB._db.prepare('SELECT COUNT(*) AS c FROM cgs_payment_attempts WHERE status = ?').get('PAID').c, 1)
   assert.equal(env.DB._db.prepare('SELECT status FROM cgs_payment_attempts WHERE attempt_id = ?').get(b.attempt_id).status, 'PENDING')
+})
+
+test('webhook: pembulatan QRIS (diminta Rp1.500, dibayar Rp2.000) tetap dilunasi', async () => {
+  const env = { ...baseEnv(), CGS_DIAG_TOKEN: 'tok' }
+  await withFetch(
+    async () =>
+      jsonResponse(
+        checkout({
+          payment_id: 'pay_round',
+          order_id: 'ord_round',
+          requested_amount: 1500,
+          amount: 1500,
+          payment_instructions: { gateway: 'qris', qr_string: QRIS_TEST, total_price: 2000 }
+        })
+      ),
+    async () => {
+      await post(env, '/api/cgs/infaq/create', { amount: 1500, payment_method: 'qris', rounding: 'up', rounding_consent: true, client_request_key: reqKey('u') })
+    }
+  )
+  const row = env.DB._db.prepare('SELECT external_reference, requested_amount, amount FROM cgs_payment_attempts').get()
+  const payload = {
+    id: 'cgs_pevt_round',
+    event: 'payment.paid',
+    data: { payment_id: 'pay_round', order_id: 'ord_round', status: 'PAID', currency: 'IDR', amount: 2000, external_reference: row.external_reference }
+  }
+  const res = await webhook(env, payload, { eventId: 'cgs_pevt_round' })
+  assert.equal(res.status, 200, 'nominal dibayar lebih besar karena pembulatan tidak boleh ditolak')
+  const after = env.DB._db.prepare('SELECT status, amount FROM cgs_payment_attempts').get()
+  assert.equal(after.status, 'PAID')
+  assert.equal(after.amount, 2000, 'nominal yang tercatat = yang benar-benar dibayar')
+  const diag = await (await call(env, '/api/cgs/diag?token=tok')).json()
+  assert.equal(diag.last_webhook.status, 200)
+
+  // Nominal jauh lebih besar tetap ditolak (bukan pembulatan).
+  const env2 = baseEnv()
+  const a = await makeAttempt(env2)
+  const bad = paidPayload({ amount: 25000 })
+  bad.data.metadata.external_reference = a.reference
+  assert.equal((await webhook(env2, bad)).status, 409)
+})
+
+test('rekonsiliasi: pembulatan QRIS juga diterima, nominal lebih kecil ditolak', async () => {
+  const env = baseEnv()
+  const a = await makeAttempt(env, { amount: 1500 })
+  await withFetch(
+    async () => jsonResponse({ payment_id: 'pay_1', order_id: 'ord_1', status: 'PAID', amount: 2000, currency: 'IDR' }),
+    async () => {
+      const s = await (await call(env, `/api/cgs/infaq/status?attempt_id=${a.attempt_id}&sync=1`)).json()
+      assert.equal(s.status, 'PAID', 'dibayar Rp2.000 untuk permintaan Rp1.500 = pembulatan')
+      assert.equal(s.amount, 2000)
+    }
+  )
+  const env2 = baseEnv()
+  const b = await makeAttempt(env2, { amount: 1500 })
+  await withFetch(
+    async () => jsonResponse({ payment_id: 'pay_1', status: 'PAID', amount: 1000, currency: 'IDR' }),
+    async () => {
+      const s = await (await call(env2, `/api/cgs/infaq/status?attempt_id=${b.attempt_id}&sync=1`)).json()
+      assert.equal(s.status, 'PENDING', 'nominal lebih kecil dari permintaan ditolak')
+    }
+  )
 })
 
 test('status: polling latar tidak memanggil CGS; hanya ?sync=1 yang menanyakannya', async () => {

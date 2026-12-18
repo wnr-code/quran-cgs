@@ -8,7 +8,7 @@
 // Sumber kebenaran kedua (sesuai aturan di lib/cgs.js): `GET /api/v1/payments/{payment_id}` dengan
 // API key server. Hasil penyedia TIDAK dipercaya mentah-mentah — payment_id, order_id, dan nominal
 // dicocokkan lebih dulu dengan baris D1 sebelum status diubah.
-import { CGS_BASE, CURRENCY, cgsConfigured, isTerminalFailure } from './cgs.js'
+import { CGS_BASE, CURRENCY, amountRelation, cgsConfigured, isTerminalFailure } from './cgs.js'
 import { metaSet } from './db.js'
 
 /** Status lokal yang masih boleh diselamatkan oleh hasil penyedia. */
@@ -111,11 +111,11 @@ export async function reconcileOne(env, row, { now = Date.now(), force = true } 
   const requested = row.requested_amount === null || row.requested_amount === undefined ? null : Number(row.requested_amount)
   const amount = providerAmount ?? storedAmount ?? requested
   if (!amount) return { ok: false, reason: 'amount_unknown', paid: false }
-  if (storedAmount !== null && providerAmount !== null && storedAmount !== providerAmount) {
-    // Pembulatan QRIS yang disetujui pengguna bisa menaikkan nominal; selisih wajar tetap dicatat.
-    const delta = Math.abs(storedAmount - providerAmount)
-    if (delta > 100) return { ok: false, reason: 'amount_mismatch', paid: false }
-    await recordReconcile(env, { attempt_id: row.attempt_id, note: 'rounding', stored: storedAmount, paid: providerAmount })
+  const relation = providerAmount === null ? 'exact' : amountRelation(storedAmount, providerAmount, requested)
+  if (relation === 'mismatch') return { ok: false, reason: 'amount_mismatch', paid: false }
+  if (relation === 'rounding') {
+    // Pembulatan QRIS yang disetujui pengguna menaikkan nominal; dicatat sebagai audit.
+    await recordReconcile(env, { attempt_id: row.attempt_id, note: 'rounding', stored: storedAmount, requested, paid: providerAmount })
   }
 
   const result = await env.DB.prepare(

@@ -9,7 +9,7 @@
 // dan setiap event dideduplikasi lewat `cgs_webhook_events`. Karena itu umur pesan dibatasi lebar
 // (30 hari) — bukan 5 menit — supaya retry tidak berujung Dead Letter.
 import { cleanText, ensureSchema, metaSet } from '../lib/db.js'
-import { CURRENCY, SIGNATURE_HEADERS, TIMESTAMP_HEADERS, decodeJson, headerValue, readRawBody, sha256Hex, verifyCallbackSignature } from '../lib/cgs.js'
+import { CURRENCY, SIGNATURE_HEADERS, TIMESTAMP_HEADERS, amountRelation, decodeJson, headerValue, readRawBody, sha256Hex, verifyCallbackSignature } from '../lib/cgs.js'
 
 /** Toleransi jam yang terlalu maju (detik). */
 const MAX_FUTURE_SECONDS = 300
@@ -219,7 +219,11 @@ async function handle({ request, env }, hit = {}) {
   if (attempt.cgs_payment_id && paymentId && attempt.cgs_payment_id !== paymentId) return replay('payment_mismatch', 409)
   if (attempt.cgs_order_id && orderId && attempt.cgs_order_id !== orderId) return replay('payment_mismatch', 409)
   const storedAmount = attempt.amount === null || attempt.amount === undefined ? null : Number(attempt.amount)
-  if (storedAmount !== null && paidAmount !== null && storedAmount !== paidAmount) return replay('payment_mismatch', 409)
+  const requestedAmount = attempt.requested_amount === null || attempt.requested_amount === undefined ? null : Number(attempt.requested_amount)
+  // Nominal boleh lebih besar karena pembulatan QRIS yang disetujui pengguna (lihat amountRelation).
+  const relation = paidAmount === null ? 'exact' : amountRelation(storedAmount, paidAmount, requestedAmount)
+  if (relation === 'mismatch') return replay('payment_mismatch', 409)
+  if (relation === 'rounding') hit.rounding = true
   if (!appliedPaymentId) return replay('invalid_payment_data', 422)
 
   // Uang benar-benar sudah masuk. Callback bertanda tangan dengan identitas yang cocok adalah sumber
@@ -262,6 +266,13 @@ async function handle({ request, env }, hit = {}) {
     )
   }
   await env.DB.batch(statements)
+  if (relation === 'rounding') {
+    try {
+      await metaSet(env.DB, 'cgs:last_rounding', JSON.stringify({ at: now, attempt_id: attempt.attempt_id, requested: requestedAmount, stored: storedAmount, paid: amount }))
+    } catch {
+      /* audit opsional */
+    }
+  }
   if (reopened) {
     try {
       await metaSet(env.DB, 'cgs:last_reconcile', JSON.stringify({ at: now, attempt_id: attempt.attempt_id, from: attempt.status, payment_id: appliedPaymentId, amount, event_id: eventId }))
